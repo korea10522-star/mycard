@@ -13,7 +13,7 @@
     <meta name="application-name" content="지출 기록">
     <meta name="theme-color" content="#F2F4F6">
 
-    <!-- Pretendard 폰트 -->
+    <!-- Pretendard 폰트 (CDN + 시스템 폰트 폴백) -->
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
 
     <!-- Tailwind CSS -->
@@ -64,14 +64,18 @@
             max-width: 480px;
             margin: 0 auto;
             height: auto;
-            min-height: 100dvh;
+            min-height: 100%;
             overflow-x: clip;
             padding-left: env(safe-area-inset-left);
             padding-right: env(safe-area-inset-right);
             padding-bottom: calc(120px + env(safe-area-inset-bottom));
         }
 
-        /* 닫힌 모달은 display: none & pointer-events: none으로 뒤쪽 클릭 완전 보장 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 닫힌 모달은 display: none & pointer-events: none으로 뒤쪽 터치/클릭 보장 */
         .modal-backdrop {
             display: none;
             pointer-events: none;
@@ -147,16 +151,15 @@
                 <h1 class="text-[20px] font-extrabold tracking-tight text-ink shrink-0">지출 기록</h1>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="open-photo-btn" data-action="open-photo" type="button" class="h-10 px-3 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-xs font-bold text-white flex items-center gap-1 shadow-sm transition cursor-pointer">
+                    <button id="open-photo-btn" data-action="open-photo" type="button" class="min-w-[40px] h-10 px-3 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-xs font-bold text-white flex items-center justify-center gap-1 shadow-sm transition cursor-pointer">
                         <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span class="pointer-events-none">사진 등록</span>
                     </button>
-                    <button id="open-sms-btn" data-action="open-sms" type="button" class="h-10 px-3 rounded-full bg-white hover:bg-blue-50 active:scale-95 border border-slate-200/80 text-xs font-bold text-brand flex items-center gap-1 transition cursor-pointer">
+                    <button id="open-sms-btn" data-action="open-sms" type="button" class="min-w-[40px] h-10 px-3 rounded-full bg-white hover:bg-blue-50 active:scale-95 border border-slate-200/80 text-xs font-bold text-brand flex items-center justify-center gap-1 transition cursor-pointer">
                         <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-7 6l-3 2V5a2 2 0 012-2h14a2 2 0 012 2v11a2 2 0 01-2 2H6z"/></svg>
                         <span class="pointer-events-none">문자</span>
                     </button>
-                    <!-- 설정 버튼: 40x40px 넉넉한 터치 영역, z-30, 내부 SVG pointer-events-none -->
-                    <button id="open-settings-btn" data-action="open-settings" type="button" aria-label="설정" class="relative z-30 w-10 h-10 rounded-full bg-white hover:bg-slate-50 border border-slate-200/80 flex items-center justify-center text-inkSub hover:text-ink active:scale-90 transition cursor-pointer shadow-xs">
+                    <button id="open-settings-btn" data-action="open-settings" type="button" aria-label="설정" class="relative z-30 w-10 h-10 rounded-full bg-white hover:bg-slate-50 border border-slate-200/80 flex items-center justify-center text-inkSub hover:text-ink active:scale-90 transition cursor-pointer">
                         <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -173,11 +176,11 @@
             <section class="bg-white rounded-3xl p-5 shadow-sm shadow-slate-200/60 space-y-4">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1 bg-appBg rounded-full p-1">
-                        <button id="prev-month-btn" data-action="prev-month" type="button" aria-label="이전 달" class="w-8 h-8 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
+                        <button id="prev-month-btn" data-action="prev-month" type="button" aria-label="이전 달" class="w-10 h-10 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
                             <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                         </button>
-                        <span id="month-label" class="px-2 text-[13px] font-bold tabular-nums text-ink select-none whitespace-nowrap">2026년 12월</span>
-                        <button id="next-month-btn" data-action="next-month" type="button" aria-label="다음 달" class="w-8 h-8 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
+                        <span id="month-label" class="px-1.5 text-[13px] font-bold tabular-nums text-ink select-none whitespace-nowrap">2026년 12월</span>
+                        <button id="next-month-btn" data-action="next-month" type="button" aria-label="다음 달" class="w-10 h-10 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
                             <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                         </button>
                     </div>
@@ -205,7 +208,7 @@
                 </div>
 
                 <div class="pt-2 border-t border-slate-100">
-                    <button id="budget-empty-btn" data-action="open-budget" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-appBg hover:bg-slate-200/70 active:scale-[0.99] text-xs font-bold text-inkSub transition cursor-pointer">
+                    <button id="budget-empty-btn" data-action="open-budget" type="button" class="w-full min-h-[42px] py-2.5 px-3 rounded-2xl bg-appBg hover:bg-slate-200/70 active:scale-[0.99] text-xs font-bold text-inkSub transition cursor-pointer">
                         + 월 지출 목표 설정
                     </button>
                     <button id="budget-progress-btn" data-action="open-budget" type="button" class="hidden w-full text-left cursor-pointer">
@@ -226,17 +229,17 @@
 
             <!-- 3개 세그먼트 탭 -->
             <div class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-3 gap-1" role="tablist">
-                <button type="button" data-action="switch-tab" data-tab="list" class="tab-btn py-2.5 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer">내역</button>
-                <button type="button" data-action="switch-tab" data-tab="calendar" class="tab-btn py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">달력</button>
-                <button type="button" data-action="switch-tab" data-tab="analytics" class="tab-btn py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">분석</button>
+                <button type="button" data-action="switch-tab" data-tab="list" class="tab-btn min-h-[40px] py-2.5 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer">내역</button>
+                <button type="button" data-action="switch-tab" data-tab="calendar" class="tab-btn min-h-[40px] py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">달력</button>
+                <button type="button" data-action="switch-tab" data-tab="analytics" class="tab-btn min-h-[40px] py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">분석</button>
             </div>
 
             <!-- 탭 1: 내역 -->
             <section id="tab-list" class="space-y-3">
                 <div class="relative">
                     <svg class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-                    <input id="search-input" type="text" placeholder="가맹점, 카테고리, 결제수단, 메모 검색" class="w-full h-10 pl-10 pr-9 rounded-2xl bg-white border border-slate-200/70 text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-500/15 transition" />
-                    <button id="clear-search-btn" type="button" aria-label="검색어 지우기" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs cursor-pointer">×</button>
+                    <input id="search-input" type="text" placeholder="가맹점, 카테고리, 결제수단, 메모 검색" class="w-full h-11 pl-10 pr-10 rounded-2xl bg-white border border-slate-200/70 text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-brand focus:ring-2 focus:ring-blue-500/15 transition" />
+                    <button id="clear-search-btn" type="button" aria-label="검색어 지우기" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-sm cursor-pointer">×</button>
                 </div>
 
                 <div id="category-filter-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
@@ -264,7 +267,7 @@
                             <p id="cal-day-title" class="text-sm font-bold text-ink">-</p>
                             <p id="cal-day-total" class="text-xs font-bold tabular-nums text-brand mt-0.5">총 0원</p>
                         </div>
-                        <button id="cal-add-btn" data-action="cal-add" type="button" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-xs font-bold text-brand transition cursor-pointer">+ 이 날짜에 추가</button>
+                        <button id="cal-add-btn" data-action="cal-add" type="button" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-xs font-bold text-brand transition cursor-pointer">+ 이 날짜에 추가</button>
                     </div>
                     <div id="cal-day-list"></div>
                 </div>
@@ -316,9 +319,9 @@
         </main>
     </div>
 
-    <!-- 하단 플로팅 [+ 지출 기록] 버튼 -->
-    <div class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-        <button id="fab-add-btn" data-action="open-entry" type="button" class="pointer-events-auto h-12 px-6 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-white text-sm font-bold shadow-lg shadow-blue-500/35 flex items-center gap-1.5 transition cursor-pointer">
+    <!-- 우측 하단 플로팅 [+ 지출 기록] 버튼 -->
+    <div class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-full max-w-[480px] px-4 z-30 pointer-events-none flex justify-end">
+        <button id="fab-add-btn" data-action="open-entry" type="button" class="pointer-events-auto h-12 px-5 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-white text-sm font-bold shadow-lg shadow-blue-500/35 flex items-center gap-1.5 transition cursor-pointer">
             <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span class="pointer-events-none">지출 기록</span>
         </button>
@@ -331,7 +334,7 @@
         <div class="modal-sheet">
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <h2 id="entry-modal-title" class="text-[17px] font-bold text-ink">지출 기록</h2>
-                <button id="close-entry-modal" data-action="close-modal" data-target="entry-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-entry-modal" data-action="close-modal" data-target="entry-modal" type="button" aria-label="닫기" class="w-10 h-10 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body px-5 py-4 space-y-4">
@@ -342,11 +345,11 @@
                         <span class="absolute right-4 top-1/2 -translate-y-1/2 text-base font-bold text-inkSub pointer-events-none">원</span>
                     </div>
                     <div class="grid grid-cols-5 gap-1.5 mt-2">
-                        <button type="button" data-add="1000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1천</button>
-                        <button type="button" data-add="5000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5천</button>
-                        <button type="button" data-add="10000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1만</button>
-                        <button type="button" data-add="50000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5만</button>
-                        <button type="button" data-add="0" class="quick-amt-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-danger cursor-pointer">초기화</button>
+                        <button type="button" data-add="1000" class="quick-amt-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1천</button>
+                        <button type="button" data-add="5000" class="quick-amt-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5천</button>
+                        <button type="button" data-add="10000" class="quick-amt-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1만</button>
+                        <button type="button" data-add="50000" class="quick-amt-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5만</button>
+                        <button type="button" data-add="0" class="quick-amt-btn min-h-[40px] py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-danger cursor-pointer">초기화</button>
                     </div>
                 </div>
 
@@ -365,8 +368,8 @@
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="entry-date" class="text-xs font-bold text-inkSub">날짜</label>
                             <div class="flex gap-1">
-                                <button type="button" id="entry-today-btn" class="text-[10px] font-bold text-brand px-1.5 py-0.5 rounded bg-blue-50 cursor-pointer">오늘</button>
-                                <button type="button" id="entry-yesterday-btn" class="text-[10px] font-bold text-inkSub px-1.5 py-0.5 rounded bg-appBg cursor-pointer">어제</button>
+                                <button type="button" id="entry-today-btn" class="text-[11px] font-bold text-brand px-2 py-1 rounded-lg bg-blue-50 cursor-pointer">오늘</button>
+                                <button type="button" id="entry-yesterday-btn" class="text-[11px] font-bold text-inkSub px-2 py-1 rounded-lg bg-appBg cursor-pointer">어제</button>
                             </div>
                         </div>
                         <input id="entry-date" type="date" class="w-full h-10 px-3 rounded-2xl bg-appBg text-xs font-bold text-ink focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand" />
@@ -379,7 +382,7 @@
 
                 <div>
                     <p class="text-xs font-bold text-inkSub mb-1.5">결제수단</p>
-                    <div id="entry-payment-bar" class="grid grid-cols-2 gap-1.5"></div>
+                    <div id="entry-payment-bar" class="grid grid-cols-3 gap-1.5"></div>
                 </div>
 
                 <div>
@@ -405,37 +408,37 @@
                     <h2 class="text-[17px] font-bold text-ink">사진으로 지출 등록</h2>
                     <p class="text-[11px] text-inkMuted mt-0.5">결제 문자 캡처·영수증 자동 인식 (법인·취소 제외)</p>
                 </div>
-                <button id="close-photo-modal" data-action="close-modal" data-target="photo-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-photo-modal" data-action="close-modal" data-target="photo-modal" type="button" aria-label="닫기" class="w-10 h-10 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body px-5 py-4 space-y-4">
                 <!-- 엔진 선택 -->
                 <div class="bg-appBg p-1 rounded-2xl grid grid-cols-2 gap-1">
-                    <button type="button" data-engine="gemini" class="photo-engine-btn py-2 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer">✨ AI 정밀 인식</button>
-                    <button type="button" data-engine="ocr" class="photo-engine-btn py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">🔍 무료 브라우저 OCR</button>
+                    <button type="button" data-engine="gemini" class="photo-engine-btn min-h-[40px] py-2 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer">✨ AI 정밀 인식</button>
+                    <button type="button" data-engine="ocr" class="photo-engine-btn min-h-[40px] py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">🔍 무료 브라우저 OCR</button>
                 </div>
 
-                <!-- 상단 AI 키 설정 및 연결 테스트 펼침 영역 -->
+                <!-- 상단 AI 키 설정 및 연결 테스트 접이식 패널 -->
                 <div id="photo-apikey-panel" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="text-xs font-bold text-ink shrink-0">🔑 AI 키</span>
                             <span id="photo-apikey-status" class="px-2 py-0.5 rounded-full bg-slate-200 text-inkSub text-[10px] font-bold truncate">미설정</span>
                         </div>
-                        <button id="photo-apikey-toggle" type="button" class="text-[11px] font-bold text-brand hover:underline shrink-0 cursor-pointer">키 설정 · 테스트 ▾</button>
+                        <button id="photo-apikey-toggle" type="button" class="min-h-[36px] px-2 text-[11px] font-bold text-brand hover:underline shrink-0 cursor-pointer">AI 키 설정 · 연결 테스트 ▾</button>
                     </div>
                     <div id="photo-apikey-drawer" class="hidden pt-2 border-t border-slate-200/70 space-y-2">
-                        <p class="text-[11px] text-inkMuted leading-relaxed">Vertex AI Express(<b>AQ.</b>) 및 Google AI Studio(<b>AIza</b>) 키를 모두 자동 판별합니다.</p>
+                        <p class="text-[11px] text-inkMuted leading-relaxed">Google AI Studio의 <b>AQ.</b> 신형 키와 <b>AIza</b> 키를 모두 지원합니다.</p>
                         <div class="flex items-center gap-1.5">
                             <div class="relative flex-1">
-                                <input id="photo-apikey-input" type="password" autocomplete="off" spellcheck="false" placeholder="AQ. 또는 AIza... 키 붙여넣기" class="w-full h-9 pl-3 pr-8 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
-                                <button id="photo-apikey-eye" type="button" aria-label="키 보기 전환" class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-inkMuted hover:text-ink cursor-pointer">👁</button>
+                                <input id="photo-apikey-input" type="password" autocomplete="off" spellcheck="false" placeholder="AQ. 또는 AIza... 키 붙여넣기" class="w-full h-10 pl-3 pr-9 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
+                                <button id="photo-apikey-eye" type="button" aria-label="키 보기 전환" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-sm text-inkMuted hover:text-ink cursor-pointer">👁</button>
                             </div>
-                            <button id="photo-apikey-save" type="button" class="px-3 h-9 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">저장</button>
+                            <button id="photo-apikey-save" type="button" class="px-3.5 h-10 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">저장</button>
                         </div>
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span id="photo-apikey-format" class="text-[10px] font-bold text-inkMuted"></span>
-                            <button id="photo-apikey-test" type="button" class="px-3 py-1.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 cursor-pointer">⚡ AI 연결 테스트</button>
+                            <button id="photo-apikey-test" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 cursor-pointer">⚡ AI 연결 테스트</button>
                         </div>
                         <div id="photo-test-result" class="hidden rounded-xl p-3 text-[11px] leading-relaxed"></div>
                     </div>
@@ -452,7 +455,7 @@
                 <!-- 썸네일 -->
                 <div id="photo-files-bar" class="hidden flex items-center justify-between">
                     <span id="photo-files-count" class="text-xs font-bold text-inkSub">선택된 사진 0장</span>
-                    <button id="photo-reset-btn" type="button" class="text-[11px] font-bold text-danger hover:underline cursor-pointer">선택 비우기</button>
+                    <button id="photo-reset-btn" type="button" class="min-h-[36px] px-2 text-[11px] font-bold text-danger hover:underline cursor-pointer">선택 비우기</button>
                 </div>
                 <div id="photo-thumb-grid" class="hidden grid grid-cols-5 gap-2"></div>
 
@@ -476,8 +479,8 @@
                 <div id="photo-error" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2.5">
                     <div id="photo-error-msg" class="text-xs text-danger leading-relaxed space-y-1.5"></div>
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <button id="photo-err-settings-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-red-200 text-[11px] font-bold text-ink cursor-pointer">⚙️ 설정에서 API 키 점검</button>
-                        <button id="photo-err-ocr-btn" type="button" class="px-3 py-1.5 rounded-xl bg-ink text-[11px] font-bold text-white cursor-pointer">🔍 무료 브라우저 OCR로 전환</button>
+                        <button id="photo-err-settings-btn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-red-200 text-[11px] font-bold text-ink cursor-pointer">⚙️ 설정에서 API 키 점검</button>
+                        <button id="photo-err-ocr-btn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ink text-[11px] font-bold text-white cursor-pointer">🔍 무료 브라우저 OCR로 전환</button>
                     </div>
                 </div>
 
@@ -485,13 +488,23 @@
                 <div id="photo-review-section" class="hidden space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <span id="photo-review-summary" class="text-xs font-bold text-ink">추출 결과</span>
-                        <div class="flex items-center gap-2.5">
-                            <button id="photo-add-manual-btn" type="button" class="text-[11px] font-bold text-inkSub hover:text-ink cursor-pointer">+ 항목 추가</button>
-                            <button id="photo-toggle-all-btn" type="button" class="text-[11px] font-bold text-brand cursor-pointer">전체 선택/해제</button>
+                        <div class="flex items-center gap-2">
+                            <button id="photo-add-manual-btn" type="button" class="min-h-[36px] px-2 text-[11px] font-bold text-inkSub hover:text-ink cursor-pointer">+ 항목 수동 추가</button>
+                            <button id="photo-toggle-all-btn" type="button" class="min-h-[36px] px-2 text-[11px] font-bold text-brand cursor-pointer">전체 선택/해제</button>
                         </div>
                     </div>
 
+                    <div id="photo-dup-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-[11px] text-amber-800 leading-relaxed">
+                        이미 기록된 내역과 겹치는 항목은 자동으로 체크 해제되었습니다. 필요하면 체크해 함께 등록할 수 있어요.
+                    </div>
+
                     <div id="photo-review-list" class="space-y-2.5"></div>
+
+                    <!-- OCR 인식 원문 펼치기 -->
+                    <details id="photo-ocr-raw-box" class="hidden bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+                        <summary class="text-xs font-bold text-inkSub cursor-pointer select-none">인식된 원문 텍스트 보기</summary>
+                        <pre id="photo-ocr-raw-text" class="mt-2 text-[11px] text-inkSub whitespace-pre-wrap break-all max-h-40 overflow-y-auto font-sans leading-relaxed"></pre>
+                    </details>
 
                     <!-- 자동 제외된 항목 -->
                     <details id="photo-excluded-box" class="hidden bg-appBg rounded-2xl p-3.5">
@@ -517,9 +530,9 @@
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <div>
                     <h2 class="text-[17px] font-bold text-ink">결제 문자 일괄 등록</h2>
-                    <p class="text-[11px] text-inkMuted mt-0.5">법인카드·취소 내역을 자동 제외하고 인라인 수정 후 등록</p>
+                    <p class="text-[11px] text-inkMuted mt-0.5">법인카드·취소·중복 내역을 자동 분류하고 수정 후 등록</p>
                 </div>
-                <button id="close-sms-modal" data-action="close-modal" data-target="sms-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-sms-modal" data-action="close-modal" data-target="sms-modal" type="button" aria-label="닫기" class="w-10 h-10 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body px-5 py-4 space-y-3.5">
@@ -548,7 +561,7 @@
         <div class="modal-sheet max-w-[440px]">
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <h2 class="text-[17px] font-bold text-ink">월 지출 목표 설정</h2>
-                <button id="close-budget-modal" data-action="close-modal" data-target="budget-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-budget-modal" data-action="close-modal" data-target="budget-modal" type="button" aria-label="닫기" class="w-10 h-10 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
             <div class="modal-body p-5 space-y-4">
                 <div class="relative">
@@ -556,10 +569,10 @@
                     <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-inkSub pointer-events-none">원</span>
                 </div>
                 <div class="grid grid-cols-4 gap-1.5">
-                    <button type="button" data-budget="500000" class="quick-budget-btn py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">50만</button>
-                    <button type="button" data-budget="1000000" class="quick-budget-btn py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">100만</button>
-                    <button type="button" data-budget="1500000" class="quick-budget-btn py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">150만</button>
-                    <button type="button" data-budget="2000000" class="quick-budget-btn py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">200만</button>
+                    <button type="button" data-budget="500000" class="quick-budget-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">50만</button>
+                    <button type="button" data-budget="1000000" class="quick-budget-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">100만</button>
+                    <button type="button" data-budget="1500000" class="quick-budget-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">150만</button>
+                    <button type="button" data-budget="2000000" class="quick-budget-btn min-h-[40px] py-2 rounded-xl bg-appBg hover:bg-slate-200 text-xs font-bold text-inkSub cursor-pointer">200만</button>
                 </div>
                 <div class="grid grid-cols-3 gap-2 pt-1 pb-[env(safe-area-inset-bottom)]">
                     <button id="clear-budget-btn" type="button" class="h-11 rounded-2xl bg-appBg text-inkSub text-xs font-bold cursor-pointer">목표 해제</button>
@@ -576,28 +589,28 @@
         <div class="modal-sheet max-w-[440px]">
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <h2 class="text-[17px] font-bold text-ink">설정 및 데이터 관리</h2>
-                <button id="close-settings-modal" data-action="close-modal" data-target="settings-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-settings-modal" data-action="close-modal" data-target="settings-modal" type="button" aria-label="닫기" class="w-10 h-10 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
-                <!-- Gemini / Vertex AI API 키 -->
+                <!-- Google AI Studio API 키 -->
                 <div class="bg-appBg rounded-2xl p-4 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-bold text-ink">✨ Gemini / Vertex AI API 키</p>
+                        <p class="text-xs font-bold text-ink">✨ Google AI Studio API 키</p>
                         <span id="apikey-badge" class="text-[10px] font-bold text-inkMuted">미설정</span>
                     </div>
-                    <p class="text-[11px] text-inkMuted leading-relaxed">Vertex AI Express(<b>AQ.</b>) 키와 Google AI Studio(<b>AIza</b>) 키를 모두 지원하며, 공백·따옴표는 자동 정리됩니다.</p>
+                    <p class="text-[11px] text-inkMuted leading-relaxed"><b>AQ.</b> 신형 인증 키와 <b>AIza</b> 키를 모두 지원하며, 공백·줄바꿈·따옴표는 자동 정리됩니다.</p>
                     <div class="flex gap-1.5 pt-0.5">
                         <div class="relative flex-1">
-                            <input id="apikey-input" type="password" autocomplete="off" spellcheck="false" placeholder="AQ. 또는 AIza..." class="w-full h-9 pl-3 pr-8 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
-                            <button id="apikey-eye-btn" type="button" aria-label="키 보기 전환" class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-inkMuted hover:text-ink cursor-pointer">👁</button>
+                            <input id="apikey-input" type="password" autocomplete="off" spellcheck="false" placeholder="AQ. 또는 AIza..." class="w-full h-10 pl-3 pr-9 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
+                            <button id="apikey-eye-btn" type="button" aria-label="키 보기 전환" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-sm text-inkMuted hover:text-ink cursor-pointer">👁</button>
                         </div>
-                        <button id="save-apikey-btn" type="button" class="px-3 h-9 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">저장</button>
-                        <button id="clear-apikey-btn" type="button" class="px-2.5 h-9 rounded-xl bg-white border border-slate-200 text-inkSub text-xs font-semibold shrink-0 cursor-pointer">삭제</button>
+                        <button id="save-apikey-btn" type="button" class="px-3.5 h-10 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">저장</button>
+                        <button id="clear-apikey-btn" type="button" class="px-2.5 h-10 rounded-xl bg-white border border-slate-200 text-inkSub text-xs font-semibold shrink-0 cursor-pointer">삭제</button>
                     </div>
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span id="apikey-format-badge" class="text-[10px] font-bold text-inkMuted"></span>
-                        <button id="test-apikey-btn" type="button" class="px-3 py-1.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 cursor-pointer">⚡ AI 연결 테스트</button>
+                        <button id="test-apikey-btn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 cursor-pointer">⚡ AI 연결 테스트</button>
                     </div>
                     <div id="settings-test-result" class="hidden rounded-xl p-3 text-[11px] leading-relaxed"></div>
                 </div>
@@ -608,15 +621,15 @@
                         <span class="font-bold text-ink">저장소 상태</span>
                         <span id="storage-status-text" class="font-bold text-brand">확인 중...</span>
                     </div>
-                    <p class="text-[11px] text-inkMuted leading-relaxed">localStorage + IndexedDB + window.name 3중 저장이 적용되어 있습니다.</p>
+                    <p id="storage-status-desc" class="text-[11px] text-inkMuted leading-relaxed">localStorage + IndexedDB + window.name 3중 저장이 적용되어 있습니다.</p>
                 </div>
 
                 <!-- CSV 내보내기 -->
                 <div class="bg-appBg rounded-2xl p-4 space-y-2">
                     <p class="text-xs font-bold text-ink">엑셀(CSV) 내보내기</p>
                     <div class="grid grid-cols-2 gap-2">
-                        <button id="export-csv-month-btn" type="button" class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-ink border border-slate-200/80 cursor-pointer">선택한 달 CSV</button>
-                        <button id="export-csv-all-btn" type="button" class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-brand border border-blue-200 cursor-pointer">전체 내역 CSV</button>
+                        <button id="export-csv-month-btn" type="button" class="min-h-[42px] py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-ink border border-slate-200/80 cursor-pointer">선택한 달 CSV</button>
+                        <button id="export-csv-all-btn" type="button" class="min-h-[42px] py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-brand border border-blue-200 cursor-pointer">전체 내역 CSV</button>
                     </div>
                 </div>
 
@@ -624,16 +637,16 @@
                 <div class="bg-appBg rounded-2xl p-4 space-y-2">
                     <p class="text-xs font-bold text-ink">JSON 백업 · 복원</p>
                     <div class="grid grid-cols-2 gap-2">
-                        <button id="backup-json-btn" type="button" class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-ink border border-slate-200/80 cursor-pointer">백업 저장</button>
-                        <button id="restore-json-btn" type="button" class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-ink border border-slate-200/80 cursor-pointer">백업 불러오기</button>
+                        <button id="backup-json-btn" type="button" class="min-h-[42px] py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-ink border border-slate-200/80 cursor-pointer">백업 저장</button>
+                        <button id="restore-json-btn" type="button" class="min-h-[42px] py-2.5 rounded-xl bg-white hover:bg-slate-50 text-xs font-bold text-ink border border-slate-200/80 cursor-pointer">백업 불러오기</button>
                     </div>
                     <input id="restore-file-input" type="file" accept=".json,application/json" class="hidden" />
                 </div>
 
                 <!-- 복원 & 초기화 -->
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button id="reset-seed-btn" type="button" class="py-3 rounded-2xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-brand transition cursor-pointer">12월 초기 26건 복원</button>
-                    <button id="clear-all-btn" type="button" class="py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-xs font-bold text-danger transition cursor-pointer">전체 초기화</button>
+                    <button id="reset-seed-btn" type="button" class="min-h-[44px] py-3 rounded-2xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-brand transition cursor-pointer">초기 26건 복원</button>
+                    <button id="clear-all-btn" type="button" class="min-h-[44px] py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-xs font-bold text-danger transition cursor-pointer">완전 비우기</button>
                 </div>
             </div>
         </div>
@@ -666,71 +679,40 @@
             'use strict';
 
             // -----------------------------------------------------------------
-            // 1. 안전한 DOM 헬퍼 & PWA 동적 아이콘/매니페스트 주입
+            // 1. DOM 헬퍼 & PWA 동적 SVG 아이콘 / Data URL 매니페스트 주입
             // -----------------------------------------------------------------
             const $ = (id) => document.getElementById(id);
             const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
 
             try {
-                const makeIcon = (size) => {
-                    const c = document.createElement('canvas');
-                    c.width = size; c.height = size;
-                    const ctx = c.getContext('2d');
-                    if (!ctx) return null;
-                    const g = ctx.createLinearGradient(0, 0, size, size);
-                    g.addColorStop(0, '#3182F6');
-                    g.addColorStop(1, '#1B64DA');
-                    ctx.fillStyle = g;
-                    ctx.fillRect(0, 0, size, size);
-                    ctx.strokeStyle = '#FFFFFF';
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    ctx.lineWidth = size * 0.06;
-                    ctx.beginPath();
-                    ctx.moveTo(size * 0.28, size * 0.34);
-                    ctx.lineTo(size * 0.39, size * 0.66);
-                    ctx.lineTo(size * 0.50, size * 0.44);
-                    ctx.lineTo(size * 0.61, size * 0.66);
-                    ctx.lineTo(size * 0.72, size * 0.34);
-                    ctx.stroke();
-                    ctx.lineWidth = size * 0.045;
-                    ctx.beginPath();
-                    ctx.moveTo(size * 0.24, size * 0.48);
-                    ctx.lineTo(size * 0.76, size * 0.48);
-                    ctx.stroke();
-                    return c.toDataURL('image/png');
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3182F6"/><stop offset="100%" stop-color="#1B64DA"/></linearGradient></defs><rect width="192" height="192" rx="44" fill="url(#g)"/><path d="M52 44h88a8 8 0 0 1 8 8v96l-14-10-14 10-14-10-14 10-14-10-14 10-12-10V52a8 8 0 0 1 8-8z" fill="#FFFFFF" opacity="0.16"/><path d="M58 68l18 54 20-38 20 38 18-54" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><line x1="50" y1="94" x2="142" y2="94" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/></svg>`;
+                const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+                const appleIcon = document.createElement('link');
+                appleIcon.rel = 'apple-touch-icon';
+                appleIcon.href = iconDataUrl;
+                document.head.appendChild(appleIcon);
+
+                const manifestObj = {
+                    name: '지출 기록',
+                    short_name: '지출 기록',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#F2F4F6',
+                    theme_color: '#F2F4F6',
+                    icons: [
+                        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
                 };
-                const icon192 = makeIcon(192);
-                const icon512 = makeIcon(512);
-                if (icon192) {
-                    const link = document.createElement('link');
-                    link.rel = 'apple-touch-icon';
-                    link.sizes = '192x192';
-                    link.href = icon192;
-                    document.head.appendChild(link);
-                }
-                if (icon192 && icon512 && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
-                    const manifest = {
-                        name: '지출 기록',
-                        short_name: '지출 기록',
-                        start_url: window.location.href,
-                        display: 'standalone',
-                        background_color: '#F2F4F6',
-                        theme_color: '#F2F4F6',
-                        icons: [
-                            { src: icon192, sizes: '192x192', type: 'image/png' },
-                            { src: icon512, sizes: '512x512', type: 'image/png' }
-                        ]
-                    };
-                    const mLink = document.createElement('link');
-                    mLink.rel = 'manifest';
-                    mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-                    document.head.appendChild(mLink);
-                }
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+                document.head.appendChild(manifestLink);
             } catch (e) {}
 
             // -----------------------------------------------------------------
-            // 2. 모달 열기/닫기 및 body 스크롤 잠금
+            // 2. 모달 열기/닫기 & body 스크롤 잠금 해제 보장
             // -----------------------------------------------------------------
             const ALL_MODAL_IDS = ['entry-modal', 'photo-modal', 'sms-modal', 'budget-modal', 'settings-modal', 'confirm-modal'];
 
@@ -768,21 +750,21 @@
             }
 
             // -----------------------------------------------------------------
-            // 3. 상수 & 초기 데이터 (2026년 12월 1~5일, 26건, 429,590원)
+            // 3. 상수 & 초기 데이터 (2026년 12월 1~5일, 26건, 총 429,590원)
             // -----------------------------------------------------------------
-            const LS_KEY = 'expense_only_tracker_v5';
-            const LEGACY_LS_KEYS = ['expense_only_tracker_v4', 'expense_only_tracker_v3', 'expense_only_tracker_v2', 'expense_only_tracker_v1'];
+            const LS_KEY = 'expense_only_tracker_v6';
+            const LEGACY_LS_KEYS = ['expense_only_tracker_v5', 'expense_only_tracker_v4', 'expense_only_tracker_v3', 'expense_only_tracker_v2', 'expense_only_tracker_v1'];
             const API_KEY_LS = 'expense_gemini_api_key_v3';
             const LEGACY_API_KEYS = ['expense_gemini_api_key_v2', 'expense_gemini_api_key_v1'];
-            const ROUTE_CACHE_LS = 'expense_gemini_route_cache_v3';
-            const WIN_PREFIX = 'EOT_V5:';
-            const IDB_NAME = 'ExpenseOnlyTrackerDB_v5';
+            const ROUTE_CACHE_LS = 'expense_gemini_route_cache_v4';
+            const WIN_PREFIX = 'EOT_V6:';
+            const IDB_NAME = 'ExpenseOnlyTrackerDB_v6';
             const IDB_STORE = 'state';
             const IDB_KEY = 'main';
             const IDB_API_KEY = 'gemini_api_key';
 
-            // 실제 활성 Gemini 모델 후보만 사용
-            const ACTIVE_GEMINI_MODELS = [
+            const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+            const CANDIDATE_MODELS = [
                 'gemini-2.5-flash',
                 'gemini-2.5-flash-lite',
                 'gemini-2.0-flash',
@@ -796,18 +778,18 @@
                 { name: '쇼핑/마트', color: '#10AC84', bg: '#E0F7F1', icon: '🛒' },
                 { name: '교통', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
                 { name: '의료/건강', color: '#EE5253', bg: '#FDE8E8', icon: '💊' },
-                { name: '문화/여가', color: '#5F27CD', bg: '#EFE8FA', icon: '🎬' },
-                { name: '생활/주거', color: '#2E86DE', bg: '#E6F0FD', icon: '🏠' },
+                { name: '여가/문화', color: '#5F27CD', bg: '#EFE8FA', icon: '🎬' },
+                { name: '생활/선물', color: '#2E86DE', bg: '#E6F0FD', icon: '🎁' },
                 { name: '기타', color: '#8395A7', bg: '#F1F3F5', icon: '📦' }
             ];
 
-            const PAYMENTS = ['삼성6016', '신용카드', '체크카드', '현금/계좌이체'];
+            const PAYMENTS = ['삼성6016', '신용카드', '체크카드', '현금', '계좌이체/페이'];
             const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
             function getSeedExpenses() {
                 const seed = [
                     ['2026-12-01', '09:16', '이마트24STAY우', 3150, '편의점'],
-                    ['2026-12-01', '20:44', '빽보이피자대', 50300, '식비'],
+                    ['2026-12-01', '20:44', '백보이피자대', 50300, '식비'],
                     ['2026-12-02', '16:04', '주식회사아성', 24000, '쇼핑/마트'],
                     ['2026-12-03', '13:13', '편백연가', 56700, '식비'],
                     ['2026-12-03', '13:18', '공차새롬점', 12400, '카페/간식'],
@@ -819,7 +801,7 @@
                     ['2026-12-04', '13:09', '선반미', 26800, '식비'],
                     ['2026-12-04', '13:44', '선반미', 21800, '식비'],
                     ['2026-12-04', '14:10', '학교법인대전', 3500, '기타'],
-                    ['2026-12-04', '17:01', '점프홀릭파크', 2000, '문화/여가'],
+                    ['2026-12-04', '17:01', '점프홀릭파크', 2000, '여가/문화'],
                     ['2026-12-04', '18:52', '맥도날드대전', 10200, '식비'],
                     ['2026-12-04', '19:10', '맥도날드대전', 2500, '식비'],
                     ['2026-12-04', '20:53', '씨유(CU)대전', 3900, '편의점'],
@@ -827,8 +809,8 @@
                     ['2026-12-04', '23:53', '오댕댕이', 23200, '식비'],
                     ['2026-12-05', '00:20', '토리영영(榮', 5000, '식비'],
                     ['2026-12-05', '00:23', '씨유(CU)대전', 3900, '편의점'],
-                    ['2026-12-05', '07:57', '선물하기_카', 24000, '쇼핑/마트'],
-                    ['2026-12-05', '09:20', 'CJCGV(주)', 1500, '문화/여가'],
+                    ['2026-12-05', '07:57', '선물하기_카', 24000, '생활/선물'],
+                    ['2026-12-05', '09:20', 'CJCGV(주)', 1500, '여가/문화'],
                     ['2026-12-05', '10:34', '루트원주식회', 1000, '기타'],
                     ['2026-12-05', '12:51', '보은순대', 35000, '식비'],
                     ['2026-12-05', '16:57', '배스킨라빈스', 4900, '카페/간식']
@@ -850,7 +832,7 @@
             // 4. 앱 상태
             // -----------------------------------------------------------------
             let state = {
-                version: 5,
+                version: 6,
                 expenses: [],
                 budget: 0,
                 currentYearMonth: '2026-12',
@@ -874,7 +856,8 @@
                 engine: 'gemini',
                 files: [],
                 activeItems: [],
-                excludedItems: []
+                excludedItems: [],
+                rawOcrText: ''
             };
 
             let smsPreviewItems = [];
@@ -884,10 +867,10 @@
             let recentIds = new Set();
             let recentTimer = null;
             let userMutated = false;
-            let storageStatus = { ls: false, idb: false };
+            let storageStatus = { ls: false, idb: false, restricted: false };
 
             // -----------------------------------------------------------------
-            // 5. 유틸리티
+            // 5. 유틸리티 함수
             // -----------------------------------------------------------------
             const pad2 = (n) => String(n).padStart(2, '0');
             const formatMoney = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
@@ -931,10 +914,12 @@
                 const d = new Date(p[0], p[1] - 1, p[2]);
                 return `${p[1]}월 ${p[2]}일 (${WEEKDAYS[d.getDay()]})`;
             }
-            function normalizeDate(raw, defaultYear = 2026) {
+            function normalizeDate(raw, fallbackYear) {
                 const s = String(raw || '').trim();
                 const ym = getYMParts();
-                let y = defaultYear, m = ym.month, d = null;
+                let y = fallbackYear || ym.year;
+                let m = ym.month;
+                let d = null;
                 let match = s.match(/(\d{4})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})/);
                 if (match) {
                     y = parseInt(match[1], 10);
@@ -969,38 +954,44 @@
             function normalizeCategory(cat) {
                 const map = {
                     '의료/약국': '의료/건강',
-                    '여가/문화': '문화/여가',
+                    '문화/여가': '여가/문화',
                     '교통/차량': '교통',
-                    '선물/경조사': '쇼핑/마트',
+                    '선물/경조사': '생활/선물',
+                    '생활/주거': '생활/선물',
                     '생활/기타': '기타'
                 };
                 const mapped = map[cat] || cat;
                 return CATEGORIES.some((c) => c.name === mapped) ? mapped : '기타';
+            }
+            function normalizePayment(pm) {
+                if (PAYMENTS.includes(pm)) return pm;
+                if (pm === '현금/계좌이체') return '계좌이체/페이';
+                return '삼성6016';
             }
             function autoCategorize(merchant) {
                 const m = String(merchant || '').toLowerCase();
                 if (/이마트24|씨유|\bcu\b|gs25|세븐일레븐|미니스톱|편의점/.test(m)) return '편의점';
                 if (/피자|연가|선반미|맥도날드|토리영영|오댕댕이|순대|국밥|식당|치킨|김밥|분식|버거|고기|갈비|초밥/.test(m)) return '식비';
                 if (/공차|cafe|카페|커피|스타벅스|투썸|메가|컴포즈|이디야|배스킨|빵|베이커리|디저트/.test(m)) return '카페/간식';
-                if (/이마트|홈플러스|롯데마트|하나로|마트|식자재|다이소|올리브영|삼성전자|아성|쿠팡|네이버|무신사|백화점|아울렛|선물/.test(m)) return '쇼핑/마트';
+                if (/이마트|홈플러스|롯데마트|하나로|마트|식자재|다이소|올리브영|삼성전자|아성|쿠팡|네이버|무신사|백화점|아울렛/.test(m)) return '쇼핑/마트';
                 if (/주유|택시|버스|지하철|코레일|하이패스|주차|카카오t|세차|정비/.test(m)) return '교통';
                 if (/병원|약국|의원|치과|한의원|내과|안과|피부과/.test(m)) return '의료/건강';
-                if (/cgv|메가박스|롯데시네마|점프홀릭|파크|영화|공연|노래방|헬스/.test(m)) return '문화/여가';
-                if (/관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|세탁/.test(m)) return '생활/주거';
+                if (/cgv|메가박스|롯데시네마|점프홀릭|파크|영화|공연|노래방|헬스/.test(m)) return '여가/문화';
+                if (/선물|관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|세탁/.test(m)) return '생활/선물';
                 return '기타';
             }
 
-            // API 키 정리 및 접두사 판별
+            // API 키 정리 (앞뒤 공백, 줄바꿈, 따옴표만 제거)
             function sanitizeApiKey(raw) {
                 return String(raw || '').replace(/[\s"'`]+/g, '');
             }
 
             function describeApiKeyFormat(raw) {
                 const k = sanitizeApiKey(raw);
-                if (!k) return { text: '키가 비어 있으면 실행 환경 기본 키를 시도합니다.', cls: 'text-inkMuted', badge: '미설정' };
-                if (k.startsWith('AQ.')) return { text: 'Vertex AI Express 키(AQ.) 감지', cls: 'text-brand', badge: 'AQ. 키' };
-                if (k.startsWith('AIza')) return { text: 'Google AI Studio 키(AIza) 감지', cls: 'text-emerald-600', badge: 'AIza 키' };
-                return { text: `사용자 지정 키 감지 (${k.length}자)`, cls: 'text-inkSub', badge: '키 저장됨' };
+                if (!k) return { text: '키를 입력하고 연결 테스트를 눌러 확인해보세요.', cls: 'text-inkMuted', badge: '미설정' };
+                if (k.startsWith('AQ.')) return { text: 'AQ. 신형 인증 키 감지됨', cls: 'text-brand', badge: 'AQ. 키' };
+                if (k.startsWith('AIza')) return { text: 'AIza 표준 API 키 감지됨', cls: 'text-emerald-600', badge: 'AIza 키' };
+                return { text: `사용자 키 입력됨 (${k.length}자)`, cls: 'text-inkSub', badge: '키 저장됨' };
             }
 
             function syncApiKeyUI() {
@@ -1025,7 +1016,7 @@
                         pStatus.textContent = fmt.badge + cachedModel;
                         pStatus.className = 'px-2 py-0.5 rounded-full bg-blue-100 text-brand text-[10px] font-bold truncate';
                     } else {
-                        pStatus.textContent = '미설정 (클릭해 입력)';
+                        pStatus.textContent = '미설정';
                         pStatus.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-inkSub text-[10px] font-bold truncate';
                     }
                 }
@@ -1073,12 +1064,20 @@
 
             function updateStorageLabel() {
                 const el = $('storage-status-text');
+                const desc = $('storage-status-desc');
                 if (!el) return;
                 const parts = [];
                 if (storageStatus.ls) parts.push('localStorage');
                 if (storageStatus.idb) parts.push('IndexedDB');
-                el.textContent = parts.length ? `정상 (${parts.join(' + ')})` : '임시 메모리 모드';
-                el.className = parts.length ? 'font-bold text-brand' : 'font-bold text-amber-600';
+                if (parts.length > 0) {
+                    el.textContent = `정상 (${parts.join(' + ')})`;
+                    el.className = 'font-bold text-brand';
+                    if (desc) desc.textContent = 'localStorage + IndexedDB + window.name 3중 저장이 정상 작동 중입니다.';
+                } else {
+                    el.textContent = '제한 환경 (임시 모드)';
+                    el.className = 'font-bold text-amber-600';
+                    if (desc) desc.textContent = '미리보기 창 등 저장소가 제한된 환경입니다. GitHub Pages 주소로 열면 기기에 영구 저장됩니다.';
+                }
             }
 
             // -----------------------------------------------------------------
@@ -1148,7 +1147,7 @@
                 state.expenses = raw.expenses.map((e) => ({
                     ...e,
                     category: normalizeCategory(e.category),
-                    payment: PAYMENTS.includes(e.payment) ? e.payment : (e.payment === '현금' || e.payment === '계좌이체' ? '현금/계좌이체' : '삼성6016')
+                    payment: normalizePayment(e.payment)
                 }));
                 state.budget = Number(raw.budget || 0);
                 state.currentYearMonth = /^\d{4}-\d{2}$/.test(raw.currentYearMonth || '') ? raw.currentYearMonth : '2026-12';
@@ -1163,7 +1162,6 @@
             }
 
             function loadStateSync() {
-                // API 키 및 라우트 캐시 복원 (이전 키 포함)
                 try {
                     const keysToCheck = [API_KEY_LS, ...LEGACY_API_KEYS];
                     for (const k of keysToCheck) {
@@ -1174,7 +1172,6 @@
                     if (rc) state.routeCache = JSON.parse(rc);
                 } catch (e) {}
 
-                // 메인 상태 복원 (현재 키 -> 이전 버전 키 순)
                 try {
                     const lsKeys = [LS_KEY, ...LEGACY_LS_KEYS];
                     for (const k of lsKeys) {
@@ -1187,7 +1184,10 @@
                     localStorage.setItem('__eot_test__', '1');
                     localStorage.removeItem('__eot_test__');
                     storageStatus.ls = true;
-                } catch (e) { storageStatus.ls = false; }
+                } catch (e) {
+                    storageStatus.ls = false;
+                    storageStatus.restricted = true;
+                }
 
                 try {
                     if (typeof window.name === 'string' && window.name.startsWith(WIN_PREFIX)) {
@@ -1195,7 +1195,6 @@
                     }
                 } catch (e) {}
 
-                // 저장 데이터가 완전히 비어 있을 때만 초기 26건 탑재
                 state.expenses = getSeedExpenses();
                 state.budget = 0;
                 state.currentYearMonth = '2026-12';
@@ -1209,7 +1208,7 @@
                 }
                 state.apiKey = sanitizeApiKey(state.apiKey);
                 const payload = {
-                    version: 5,
+                    version: 6,
                     expenses: state.expenses,
                     budget: state.budget,
                     currentYearMonth: state.currentYearMonth,
@@ -1281,8 +1280,8 @@
                     document.querySelectorAll('.tab-btn').forEach((btn) => {
                         const active = btn.dataset.tab === ui.activeTab;
                         btn.className = active
-                            ? 'tab-btn py-2.5 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer'
-                            : 'tab-btn py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer';
+                            ? 'tab-btn min-h-[40px] py-2.5 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer'
+                            : 'tab-btn min-h-[40px] py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer';
                     });
 
                     $('tab-list').classList.toggle('hidden', ui.activeTab !== 'list');
@@ -1389,8 +1388,8 @@
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = active
-                        ? 'px-3 py-1.5 rounded-full bg-ink text-white text-xs font-bold shrink-0 transition cursor-pointer'
-                        : 'px-3 py-1.5 rounded-full bg-white text-inkSub border border-slate-200/70 text-xs font-semibold shrink-0 hover:bg-slate-50 transition cursor-pointer';
+                        ? 'min-h-[36px] px-3 py-1.5 rounded-full bg-ink text-white text-xs font-bold shrink-0 transition cursor-pointer'
+                        : 'min-h-[36px] px-3 py-1.5 rounded-full bg-white text-inkSub border border-slate-200/70 text-xs font-semibold shrink-0 hover:bg-slate-50 transition cursor-pointer';
                     btn.textContent = ch.label;
                     on(btn, 'click', () => {
                         ui.filterCategory = ch.key;
@@ -1662,7 +1661,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 9. 지출 추가 / 수정 모달
+            // 9. 모달 열기 헬퍼
             // -----------------------------------------------------------------
             function renderEntryPickers() {
                 const catGrid = $('entry-category-grid');
@@ -1672,8 +1671,8 @@
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = active
-                        ? 'py-2 px-1.5 rounded-2xl bg-blue-50 ring-2 ring-brand flex items-center justify-center gap-1 cursor-pointer'
-                        : 'py-2 px-1.5 rounded-2xl bg-appBg hover:bg-slate-200/70 flex items-center justify-center gap-1 cursor-pointer';
+                        ? 'min-h-[40px] py-2 px-1.5 rounded-2xl bg-blue-50 ring-2 ring-brand flex items-center justify-center gap-1 cursor-pointer'
+                        : 'min-h-[40px] py-2 px-1.5 rounded-2xl bg-appBg hover:bg-slate-200/70 flex items-center justify-center gap-1 cursor-pointer';
                     btn.innerHTML = `<span class="text-sm leading-none">${c.icon}</span><span class="text-[11px] font-bold ${active ? 'text-brand' : 'text-inkSub'} truncate">${escHtml(c.name)}</span>`;
                     on(btn, 'click', () => { ui.entryCategory = c.name; renderEntryPickers(); });
                     catGrid.appendChild(btn);
@@ -1686,8 +1685,8 @@
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = active
-                        ? 'py-2 rounded-xl bg-ink text-white text-xs font-bold cursor-pointer'
-                        : 'py-2 rounded-xl bg-appBg text-inkSub hover:bg-slate-200/70 text-xs font-semibold cursor-pointer';
+                        ? 'min-h-[40px] py-2 px-2 rounded-xl bg-ink text-white text-xs font-bold cursor-pointer truncate'
+                        : 'min-h-[40px] py-2 px-2 rounded-xl bg-appBg text-inkSub hover:bg-slate-200/70 text-xs font-semibold cursor-pointer truncate';
                     btn.textContent = pm;
                     on(btn, 'click', () => { ui.entryPayment = pm; renderEntryPickers(); });
                     payBar.appendChild(btn);
@@ -1707,7 +1706,7 @@
                     $('entry-time').value = existing.time || '12:00';
                     $('entry-memo').value = existing.memo || '';
                     ui.entryCategory = existing.category || '식비';
-                    ui.entryPayment = existing.payment || '삼성6016';
+                    ui.entryPayment = normalizePayment(existing.payment);
                 } else {
                     const now = new Date();
                     const { year, month } = getYMParts();
@@ -1796,6 +1795,7 @@
             function parseCardBlocks(rawText) {
                 const text = cleanOcrText(rawText);
                 if (!text.trim()) return { active: [], excluded: [] };
+                const fallbackYear = getYMParts().year;
 
                 const blocks = text
                     .split(/(?=\[Web발신\])/g)
@@ -1832,7 +1832,7 @@
 
                     const dtMatch = block.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2})\s+(\d{1,2}:\d{2})/);
                     const dMatch = block.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2})/);
-                    const date = normalizeDate(dtMatch ? dtMatch[1] : (dMatch ? dMatch[1] : ''), 2026);
+                    const date = normalizeDate(dtMatch ? dtMatch[1] : (dMatch ? dMatch[1] : ''), fallbackYear);
                     const time = normalizeTime(dtMatch ? dtMatch[2] : '');
 
                     let merchant = '';
@@ -1881,7 +1881,7 @@
                     }
                 });
 
-                // 영수증 폴백
+                // 영수증 합계 추출 폴백
                 if (approvals.length === 0 && excluded.length === 0) {
                     const noCum = text.replace(/누적\s*[\d,]+\s*원/g, '').replace(/잔여한도\s*[\d,]+\s*원/g, '');
                     const tot = noCum.match(/(?:합\s*계|결\s*제\s*금\s*액|승\s*인\s*금\s*액|총\s*결\s*제|총\s*액)[^\d\n-]{0,12}([\d,]{3,})/);
@@ -1899,7 +1899,7 @@
                         const merch = (mLine || '영수증 지출').slice(0, 24);
                         approvals.push({
                             id: genId(),
-                            date: normalizeDate(dm ? dm[1] : '', 2026),
+                            date: normalizeDate(dm ? dm[1] : '', fallbackYear),
                             time: normalizeTime(tm ? tm[1] : ''),
                             merchant: merch,
                             amount: amt,
@@ -1915,239 +1915,199 @@
             }
 
             // -----------------------------------------------------------------
-            // 11. AQ.(Vertex AI Express) & AIza(Google AI Studio) 통합 API 엔진
+            // 11. Google AI Studio 공식 엔드포인트(generativelanguage.googleapis.com/v1beta)
+            //     CORS 친화적 2단계 인증 폴백 (?key= 우선 -> x-goog-api-key 헤더 재시도)
             // -----------------------------------------------------------------
-            function buildRouteUrl(route, apiKey) {
+            async function fetchGeminiWithFallback(path, method, apiKey, bodyObj = null, preferAuth = 'query') {
                 const key = sanitizeApiKey(apiKey);
-                let base = '';
-                if (route.endpointType === 'vertex') {
-                    base = `https://aiplatform.googleapis.com/${route.apiVersion}/publishers/google/models/${encodeURIComponent(route.model)}:generateContent`;
-                } else {
-                    base = `https://generativelanguage.googleapis.com/${route.apiVersion}/models/${encodeURIComponent(route.model)}:generateContent`;
-                }
-                if (route.authMode === 'query' && key) {
-                    return { url: `${base}?key=${encodeURIComponent(key)}`, headers: { 'Content-Type': 'application/json' } };
-                }
-                const headers = { 'Content-Type': 'application/json' };
-                if (key) headers['x-goog-api-key'] = key;
-                return { url: base, headers };
-            }
-
-            function getServiceDisplayName(endpointType) {
-                return endpointType === 'vertex' ? 'Vertex AI Express' : 'Google AI Studio';
-            }
-
-            async function executeSingleRoute(route, apiKey, payload) {
-                const { url, headers } = buildRouteUrl(route, apiKey);
-                const started = performance.now();
-                try {
-                    const res = await fetch(url, {
-                        method: 'POST',
-                        headers,
-                        body: JSON.stringify(payload)
-                    });
-                    const ms = Math.round(performance.now() - started);
-                    if (res.ok) {
-                        const data = await res.json();
-                        return { ok: true, status: res.status, ms, data, route };
-                    }
-                    let errMsg = res.statusText || '요청 실패';
-                    try {
-                        const j = await res.json();
-                        errMsg = j?.error?.message || errMsg;
-                    } catch (_) {}
-                    return { ok: false, status: res.status, ms, error: errMsg, route };
-                } catch (e) {
-                    const ms = Math.round(performance.now() - started);
-                    return { ok: false, status: 0, ms, error: 'CORS 또는 네트워크 차단 (Failed to fetch)', route };
-                }
-            }
-
-            async function discoverStudioFlashModels(apiKey) {
-                const key = sanitizeApiKey(apiKey);
-                if (!key) return [];
-                try {
-                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-                    if (!res.ok) return [];
-                    const data = await res.json();
-                    const models = Array.isArray(data.models) ? data.models : [];
-                    return models
-                        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-                        .map((m) => String(m.name || '').replace(/^models\//, ''))
-                        .filter((name) => /gemini/i.test(name) && /flash/i.test(name) && !/embedding|tts|audio|image|veo/i.test(name));
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            async function callGeminiAPI(apiKey, payload) {
-                const key = sanitizeApiKey(apiKey);
-                const isAQ = key.startsWith('AQ.');
-                const routes = [];
-                const seen = new Set();
-
-                const pushRoute = (endpointType, apiVersion, authMode, model) => {
-                    const sig = `${endpointType}|${apiVersion}|${authMode}|${model}`;
-                    if (!seen.has(sig)) {
-                        seen.add(sig);
-                        routes.push({ endpointType, apiVersion, authMode, model });
-                    }
-                };
-
-                // 0. 이전에 성공한 캐시 조합이 현재 키 타입과 맞으면 최우선 시도
-                if (state.routeCache && state.routeCache.model && state.routeCache.keyPrefix === (isAQ ? 'AQ.' : (key ? 'OTHER' : 'ENV'))) {
-                    pushRoute(state.routeCache.endpointType, state.routeCache.apiVersion, state.routeCache.authMode, state.routeCache.model);
-                }
-
-                if (isAQ) {
-                    // 1순위: Vertex AI Express Mode (v1 -> v1beta1, query 우선 -> header 폴백)
-                    for (const ver of ['v1', 'v1beta1']) {
-                        for (const model of ACTIVE_GEMINI_MODELS) {
-                            pushRoute('vertex', ver, 'query', model);
-                        }
-                    }
-                    // 헤더 방식 폴백 (대표 모델)
-                    pushRoute('vertex', 'v1', 'header', 'gemini-2.5-flash');
-                    pushRoute('vertex', 'v1beta1', 'header', 'gemini-2.5-flash');
-                    // 2순위: Gemini Developer API 폴백
-                    for (const model of ACTIVE_GEMINI_MODELS) {
-                        pushRoute('studio', 'v1beta', 'query', model);
-                    }
-                } else {
-                    // AIza 또는 빈 키(런타임 주입 환경): Google AI Studio (v1beta)
-                    for (const model of ACTIVE_GEMINI_MODELS) {
-                        pushRoute('studio', 'v1beta', 'query', model);
-                    }
-                }
-
+                const modes = preferAuth === 'header' ? ['header', 'query'] : ['query', 'header'];
                 const attempts = [];
-                let allStudio404 = true;
 
-                for (const route of routes) {
-                    const res = await executeSingleRoute(route, key, payload);
-                    if (res.ok) {
-                        state.routeCache = {
-                            endpointType: route.endpointType,
-                            apiVersion: route.apiVersion,
-                            authMode: route.authMode,
-                            model: route.model,
-                            keyPrefix: isAQ ? 'AQ.' : (key ? 'OTHER' : 'ENV')
-                        };
-                        saveState(false);
-                        return { ...res, attempts };
-                    }
-                    attempts.push(res);
-                    if (route.endpointType === 'studio' && res.status !== 404) {
-                        allStudio404 = false;
-                    }
-                    // Vertex 같은 엔드포인트에서 401/403/CORS가 나면 동일 버전의 다른 모델은 건너뛰어 빠르게 다음 엔드포인트로 이동
-                    if (res.status === 0 || res.status === 401 || res.status === 403) {
-                        // 같은 endpointType + apiVersion + authMode의 남은 모델은 스킵
-                        for (let i = routes.indexOf(route) + 1; i < routes.length; i++) {
-                            const next = routes[i];
-                            if (next.endpointType === route.endpointType && next.apiVersion === route.apiVersion && next.authMode === route.authMode) {
-                                next._skip = true;
-                            }
+                for (const authMode of modes) {
+                    const url = authMode === 'query' && key
+                        ? `${GEMINI_BASE}${path}?key=${encodeURIComponent(key)}`
+                        : `${GEMINI_BASE}${path}`;
+                    const headers = {};
+                    if (method === 'POST') headers['Content-Type'] = 'application/json';
+                    if (authMode === 'header' && key) headers['x-goog-api-key'] = key;
+
+                    const started = performance.now();
+                    try {
+                        const res = await fetch(url, {
+                            method,
+                            headers,
+                            body: bodyObj ? JSON.stringify(bodyObj) : undefined
+                        });
+                        const ms = Math.round(performance.now() - started);
+                        if (res.ok) {
+                            const data = await res.json();
+                            return { ok: true, status: res.status, ms, data, authMode, attempts };
                         }
-                    }
-                    // 스킵 마크 처리
-                    while (routes.length > 0 && routes[routes.indexOf(route) + 1] && routes[routes.indexOf(route) + 1]._skip) {
-                        routes.splice(routes.indexOf(route) + 1, 1);
+                        let errMsg = res.statusText || '요청 실패';
+                        try {
+                            const j = await res.json();
+                            errMsg = j?.error?.message || errMsg;
+                        } catch (_) {}
+                        attempts.push({ method, path, authMode, status: res.status, ms, error: errMsg });
+
+                        // 400/401/403 인증 관련 오류가 아니면 다른 인증 방식으로 재시도해도 동일하므로 중단
+                        if (![400, 401, 403].includes(res.status)) {
+                            return { ok: false, status: res.status, ms, error: errMsg, authMode, attempts };
+                        }
+                    } catch (e) {
+                        const ms = Math.round(performance.now() - started);
+                        attempts.push({ method, path, authMode, status: 0, ms, error: 'Failed to fetch (네트워크/CORS 차단)' });
                     }
                 }
 
-                // AIza 키에서 모든 후보가 404였을 때 모델 목록 자동 조회 후 재시도
-                if (!isAQ && key && allStudio404) {
-                    const discovered = await discoverStudioFlashModels(key);
-                    for (const model of discovered) {
-                        const route = { endpointType: 'studio', apiVersion: 'v1beta', authMode: 'query', model };
-                        const res = await executeSingleRoute(route, key, payload);
-                        if (res.ok) {
-                            state.routeCache = { ...route, keyPrefix: 'OTHER' };
-                            saveState(false);
-                            return { ...res, attempts };
-                        }
-                        attempts.push(res);
+                const last = attempts[attempts.length - 1] || { status: 0, ms: 0, error: 'Failed to fetch', authMode: modes[0] };
+                return { ok: false, status: last.status, ms: last.ms, error: last.error, authMode: last.authMode, attempts };
+            }
+
+            async function probeAvailableFlashModels(apiKey) {
+                const res = await fetchGeminiWithFallback('/models', 'GET', apiKey, null, 'query');
+                if (!res.ok) {
+                    return { ok: false, models: [], authMode: res.authMode, attempts: res.attempts, status: res.status, error: res.error };
+                }
+                const list = Array.isArray(res.data?.models) ? res.data.models : [];
+                const flashModels = list
+                    .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                    .map((m) => String(m.name || '').replace(/^models\//, ''))
+                    .filter((name) => /gemini/i.test(name) && /flash/i.test(name) && !/embedding|tts|audio|image|veo/i.test(name));
+
+                // 선호 후보 순서 우선 정렬
+                const ordered = [];
+                CANDIDATE_MODELS.forEach((c) => {
+                    if (flashModels.includes(c) && !ordered.includes(c)) ordered.push(c);
+                });
+                flashModels.forEach((m) => {
+                    if (!ordered.includes(m)) ordered.push(m);
+                });
+
+                return { ok: true, models: ordered, authMode: res.authMode, attempts: res.attempts };
+            }
+
+            async function callGeminiApi(apiKey, payload, explicitModels = null) {
+                const key = sanitizeApiKey(apiKey);
+                if (!key) {
+                    const e = new Error('API 키가 입력되지 않았습니다.');
+                    e.attempts = [];
+                    throw e;
+                }
+
+                const modelsToTry = [];
+                const preferAuth = state.routeCache && state.routeCache.authMode ? state.routeCache.authMode : 'query';
+
+                if (explicitModels && explicitModels.length > 0) {
+                    explicitModels.forEach((m) => { if (!modelsToTry.includes(m)) modelsToTry.push(m); });
+                } else {
+                    if (state.routeCache && state.routeCache.model) modelsToTry.push(state.routeCache.model);
+                }
+                CANDIDATE_MODELS.forEach((m) => { if (!modelsToTry.includes(m)) modelsToTry.push(m); });
+
+                const allAttempts = [];
+                for (const model of modelsToTry) {
+                    const res = await fetchGeminiWithFallback(
+                        `/models/${encodeURIComponent(model)}:generateContent`,
+                        'POST',
+                        key,
+                        payload,
+                        preferAuth
+                    );
+                    if (res.ok) {
+                        state.routeCache = { model, authMode: res.authMode };
+                        saveState(false);
+                        return { data: res.data, model, authMode: res.authMode, ms: res.ms, attempts: allAttempts };
                     }
+                    allAttempts.push(...(res.attempts || []));
+                    // 네트워크 차단(0)이나 401/403/429이면 다른 모델로 바꿔도 동일하므로 즉시 중단
+                    if ([0, 401, 403, 429].includes(res.status)) break;
                 }
 
                 const err = new Error('AI 연결 실패');
-                err.attempts = attempts;
-                err.isAQ = isAQ;
+                err.attempts = allAttempts;
                 throw err;
             }
 
-            function renderDiagnosticErrorHtml(err) {
-                const attempts = Array.isArray(err.attempts) ? err.attempts : [];
-                const isAQ = !!err.isAQ;
-                const lines = [];
+            function buildDiagnosticErrorHtml(err, getProbe = null) {
+                const attempts = [];
+                if (getProbe && Array.isArray(getProbe.attempts)) attempts.push(...getProbe.attempts);
+                if (err && Array.isArray(err.attempts)) attempts.push(...err.attempts);
 
-                // 대표 시도 요약 (중복 제거 최대 4개)
-                const shown = new Set();
-                attempts.forEach((a) => {
-                    const label = `${getServiceDisplayName(a.route.endpointType)}(${a.route.apiVersion}/${a.route.authMode})`;
-                    const code = a.status > 0 ? `HTTP ${a.status}` : 'CORS/네트워크 차단';
-                    const key = `${label}|${code}`;
-                    if (!shown.has(key) && shown.size < 4) {
-                        shown.add(key);
-                        const shortErr = String(a.error || '').slice(0, 110);
-                        lines.push(`• ${escHtml(label)} [${escHtml(code)}]: ${escHtml(shortErr)}`);
-                    }
-                });
+                const allNetworkBlocked = attempts.length > 0 && attempts.every((a) => a.status === 0);
+                const httpAttempt = attempts.find((a) => a.status > 0);
 
-                const summaryHtml = lines.length
-                    ? `<div class="space-y-0.5 text-[11px] font-medium text-danger/90">${lines.join('<br>')}</div>`
-                    : `<div class="text-[11px] font-medium">${escHtml(err.message || '요청 중 오류가 발생했습니다.')}</div>`;
-
-                let guideHtml = '';
-                if (isAQ) {
-                    guideHtml = `
-                        <div class="mt-2 p-2.5 rounded-xl bg-white/90 border border-red-200 text-ink space-y-1.5">
-                            <p class="font-bold text-[11px] text-ink">💡 AQ. 키 안내</p>
-                            <p class="text-[11px] text-inkSub leading-relaxed">
-                                <b>AQ.</b> 키는 Google Cloud Vertex AI Express 키로, 브라우저 직접 호출이 보안(CORS)이나 프로젝트 권한으로 제한될 수 있습니다. 무료 웹 브라우저 연동에는 Google AI Studio에서 발급하는 <b>AIza...</b> 키가 가장 안정적입니다.
-                            </p>
-                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand text-white text-[11px] font-bold hover:bg-brandDark transition">
-                                Google AI Studio 키 발급 바로가기 ↗
-                            </a>
+                if (allNetworkBlocked) {
+                    return `
+                        <p class="font-extrabold text-danger">❌ 서버 연결 차단 (Failed to fetch)</p>
+                        <p class="text-[11px] text-inkSub leading-relaxed">GET·POST 요청 모두 Google 서버에 도달하기 전에 브라우저 또는 네트워크에서 차단되었습니다.</p>
+                        <div class="mt-1.5 p-2.5 rounded-xl bg-white/90 border border-red-200 text-ink space-y-1.5 text-[11px] leading-relaxed">
+                            <p class="font-bold">🔎 확인해 볼 원인 2가지</p>
+                            <p>1) <b>삼성 인터넷 차단 기능:</b> 주소창 왼쪽 자물쇠 또는 <b>≡ → 설정 → 개인정보 보호 대시보드</b>에서 <b>스마트 추적 방지</b>나 <b>광고 차단기</b>를 잠시 끄고 다시 테스트해 주세요.</p>
+                            <p>2) <b>키 제한 / 네트워크:</b> Google AI Studio 키의 HTTP 리퍼러 제한 설정이나 회사/공공 와이파이 방화벽이 차단할 수 있습니다. 모바일 데이터(LTE/5G)로도 확인해 보세요.</p>
                         </div>`;
-                } else {
-                    const has429 = attempts.some((a) => a.status === 429);
-                    const has400 = attempts.some((a) => a.status === 400);
-                    const has403 = attempts.some((a) => a.status === 403 || a.status === 401);
-                    let tip = 'API 키 오타·공백 여부를 확인하거나, 아래 무료 브라우저 OCR을 이용해 주세요.';
-                    if (has429) tip = '무료 등급 분당/일일 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
-                    else if (has400) tip = 'API 키 형식이 올바르지 않습니다. 복사 시 잘린 글자가 없는지 확인해 주세요.';
-                    else if (has403) tip = '키 권한이 제한되어 있습니다. Google AI Studio에서 새 키를 발급하거나 제한 설정을 확인해 주세요.';
-                    guideHtml = `<p class="mt-1.5 text-[11px] text-inkSub bg-white/80 rounded-xl p-2 border border-red-100">💡 ${escHtml(tip)}</p>`;
                 }
 
-                return `<p class="font-bold text-danger">❌ AI 연결 실패</p>${summaryHtml}${guideHtml}`;
+                if (httpAttempt) {
+                    let tip = 'API 키가 정확한지 확인하거나, 무료 브라우저 OCR로 전환해 사용하실 수 있습니다.';
+                    if (httpAttempt.status === 400) tip = 'API 키 형식이 잘못되었거나 만료된 키입니다. Google AI Studio에서 키를 다시 복사해 주세요.';
+                    else if (httpAttempt.status === 401 || httpAttempt.status === 403) tip = '인증 또는 권한 오류입니다. Google AI Studio에서 키 제한(HTTP 리퍼러 등)이 걸려 있지 않은지 확인해 주세요.';
+                    else if (httpAttempt.status === 404) tip = '요청한 모델을 찾지 못했습니다. 연결 테스트를 다시 실행하면 사용 가능한 모델을 자동 탐색합니다.';
+                    else if (httpAttempt.status === 429) tip = '무료 등급 요청 한도를 잠시 초과했습니다. 1분 정도 지난 뒤 다시 시도해 주세요.';
+
+                    const authLabel = httpAttempt.authMode === 'header' ? 'x-goog-api-key' : '?key=';
+                    return `
+                        <p class="font-extrabold text-danger">❌ HTTP ${httpAttempt.status} 오류 (${escHtml(authLabel)})</p>
+                        <p class="text-[11px] text-danger/90 break-words">${escHtml(httpAttempt.error)}</p>
+                        <p class="mt-1.5 p-2 rounded-xl bg-white/90 border border-red-100 text-[11px] text-inkSub leading-relaxed">💡 ${escHtml(tip)}</p>`;
+                }
+
+                return `<p class="font-bold text-danger">❌ ${escHtml(err?.message || '연결 중 오류가 발생했습니다.')}</p>`;
             }
 
             async function runAiConnectionTest(resultBoxEl, btnEl) {
                 const apiKey = sanitizeApiKey(state.apiKey);
+                if (!apiKey) {
+                    if (resultBoxEl) {
+                        resultBoxEl.className = 'rounded-xl p-3 text-[11px] leading-relaxed bg-amber-50 text-amber-800 border border-amber-200 font-semibold';
+                        resultBoxEl.textContent = '먼저 API 키를 입력하고 저장해 주세요.';
+                    }
+                    return;
+                }
+
                 if (btnEl) { btnEl.disabled = true; btnEl.textContent = '테스트 중...'; }
                 if (resultBoxEl) {
                     resultBoxEl.className = 'rounded-xl p-3 text-[11px] leading-relaxed bg-blue-50 text-brand border border-blue-100 font-semibold';
-                    resultBoxEl.textContent = '⏳ 활성 엔드포인트 및 모델 연결 확인 중...';
+                    resultBoxEl.textContent = '⏳ 1/2단계: 공식 서버(v1beta/models) 도달 및 활성 모델 조회 중...';
                 }
 
+                // 1단계: 단순 GET으로 서버 도달 및 사용 가능한 flash 모델 목록 확인
+                const probe = await probeAvailableFlashModels(apiKey);
+                if (probe.ok && resultBoxEl) {
+                    const countText = probe.models.length > 0 ? `${probe.models[0]} 등 ${probe.models.length}개 확인` : '기본 후보 사용';
+                    resultBoxEl.textContent = `⏳ 2/2단계: 모델(${countText})로 응답 테스트 중...`;
+                }
+
+                // 2단계: 실제 generateContent 핑 테스트
                 try {
-                    const res = await callGeminiAPI(apiKey, {
-                        contents: [{ role: 'user', parts: [{ text: 'Reply OK only.' }] }],
-                        generationConfig: { maxOutputTokens: 8 }
-                    });
+                    const res = await callGeminiApi(
+                        apiKey,
+                        {
+                            contents: [{ role: 'user', parts: [{ text: 'Reply OK only.' }] }],
+                            generationConfig: { maxOutputTokens: 8 }
+                        },
+                        probe.ok && probe.models.length > 0 ? probe.models : null
+                    );
                     if (resultBoxEl) {
-                        const svc = getServiceDisplayName(res.route.endpointType);
+                        const authText = res.authMode === 'header' ? 'x-goog-api-key 헤더' : '?key= 쿼리 파라미터';
                         resultBoxEl.className = 'rounded-xl p-3 text-[11px] leading-relaxed bg-emerald-50 text-emerald-800 border border-emerald-200 space-y-1';
-                        resultBoxEl.innerHTML = `<p class="font-extrabold">✅ 연결 성공!</p><p>서비스: <b>${escHtml(svc)}</b> · 모델: <b>${escHtml(res.route.model)}</b> · 응답: <b>${res.ms}ms</b></p>`;
+                        resultBoxEl.innerHTML = `<p class="font-extrabold">✅ AI 연결 성공!</p><p>모델: <b>${escHtml(res.model)}</b> · 인증: <b>${escHtml(authText)}</b> · 응답: <b>${res.ms}ms</b></p>`;
                     }
                     syncApiKeyUI();
                 } catch (err) {
                     if (resultBoxEl) {
                         resultBoxEl.className = 'rounded-xl p-3 text-[11px] leading-relaxed bg-red-50 text-danger border border-red-200 space-y-1.5';
-                        resultBoxEl.innerHTML = renderDiagnosticErrorHtml(err);
+                        resultBoxEl.innerHTML = buildDiagnosticErrorHtml(err, probe);
                     }
                 } finally {
                     if (btnEl) { btnEl.disabled = false; btnEl.textContent = '⚡ AI 연결 테스트'; }
@@ -2155,7 +2115,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 12. 사진 등록 기능 (리사이징, Gemini Vision, 지연 로드 Tesseract.js)
+            // 12. 사진 등록 기능 (리사이징, Gemini Vision, 동적 로드 Tesseract.js)
             // -----------------------------------------------------------------
             function resizeImage(file) {
                 return new Promise((resolve, reject) => {
@@ -2227,20 +2187,20 @@
                 document.querySelectorAll('.photo-engine-btn').forEach((btn) => {
                     const active = btn.dataset.engine === engine;
                     btn.className = active
-                        ? 'photo-engine-btn py-2 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer'
-                        : 'photo-engine-btn py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer';
+                        ? 'photo-engine-btn min-h-[40px] py-2 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer'
+                        : 'photo-engine-btn min-h-[40px] py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer';
                 });
                 renderPhotoThumbs();
             }
 
-            function isExactDuplicate(item) {
+            function isDuplicateCandidate(item) {
                 const m = String(item.merchant || '').trim().toLowerCase();
-                return state.expenses.some((e) =>
-                    e.date === item.date &&
-                    e.time === item.time &&
-                    Number(e.amount) === Number(item.amount) &&
-                    String(e.merchant || '').trim().toLowerCase() === m
-                );
+                return state.expenses.some((e) => {
+                    if (e.date !== item.date || Number(e.amount) !== Number(item.amount)) return false;
+                    const em = String(e.merchant || '').trim().toLowerCase();
+                    if (e.time && item.time && e.time === item.time) return true;
+                    return em === m;
+                });
             }
 
             function updatePhotoConfirmBtn() {
@@ -2258,7 +2218,7 @@
                 const catNames = CATEGORIES.map((c) => c.name);
                 items.forEach((item) => {
                     const card = document.createElement('div');
-                    card.className = `p-3 rounded-2xl border space-y-2 transition ${item.checked ? 'bg-white border-slate-200 shadow-sm' : 'bg-appBg/60 border-transparent opacity-70'}`;
+                    card.className = `p-3 rounded-2xl border space-y-2 transition ${item.checked ? 'bg-white border-slate-200 shadow-sm' : 'bg-appBg/60 border-transparent opacity-75'}`;
 
                     const top = document.createElement('div');
                     top.className = 'flex items-center gap-2';
@@ -2291,7 +2251,7 @@
 
                     const rm = document.createElement('button');
                     rm.type = 'button';
-                    rm.className = 'w-6 h-6 rounded-full bg-slate-100 hover:bg-red-50 text-inkMuted hover:text-danger flex items-center justify-center text-xs shrink-0 cursor-pointer';
+                    rm.className = 'w-7 h-7 rounded-full bg-slate-100 hover:bg-red-50 text-inkMuted hover:text-danger flex items-center justify-center text-xs shrink-0 cursor-pointer';
                     rm.textContent = '×';
                     on(rm, 'click', () => {
                         const idx = items.findIndex((x) => x.id === item.id);
@@ -2303,6 +2263,13 @@
 
                     const bot = document.createElement('div');
                     bot.className = 'flex items-center gap-1.5 pl-6 flex-wrap';
+
+                    if (item.isDup) {
+                        const dupTag = document.createElement('span');
+                        dupTag.className = 'px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold';
+                        dupTag.textContent = '중복 의심';
+                        bot.appendChild(dupTag);
+                    }
 
                     const dIn = document.createElement('input');
                     dIn.type = 'date';
@@ -2349,14 +2316,26 @@
                 const listEl = $('photo-review-list');
                 const exBox = $('photo-excluded-box');
                 const exList = $('photo-excluded-list');
+                const rawBox = $('photo-ocr-raw-box');
+                const dupBanner = $('photo-dup-banner');
                 sec.classList.remove('hidden');
 
                 const activeCount = photoState.activeItems.length;
                 const exCount = photoState.excludedItems.length;
+                const hasDup = photoState.activeItems.some((x) => x.isDup);
+
                 $('photo-review-summary').textContent = `인식된 개인 지출 ${activeCount}건 (자동 제외 ${exCount}건)`;
+                dupBanner.classList.toggle('hidden', !hasDup);
+
+                if (photoState.rawOcrText) {
+                    rawBox.classList.remove('hidden');
+                    $('photo-ocr-raw-text').textContent = photoState.rawOcrText;
+                } else {
+                    rawBox.classList.add('hidden');
+                }
 
                 if (activeCount === 0) {
-                    listEl.innerHTML = '<p class="text-center text-xs text-inkMuted py-4 bg-appBg rounded-2xl">등록할 신규 개인 지출이 없어요. "+ 항목 추가"로 직접 넣을 수 있습니다.</p>';
+                    listEl.innerHTML = '<p class="text-center text-xs text-inkMuted py-4 bg-appBg rounded-2xl">등록할 신규 개인 지출이 없어요. "+ 항목 수동 추가"로 직접 넣을 수 있습니다.</p>';
                 } else {
                     renderInlineEditableList(listEl, photoState.activeItems, (rerender) => {
                         if (rerender) renderPhotoReview();
@@ -2368,10 +2347,33 @@
                     exBox.classList.remove('hidden');
                     $('photo-excluded-summary').textContent = `자동 제외된 항목 (${exCount}건)`;
                     exList.innerHTML = '';
-                    photoState.excludedItems.forEach((ex) => {
+                    photoState.excludedItems.forEach((ex, idx) => {
                         const row = document.createElement('div');
                         row.className = 'flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 text-[11px]';
-                        row.innerHTML = `<div class="min-w-0 flex-1"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-inkSub font-bold mr-1.5">${escHtml(ex.reason || '제외')}</span><span class="font-semibold text-ink truncate">${escHtml(ex.merchant)}</span><span class="text-inkMuted ml-1">${escHtml(ex.date)}</span></div><span class="font-bold tabular-nums text-inkSub shrink-0">${escHtml(formatMoney(ex.amount))}</span>`;
+                        const left = document.createElement('div');
+                        left.className = 'min-w-0 flex-1';
+                        left.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-inkSub font-bold mr-1.5">${escHtml(ex.reason || '제외')}</span><span class="font-semibold text-ink truncate">${escHtml(ex.merchant)}</span><span class="text-inkMuted ml-1">${escHtml(ex.date)}</span>`;
+
+                        const right = document.createElement('div');
+                        right.className = 'flex items-center gap-2 shrink-0';
+                        const amt = document.createElement('span');
+                        amt.className = 'font-bold tabular-nums text-inkSub';
+                        amt.textContent = formatMoney(ex.amount);
+
+                        const restoreBtn = document.createElement('button');
+                        restoreBtn.type = 'button';
+                        restoreBtn.className = 'px-2 py-1 rounded-lg bg-blue-50 text-brand font-bold text-[10px] cursor-pointer';
+                        restoreBtn.textContent = '복원';
+                        on(restoreBtn, 'click', () => {
+                            const restored = photoState.excludedItems.splice(idx, 1)[0];
+                            if (restored) {
+                                photoState.activeItems.unshift({ ...restored, checked: true, isDup: false });
+                                renderPhotoReview();
+                            }
+                        });
+
+                        right.append(amt, restoreBtn);
+                        row.append(left, right);
                         exList.appendChild(row);
                     });
                 } else {
@@ -2383,14 +2385,15 @@
 
             async function runGeminiAnalysis() {
                 const apiKey = sanitizeApiKey(state.apiKey);
+                const fallbackYear = getYMParts().year;
                 const catNames = CATEGORIES.map((c) => c.name).join(', ');
                 const payNames = PAYMENTS.join(', ');
-                const prompt = `업로드된 이미지(카드 결제 문자 캡처, 앱 이용내역, 영수증)에서 모든 결제 거래를 JSON 배열로 추출하세요.
+                const prompt = `업로드된 이미지(카드 결제 문자 캡처, 앱 이용내역, 종이/모바일 영수증)에서 모든 결제 거래를 JSON 배열로 추출하세요.
 규칙:
 1. 각 항목은 { "merchant": string, "amount": integer, "date": "YYYY-MM-DD", "time": "HH:MM", "isCorporate": boolean, "isCancel": boolean, "category": string, "payment": string } 형식입니다.
-2. 연도가 없으면 2026년으로 설정하세요. 시간이 없으면 "12:00".
+2. 연도가 없으면 ${fallbackYear}년으로 설정하세요. 시간이 없으면 "12:00".
 3. "누적" 금액이나 "잔여한도"는 절대 amount로 추출하지 마세요.
-4. isCorporate는 카드 헤더에 "삼성법인", "법인카드", "8726" 또는 "잔여한도" 문구가 있을 때만 true로 하세요. 가맹점명("학교법인대전" 등)은 isCorporate=false입니다.
+4. isCorporate는 카드 헤더에 "삼성법인", "법인카드", "8726" 또는 "잔여한도" 문구가 있을 때만 true로 하세요. 가맹점명("학교법인대전" 등)은 개인 지출이므로 isCorporate=false입니다.
 5. isCancel은 "취소" 문구나 마이너스 금액일 때 true로 하세요.
 6. category는 다음 중 하나만 선택하세요: ${catNames}.
 7. payment는 ${payNames} 중 하나(기본 '삼성6016').`;
@@ -2398,7 +2401,7 @@
                 const parts = [{ text: prompt }];
                 photoState.files.forEach((f) => parts.push({ inlineData: { mimeType: 'image/jpeg', data: f.base64 } }));
 
-                const { data } = await callGeminiAPI(apiKey, {
+                const { data } = await callGeminiApi(apiKey, {
                     contents: [{ role: 'user', parts }],
                     generationConfig: { responseMimeType: 'application/json' }
                 });
@@ -2424,12 +2427,12 @@
                     if (amount <= 0) return;
                     const item = {
                         id: genId(),
-                        date: normalizeDate(x.date, 2026),
+                        date: normalizeDate(x.date, fallbackYear),
                         time: normalizeTime(x.time),
                         merchant: String(x.merchant || '카드 결제').trim(),
                         amount,
                         category: validCats.has(x.category) ? x.category : autoCategorize(x.merchant),
-                        payment: PAYMENTS.includes(x.payment) ? x.payment : '삼성6016',
+                        payment: normalizePayment(x.payment),
                         memo: '',
                         checked: true
                     };
@@ -2449,7 +2452,7 @@
                     }
                 });
 
-                return { active: approvals, excluded };
+                return { active: approvals, excluded, rawText: '' };
             }
 
             function loadTesseract() {
@@ -2482,13 +2485,15 @@
                     });
                     combined += '\n' + (res?.data?.text || '');
                 }
-                return parseCardBlocks(combined);
+                const parsed = parseCardBlocks(combined);
+                return { ...parsed, rawText: combined.trim() };
             }
 
             function resetPhotoModal() {
                 photoState.files = [];
                 photoState.activeItems = [];
                 photoState.excludedItems = [];
+                photoState.rawOcrText = '';
                 $('photo-file-input').value = '';
                 $('photo-error').classList.add('hidden');
                 $('photo-loading').classList.add('hidden');
@@ -2526,10 +2531,9 @@
             }
 
             // -----------------------------------------------------------------
-            // 13. 이벤트 바인딩 (document 레벨 data-action 위임 + 개별 안전한 바인딩)
+            // 13. 이벤트 바인딩 (data-action 위임 + 개별 안전한 바인딩)
             // -----------------------------------------------------------------
             function bindEvents() {
-                // 1) document 레벨 data-action 이벤트 위임 (핵심 버튼 클릭 100% 보장)
                 on(document, 'click', (e) => {
                     const btn = e.target.closest('[data-action]');
                     if (!btn) return;
@@ -2561,12 +2565,10 @@
                     }
                 });
 
-                // ESC 키로 최상단 모달 닫기
                 on(document, 'keydown', (e) => {
                     if (e.key === 'Escape') closeTopModal();
                 });
 
-                // 모달 배경 클릭 시 닫기
                 ALL_MODAL_IDS.forEach((id) => {
                     const el = $(id);
                     on(el, 'click', (e) => { if (e.target === el) closeModal(id); });
@@ -2585,7 +2587,7 @@
                     renderListTab();
                 });
 
-                // 지출 입력 모달 컨트롤
+                // 지출 입력 모달
                 on($('entry-amount'), 'input', (e) => {
                     const n = parseAmount(e.target.value);
                     e.target.value = n > 0 ? n.toLocaleString('ko-KR') : '';
@@ -2642,7 +2644,6 @@
                     showToast('지출 내역을 삭제했어요.', true);
                 });
 
-                // 토스트 되돌리기
                 on($('toast-undo-btn'), 'click', () => {
                     if (!undoSnapshot) return;
                     state.expenses = undoSnapshot;
@@ -2653,12 +2654,12 @@
                     showToast('이전 상태로 되돌렸어요.');
                 });
 
-                // 사진 등록 모달 컨트롤
+                // 사진 등록 모달
                 on($('photo-reset-btn'), 'click', () => { resetPhotoModal(); showToast('선택한 사진과 결과를 비웠어요.'); });
                 on($('photo-apikey-toggle'), 'click', () => {
                     const drawer = $('photo-apikey-drawer');
                     const isHidden = drawer.classList.toggle('hidden');
-                    $('photo-apikey-toggle').textContent = isHidden ? '키 설정 · 테스트 ▾' : '접기 ▴';
+                    $('photo-apikey-toggle').textContent = isHidden ? 'AI 키 설정 · 연결 테스트 ▾' : '접기 ▴';
                 });
                 on($('photo-apikey-eye'), 'click', () => {
                     const inp = $('photo-apikey-input');
@@ -2739,18 +2740,16 @@
                         const excluded = [...(res.excluded || [])];
 
                         (res.active || []).forEach((item) => {
-                            if (isExactDuplicate(item)) {
-                                excluded.push({ ...item, reason: '중복 의심' });
-                            } else {
-                                active.push({ ...item, checked: true });
-                            }
+                            const dup = isDuplicateCandidate(item);
+                            active.push({ ...item, checked: !dup, isDup: dup });
                         });
 
                         photoState.activeItems = active;
                         photoState.excludedItems = excluded;
+                        photoState.rawOcrText = res.rawText || '';
                         renderPhotoReview();
                     } catch (err) {
-                        $('photo-error-msg').innerHTML = err.attempts ? renderDiagnosticErrorHtml(err) : escHtml(err.message || '분석 중 오류가 발생했습니다.');
+                        $('photo-error-msg').innerHTML = buildDiagnosticErrorHtml(err);
                         $('photo-error').classList.remove('hidden');
                     } finally {
                         $('photo-loading').classList.add('hidden');
@@ -2771,14 +2770,15 @@
                 on($('photo-add-manual-btn'), 'click', () => {
                     photoState.activeItems.unshift({
                         id: genId(),
-                        date: normalizeDate('', 2026),
+                        date: normalizeDate('', getYMParts().year),
                         time: '12:00',
                         merchant: '',
                         amount: 0,
                         category: '식비',
                         payment: '삼성6016',
                         memo: '',
-                        checked: true
+                        checked: true,
+                        isDup: false
                     });
                     renderPhotoReview();
                 });
@@ -2801,7 +2801,7 @@
 
                     selected.forEach((item, i) => {
                         const id = genId();
-                        const date = normalizeDate(item.date, 2026);
+                        const date = normalizeDate(item.date, getYMParts().year);
                         const amount = parseAmount(item.amount);
                         addedIds.push(id);
                         dates.push(date);
@@ -2813,7 +2813,7 @@
                             merchant: String(item.merchant || '').trim() || item.category || '카드 결제',
                             amount,
                             category: normalizeCategory(item.category),
-                            payment: item.payment || '삼성6016',
+                            payment: normalizePayment(item.payment),
                             memo: item.memo || '',
                             createdAt: nowTs + i
                         });
@@ -2839,10 +2839,13 @@
                     showToast(`${selected.length}건 (${formatMoney(totalAmt)}) 지출 등록 완료!`, true);
                 });
 
-                // 문자 일괄 등록 컨트롤
+                // 문자 일괄 등록
                 on($('sms-parse-btn'), 'click', () => {
                     const res = parseCardBlocks($('sms-input').value);
-                    smsPreviewItems = res.active.map((x) => ({ ...x, checked: true }));
+                    smsPreviewItems = res.active.map((x) => {
+                        const dup = isDuplicateCandidate(x);
+                        return { ...x, checked: !dup, isDup: dup };
+                    });
                     renderSmsPreview(res.excluded.length);
                 });
 
@@ -2859,12 +2862,12 @@
                         dates.push(item.date);
                         state.expenses.push({
                             id,
-                            date: normalizeDate(item.date, 2026),
+                            date: normalizeDate(item.date, getYMParts().year),
                             time: normalizeTime(item.time),
                             merchant: String(item.merchant || '').trim() || item.category || '카드 결제',
                             amount: parseAmount(item.amount),
                             category: normalizeCategory(item.category),
-                            payment: item.payment || '삼성6016',
+                            payment: normalizePayment(item.payment),
                             memo: '',
                             createdAt: nowTs + i
                         });
@@ -2882,7 +2885,7 @@
                     showToast(`문자에서 ${sel.length}건을 등록했어요.`, true);
                 });
 
-                // 월 지출 목표 컨트롤
+                // 월 지출 목표
                 on($('budget-input'), 'input', (e) => {
                     const n = parseAmount(e.target.value);
                     e.target.value = n > 0 ? n.toLocaleString('ko-KR') : '';
@@ -2905,7 +2908,7 @@
                     showToast('지출 목표를 해제했어요.');
                 });
 
-                // 설정 모달 컨트롤
+                // 설정 모달
                 on($('apikey-eye-btn'), 'click', () => {
                     const inp = $('apikey-input');
                     inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -2993,34 +2996,36 @@
                 });
 
                 on($('reset-seed-btn'), 'click', () => {
-                    openConfirm('12월 초기 26건 복원', '현재 내역을 2026년 12월 1~5일 삼성6016 개인 결제 26건(429,590원)으로 되돌릴까요?', '복원하기', () => {
-                        state.expenses = getSeedExpenses();
-                        state.currentYearMonth = '2026-12';
-                        ui.selectedDate = '2026-12-05';
-                        saveState(true);
-                        closeModal('settings-modal');
-                        renderAll();
-                        showToast('초기 26건으로 복원했어요.');
-                    });
-                });
-
-                // 2단계 확인 전체 초기화
-                on($('clear-all-btn'), 'click', () => {
-                    openConfirm('1단계 확인: 전체 초기화', '저장된 모든 지출 내역과 월 목표를 삭제하시겠습니까?', '다음 단계', () => {
+                    openConfirm('1단계 확인: 초기 26건 복원', '현재 내역을 2026년 12월 1~5일 삼성6016 개인 결제 26건(429,590원)으로 되돌릴까요?', '다음 단계', () => {
                         setTimeout(() => {
-                            openConfirm('2단계 최종 확인', '삭제된 데이터는 되돌릴 수 없습니다. 정말로 전체 초기화할까요?', '영구 삭제', () => {
-                                state.expenses = [];
-                                state.budget = 0;
+                            openConfirm('2단계 최종 확인', '기존에 추가한 내역은 초기 26건으로 교체됩니다. 진행할까요?', '복원하기', () => {
+                                state.expenses = getSeedExpenses();
+                                state.currentYearMonth = '2026-12';
+                                ui.selectedDate = '2026-12-05';
                                 saveState(true);
                                 closeModal('settings-modal');
                                 renderAll();
-                                showToast('모든 데이터를 초기화했어요.');
+                                showToast('초기 26건으로 복원했어요.');
                             });
                         }, 80);
                     });
                 });
 
-                // 확인 모달
+                on($('clear-all-btn'), 'click', () => {
+                    openConfirm('1단계 확인: 완전 비우기', '저장된 모든 지출 내역과 월 목표를 삭제하시겠습니까?', '다음 단계', () => {
+                        setTimeout(() => {
+                            openConfirm('2단계 최종 확인', '삭제된 데이터는 되돌릴 수 없습니다. 정말로 모든 내역을 비울까요?', '영구 삭제', () => {
+                                state.expenses = [];
+                                state.budget = 0;
+                                saveState(true);
+                                closeModal('settings-modal');
+                                renderAll();
+                                showToast('모든 데이터를 비웠어요.');
+                            });
+                        }, 80);
+                    });
+                });
+
                 on($('confirm-cancel-btn'), 'click', () => closeModal('confirm-modal'));
                 on($('confirm-ok-btn'), 'click', () => {
                     const fn = confirmCallback;
@@ -3028,7 +3033,6 @@
                     if (typeof fn === 'function') fn();
                 });
 
-                // 이탈 시 저장 플러시
                 on(window, 'pagehide', () => saveState(false));
                 on(document, 'visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(false); });
             }
