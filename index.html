@@ -28,10 +28,10 @@
                     colors: {
                         appBg: '#F2F4F6',
                         ink: '#191F28',
-                        inkSub: '#6B7684',
+                        inkSub: '#4E5968',
                         inkMuted: '#8B95A1',
-                        brand: '#2563EB',
-                        brandDark: '#1D4ED8',
+                        brand: '#3182F6',
+                        brandDark: '#1B64DA',
                         danger: '#F04452',
                         warn: '#F59E0B',
                     }
@@ -40,7 +40,7 @@
         };
     </script>
 
-    <!-- 모바일(삼성 인터넷 PWA) 및 PC 완벽 스크롤 보장을 위한 핵심 레이아웃 스타일 -->
+    <!-- 모바일(삼성 인터넷 PWA) 및 PC 자연 세로 스크롤 + 모달 클릭 간섭 차단 스타일 -->
     <style>
         html, body {
             margin: 0;
@@ -71,14 +71,14 @@
             padding-bottom: calc(120px + env(safe-area-inset-bottom));
         }
 
-        /* 닫혀 있는 모달은 반드시 display: none; pointer-events: none; */
+        /* 닫힌 모달은 display: none & pointer-events: none으로 뒤쪽 클릭 완전 보장 */
         .modal-backdrop {
             display: none;
             pointer-events: none;
             position: fixed;
             inset: 0;
             z-index: 50;
-            background-color: rgba(0, 0, 0, 0.45);
+            background-color: rgba(15, 23, 42, 0.48);
             backdrop-filter: blur(2px);
             align-items: flex-end;
             justify-content: center;
@@ -138,25 +138,26 @@
 </head>
 <body class="font-sans antialiased selection:bg-blue-100 selection:text-brand">
 
-    <!-- 메인 앱 컨테이너 (자연스러운 문서 전체 세로 스크롤) -->
+    <!-- 메인 앱 컨테이너 -->
     <div class="app">
 
         <!-- 1. 상단 스티키 헤더 -->
-        <header class="sticky top-0 z-20 bg-appBg/95 backdrop-blur-md px-4 pt-[calc(0.85rem+env(safe-area-inset-top))] pb-3">
+        <header class="sticky top-0 z-30 bg-appBg/95 backdrop-blur-md px-4 pt-[calc(0.85rem+env(safe-area-inset-top))] pb-3">
             <div class="flex items-center justify-between gap-2">
                 <h1 class="text-[20px] font-extrabold tracking-tight text-ink shrink-0">지출 기록</h1>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="open-photo-btn" type="button" class="h-8 px-2.5 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-[11px] font-bold text-white flex items-center gap-1 shadow-sm transition cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span>사진 등록</span>
+                    <button id="open-photo-btn" data-action="open-photo" type="button" class="h-10 px-3 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-xs font-bold text-white flex items-center gap-1 shadow-sm transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span class="pointer-events-none">사진 등록</span>
                     </button>
-                    <button id="open-sms-btn" type="button" class="h-8 px-2.5 rounded-full bg-white hover:bg-blue-50 active:scale-95 border border-slate-200/80 text-[11px] font-bold text-brand flex items-center gap-1 transition cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-7 6l-3 2V5a2 2 0 012-2h14a2 2 0 012 2v11a2 2 0 01-2 2H6z"/></svg>
-                        <span>문자</span>
+                    <button id="open-sms-btn" data-action="open-sms" type="button" class="h-10 px-3 rounded-full bg-white hover:bg-blue-50 active:scale-95 border border-slate-200/80 text-xs font-bold text-brand flex items-center gap-1 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-7 6l-3 2V5a2 2 0 012-2h14a2 2 0 012 2v11a2 2 0 01-2 2H6z"/></svg>
+                        <span class="pointer-events-none">문자</span>
                     </button>
-                    <button id="open-settings-btn" type="button" aria-label="설정" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white border border-slate-200/70 flex items-center justify-center text-inkSub hover:text-ink active:scale-90 transition cursor-pointer">
-                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <!-- 설정 버튼: 40x40px 넉넉한 터치 영역, z-30, 내부 SVG pointer-events-none -->
+                    <button id="open-settings-btn" data-action="open-settings" type="button" aria-label="설정" class="relative z-30 w-10 h-10 rounded-full bg-white hover:bg-slate-50 border border-slate-200/80 flex items-center justify-center text-inkSub hover:text-ink active:scale-90 transition cursor-pointer shadow-xs">
+                        <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
@@ -170,27 +171,24 @@
 
             <!-- 월간 요약 카드 -->
             <section class="bg-white rounded-3xl p-5 shadow-sm shadow-slate-200/60 space-y-4">
-                <!-- 연·월 이동 -->
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1 bg-appBg rounded-full p-1">
-                        <button id="prev-month-btn" type="button" aria-label="이전 달" class="w-7 h-7 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        <button id="prev-month-btn" data-action="prev-month" type="button" aria-label="이전 달" class="w-8 h-8 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
+                            <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                         </button>
                         <span id="month-label" class="px-2 text-[13px] font-bold tabular-nums text-ink select-none whitespace-nowrap">2026년 12월</span>
-                        <button id="next-month-btn" type="button" aria-label="다음 달" class="w-7 h-7 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        <button id="next-month-btn" data-action="next-month" type="button" aria-label="다음 달" class="w-8 h-8 rounded-full flex items-center justify-center text-inkSub hover:text-ink hover:bg-white active:scale-90 transition cursor-pointer">
+                            <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                         </button>
                     </div>
                     <span id="mom-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-inkSub text-[11px] font-bold tabular-nums shrink-0">지난달 기록 없음</span>
                 </div>
 
-                <!-- 총 지출 금액 -->
                 <div>
                     <p id="summary-caption" class="text-xs font-semibold text-inkSub">2026년 12월 총 지출</p>
                     <p id="summary-total" class="text-[30px] font-extrabold tracking-tight tabular-nums text-ink leading-tight mt-0.5">0원</p>
                 </div>
 
-                <!-- 오늘 / 일평균 / 건수 -->
                 <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
                     <div class="bg-appBg/75 rounded-2xl px-3 py-2.5">
                         <p class="text-[11px] font-medium text-inkMuted">오늘 지출</p>
@@ -206,12 +204,11 @@
                     </div>
                 </div>
 
-                <!-- 선택적 월 지출 목표 -->
                 <div class="pt-2 border-t border-slate-100">
-                    <button id="budget-empty-btn" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-appBg hover:bg-slate-200/70 active:scale-[0.99] text-xs font-bold text-inkSub transition cursor-pointer">
+                    <button id="budget-empty-btn" data-action="open-budget" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-appBg hover:bg-slate-200/70 active:scale-[0.99] text-xs font-bold text-inkSub transition cursor-pointer">
                         + 월 지출 목표 설정
                     </button>
-                    <button id="budget-progress-btn" type="button" class="hidden w-full text-left cursor-pointer">
+                    <button id="budget-progress-btn" data-action="open-budget" type="button" class="hidden w-full text-left cursor-pointer">
                         <div class="flex items-center justify-between text-xs mb-1.5">
                             <span id="budget-status" class="font-bold text-inkSub">목표 내에서 관리 중</span>
                             <span id="budget-pct" class="font-bold tabular-nums text-inkSub">0%</span>
@@ -229,9 +226,9 @@
 
             <!-- 3개 세그먼트 탭 -->
             <div class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-3 gap-1" role="tablist">
-                <button type="button" data-tab="list" class="tab-btn py-2 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer">내역</button>
-                <button type="button" data-tab="calendar" class="tab-btn py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">달력</button>
-                <button type="button" data-tab="analytics" class="tab-btn py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">분석</button>
+                <button type="button" data-action="switch-tab" data-tab="list" class="tab-btn py-2.5 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer">내역</button>
+                <button type="button" data-action="switch-tab" data-tab="calendar" class="tab-btn py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">달력</button>
+                <button type="button" data-action="switch-tab" data-tab="analytics" class="tab-btn py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">분석</button>
             </div>
 
             <!-- 탭 1: 내역 -->
@@ -242,13 +239,9 @@
                     <button id="clear-search-btn" type="button" aria-label="검색어 지우기" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs cursor-pointer">×</button>
                 </div>
 
-                <!-- 가로 스크롤 카테고리 필터 칩 -->
                 <div id="category-filter-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
-
-                <!-- 날짜별 그룹화 목록 -->
                 <div id="expense-groups" class="space-y-3"></div>
 
-                <!-- 빈 상태 -->
                 <div id="list-empty" class="hidden bg-white rounded-3xl py-12 px-6 text-center shadow-sm shadow-slate-200/50">
                     <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-appBg flex items-center justify-center text-2xl">🧾</div>
                     <p id="empty-title" class="text-[15px] font-bold text-ink">지출 내역이 없어요</p>
@@ -271,7 +264,7 @@
                             <p id="cal-day-title" class="text-sm font-bold text-ink">-</p>
                             <p id="cal-day-total" class="text-xs font-bold tabular-nums text-brand mt-0.5">총 0원</p>
                         </div>
-                        <button id="cal-add-btn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-xs font-bold text-brand transition cursor-pointer">+ 이 날짜에 지출 추가</button>
+                        <button id="cal-add-btn" data-action="cal-add" type="button" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-xs font-bold text-brand transition cursor-pointer">+ 이 날짜에 추가</button>
                     </div>
                     <div id="cal-day-list"></div>
                 </div>
@@ -325,9 +318,9 @@
 
     <!-- 하단 플로팅 [+ 지출 기록] 버튼 -->
     <div class="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-        <button id="fab-add-btn" type="button" class="pointer-events-auto h-12 px-6 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-white text-sm font-bold shadow-lg shadow-blue-500/35 flex items-center gap-1.5 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span>지출 기록</span>
+        <button id="fab-add-btn" data-action="open-entry" type="button" class="pointer-events-auto h-12 px-6 rounded-full bg-brand hover:bg-brandDark active:scale-95 text-white text-sm font-bold shadow-lg shadow-blue-500/35 flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span class="pointer-events-none">지출 기록</span>
         </button>
     </div>
 
@@ -338,7 +331,7 @@
         <div class="modal-sheet">
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <h2 id="entry-modal-title" class="text-[17px] font-bold text-ink">지출 기록</h2>
-                <button id="close-entry-modal" type="button" class="w-8 h-8 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-entry-modal" data-action="close-modal" data-target="entry-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body px-5 py-4 space-y-4">
@@ -349,11 +342,11 @@
                         <span class="absolute right-4 top-1/2 -translate-y-1/2 text-base font-bold text-inkSub pointer-events-none">원</span>
                     </div>
                     <div class="grid grid-cols-5 gap-1.5 mt-2">
-                        <button type="button" data-add="1000" class="quick-amt-btn py-1.5 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1천</button>
-                        <button type="button" data-add="5000" class="quick-amt-btn py-1.5 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5천</button>
-                        <button type="button" data-add="10000" class="quick-amt-btn py-1.5 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1만</button>
-                        <button type="button" data-add="50000" class="quick-amt-btn py-1.5 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5만</button>
-                        <button type="button" data-add="0" class="quick-amt-btn py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-danger cursor-pointer">초기화</button>
+                        <button type="button" data-add="1000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1천</button>
+                        <button type="button" data-add="5000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5천</button>
+                        <button type="button" data-add="10000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+1만</button>
+                        <button type="button" data-add="50000" class="quick-amt-btn py-2 rounded-xl bg-appBg hover:bg-slate-200/80 text-[11px] font-bold text-inkSub cursor-pointer">+5만</button>
+                        <button type="button" data-add="0" class="quick-amt-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-danger cursor-pointer">초기화</button>
                     </div>
                 </div>
 
@@ -412,7 +405,7 @@
                     <h2 class="text-[17px] font-bold text-ink">사진으로 지출 등록</h2>
                     <p class="text-[11px] text-inkMuted mt-0.5">결제 문자 캡처·영수증 자동 인식 (법인·취소 제외)</p>
                 </div>
-                <button id="close-photo-modal" type="button" class="w-8 h-8 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-photo-modal" data-action="close-modal" data-target="photo-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body px-5 py-4 space-y-4">
@@ -422,17 +415,17 @@
                     <button type="button" data-engine="ocr" class="photo-engine-btn py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer">🔍 무료 브라우저 OCR</button>
                 </div>
 
-                <!-- 사진 등록 모달 상단: API 키 상태 확인 및 즉시 설정/연결 테스트 펼침 영역 -->
+                <!-- 상단 AI 키 설정 및 연결 테스트 펼침 영역 -->
                 <div id="photo-apikey-panel" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-xs font-bold text-ink">🔑 AI 키 상태</span>
+                            <span class="text-xs font-bold text-ink shrink-0">🔑 AI 키</span>
                             <span id="photo-apikey-status" class="px-2 py-0.5 rounded-full bg-slate-200 text-inkSub text-[10px] font-bold truncate">미설정</span>
                         </div>
                         <button id="photo-apikey-toggle" type="button" class="text-[11px] font-bold text-brand hover:underline shrink-0 cursor-pointer">키 설정 · 테스트 ▾</button>
                     </div>
                     <div id="photo-apikey-drawer" class="hidden pt-2 border-t border-slate-200/70 space-y-2">
-                        <p class="text-[11px] text-inkMuted leading-relaxed">Google AI Studio의 신형 <b>AQ.</b> 키와 기존 <b>AIza</b> 키를 모두 지원합니다.</p>
+                        <p class="text-[11px] text-inkMuted leading-relaxed">Vertex AI Express(<b>AQ.</b>) 및 Google AI Studio(<b>AIza</b>) 키를 모두 자동 판별합니다.</p>
                         <div class="flex items-center gap-1.5">
                             <div class="relative flex-1">
                                 <input id="photo-apikey-input" type="password" autocomplete="off" spellcheck="false" placeholder="AQ. 또는 AIza... 키 붙여넣기" class="w-full h-9 pl-3 pr-8 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
@@ -440,11 +433,11 @@
                             </div>
                             <button id="photo-apikey-save" type="button" class="px-3 h-9 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">저장</button>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
                             <span id="photo-apikey-format" class="text-[10px] font-bold text-inkMuted"></span>
                             <button id="photo-apikey-test" type="button" class="px-3 py-1.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 cursor-pointer">⚡ AI 연결 테스트</button>
                         </div>
-                        <div id="photo-test-result" class="hidden rounded-xl p-2.5 text-[11px] leading-relaxed whitespace-pre-line"></div>
+                        <div id="photo-test-result" class="hidden rounded-xl p-3 text-[11px] leading-relaxed"></div>
                     </div>
                 </div>
 
@@ -480,9 +473,9 @@
                 </div>
 
                 <!-- 오류 안내 -->
-                <div id="photo-error" class="hidden bg-red-50 border border-red-100 rounded-2xl p-4 space-y-2.5">
-                    <p id="photo-error-msg" class="text-xs font-bold text-danger leading-relaxed whitespace-pre-line"></p>
-                    <div class="flex flex-wrap gap-2">
+                <div id="photo-error" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2.5">
+                    <div id="photo-error-msg" class="text-xs text-danger leading-relaxed space-y-1.5"></div>
+                    <div class="flex flex-wrap gap-2 pt-1">
                         <button id="photo-err-settings-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-red-200 text-[11px] font-bold text-ink cursor-pointer">⚙️ 설정에서 API 키 점검</button>
                         <button id="photo-err-ocr-btn" type="button" class="px-3 py-1.5 rounded-xl bg-ink text-[11px] font-bold text-white cursor-pointer">🔍 무료 브라우저 OCR로 전환</button>
                     </div>
@@ -526,7 +519,7 @@
                     <h2 class="text-[17px] font-bold text-ink">결제 문자 일괄 등록</h2>
                     <p class="text-[11px] text-inkMuted mt-0.5">법인카드·취소 내역을 자동 제외하고 인라인 수정 후 등록</p>
                 </div>
-                <button id="close-sms-modal" type="button" class="w-8 h-8 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-sms-modal" data-action="close-modal" data-target="sms-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body px-5 py-4 space-y-3.5">
@@ -555,7 +548,7 @@
         <div class="modal-sheet max-w-[440px]">
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <h2 class="text-[17px] font-bold text-ink">월 지출 목표 설정</h2>
-                <button id="close-budget-modal" type="button" class="w-8 h-8 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-budget-modal" data-action="close-modal" data-target="budget-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
             <div class="modal-body p-5 space-y-4">
                 <div class="relative">
@@ -583,17 +576,17 @@
         <div class="modal-sheet max-w-[440px]">
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <h2 class="text-[17px] font-bold text-ink">설정 및 데이터 관리</h2>
-                <button id="close-settings-modal" type="button" class="w-8 h-8 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
+                <button id="close-settings-modal" data-action="close-modal" data-target="settings-modal" type="button" class="w-9 h-9 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
 
             <div class="modal-body p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
-                <!-- Gemini API 키 -->
+                <!-- Gemini / Vertex AI API 키 -->
                 <div class="bg-appBg rounded-2xl p-4 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-bold text-ink">✨ 개인 Gemini API 키 (AQ. / AIza)</p>
+                        <p class="text-xs font-bold text-ink">✨ Gemini / Vertex AI API 키</p>
                         <span id="apikey-badge" class="text-[10px] font-bold text-inkMuted">미설정</span>
                     </div>
-                    <p class="text-[11px] text-inkMuted leading-relaxed">GitHub Pages 등 외부 웹사이트에서 AI 사진 정밀 인식을 사용할 때 키를 입력하세요. 앞뒤 공백·따옴표는 자동 정리됩니다.</p>
+                    <p class="text-[11px] text-inkMuted leading-relaxed">Vertex AI Express(<b>AQ.</b>) 키와 Google AI Studio(<b>AIza</b>) 키를 모두 지원하며, 공백·따옴표는 자동 정리됩니다.</p>
                     <div class="flex gap-1.5 pt-0.5">
                         <div class="relative flex-1">
                             <input id="apikey-input" type="password" autocomplete="off" spellcheck="false" placeholder="AQ. 또는 AIza..." class="w-full h-9 pl-3 pr-8 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
@@ -602,11 +595,11 @@
                         <button id="save-apikey-btn" type="button" class="px-3 h-9 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">저장</button>
                         <button id="clear-apikey-btn" type="button" class="px-2.5 h-9 rounded-xl bg-white border border-slate-200 text-inkSub text-xs font-semibold shrink-0 cursor-pointer">삭제</button>
                     </div>
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span id="apikey-format-badge" class="text-[10px] font-bold text-inkMuted"></span>
                         <button id="test-apikey-btn" type="button" class="px-3 py-1.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 cursor-pointer">⚡ AI 연결 테스트</button>
                     </div>
-                    <div id="settings-test-result" class="hidden rounded-xl p-3 text-[11px] leading-relaxed whitespace-pre-line"></div>
+                    <div id="settings-test-result" class="hidden rounded-xl p-3 text-[11px] leading-relaxed"></div>
                 </div>
 
                 <!-- 저장 상태 -->
@@ -647,7 +640,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- 모달 6: 커스텀 확인 모달 (2단계 확인 지원, alert/confirm 대체) -->
+    <!-- 모달 6: 커스텀 확인 모달 (2단계 확인 지원)                   -->
     <!-- ========================================================= -->
     <div id="confirm-modal" class="modal-backdrop modal-center" style="z-index: 60;" role="dialog" aria-modal="true">
         <div class="w-full max-w-[340px] bg-white rounded-3xl p-5 space-y-4 shadow-2xl">
@@ -678,68 +671,66 @@
             const $ = (id) => document.getElementById(id);
             const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
 
-            (function setupPWA() {
-                try {
-                    const makeIcon = (size) => {
-                        const c = document.createElement('canvas');
-                        c.width = size; c.height = size;
-                        const ctx = c.getContext('2d');
-                        if (!ctx) return null;
-                        const g = ctx.createLinearGradient(0, 0, size, size);
-                        g.addColorStop(0, '#2563EB');
-                        g.addColorStop(1, '#1D4ED8');
-                        ctx.fillStyle = g;
-                        ctx.fillRect(0, 0, size, size);
-                        ctx.strokeStyle = '#FFFFFF';
-                        ctx.lineCap = 'round';
-                        ctx.lineJoin = 'round';
-                        ctx.lineWidth = size * 0.06;
-                        ctx.beginPath();
-                        ctx.moveTo(size * 0.28, size * 0.34);
-                        ctx.lineTo(size * 0.39, size * 0.66);
-                        ctx.lineTo(size * 0.50, size * 0.44);
-                        ctx.lineTo(size * 0.61, size * 0.66);
-                        ctx.lineTo(size * 0.72, size * 0.34);
-                        ctx.stroke();
-                        ctx.lineWidth = size * 0.045;
-                        ctx.beginPath();
-                        ctx.moveTo(size * 0.24, size * 0.48);
-                        ctx.lineTo(size * 0.76, size * 0.48);
-                        ctx.stroke();
-                        return c.toDataURL('image/png');
+            try {
+                const makeIcon = (size) => {
+                    const c = document.createElement('canvas');
+                    c.width = size; c.height = size;
+                    const ctx = c.getContext('2d');
+                    if (!ctx) return null;
+                    const g = ctx.createLinearGradient(0, 0, size, size);
+                    g.addColorStop(0, '#3182F6');
+                    g.addColorStop(1, '#1B64DA');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, 0, size, size);
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.lineWidth = size * 0.06;
+                    ctx.beginPath();
+                    ctx.moveTo(size * 0.28, size * 0.34);
+                    ctx.lineTo(size * 0.39, size * 0.66);
+                    ctx.lineTo(size * 0.50, size * 0.44);
+                    ctx.lineTo(size * 0.61, size * 0.66);
+                    ctx.lineTo(size * 0.72, size * 0.34);
+                    ctx.stroke();
+                    ctx.lineWidth = size * 0.045;
+                    ctx.beginPath();
+                    ctx.moveTo(size * 0.24, size * 0.48);
+                    ctx.lineTo(size * 0.76, size * 0.48);
+                    ctx.stroke();
+                    return c.toDataURL('image/png');
+                };
+                const icon192 = makeIcon(192);
+                const icon512 = makeIcon(512);
+                if (icon192) {
+                    const link = document.createElement('link');
+                    link.rel = 'apple-touch-icon';
+                    link.sizes = '192x192';
+                    link.href = icon192;
+                    document.head.appendChild(link);
+                }
+                if (icon192 && icon512 && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+                    const manifest = {
+                        name: '지출 기록',
+                        short_name: '지출 기록',
+                        start_url: window.location.href,
+                        display: 'standalone',
+                        background_color: '#F2F4F6',
+                        theme_color: '#F2F4F6',
+                        icons: [
+                            { src: icon192, sizes: '192x192', type: 'image/png' },
+                            { src: icon512, sizes: '512x512', type: 'image/png' }
+                        ]
                     };
-                    const icon192 = makeIcon(192);
-                    const icon512 = makeIcon(512);
-                    if (icon192) {
-                        const link = document.createElement('link');
-                        link.rel = 'apple-touch-icon';
-                        link.sizes = '192x192';
-                        link.href = icon192;
-                        document.head.appendChild(link);
-                    }
-                    if (icon192 && icon512 && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
-                        const manifest = {
-                            name: '지출 기록',
-                            short_name: '지출 기록',
-                            start_url: window.location.href,
-                            display: 'standalone',
-                            background_color: '#F2F4F6',
-                            theme_color: '#F2F4F6',
-                            icons: [
-                                { src: icon192, sizes: '192x192', type: 'image/png' },
-                                { src: icon512, sizes: '512x512', type: 'image/png' }
-                            ]
-                        };
-                        const mLink = document.createElement('link');
-                        mLink.rel = 'manifest';
-                        mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-                        document.head.appendChild(mLink);
-                    }
-                } catch (e) {}
-            })();
+                    const mLink = document.createElement('link');
+                    mLink.rel = 'manifest';
+                    mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+                    document.head.appendChild(mLink);
+                }
+            } catch (e) {}
 
             // -----------------------------------------------------------------
-            // 2. 모달 열기/닫기 및 body 스크롤 잠금 완벽 보장
+            // 2. 모달 열기/닫기 및 body 스크롤 잠금
             // -----------------------------------------------------------------
             const ALL_MODAL_IDS = ['entry-modal', 'photo-modal', 'sms-modal', 'budget-modal', 'settings-modal', 'confirm-modal'];
 
@@ -762,6 +753,7 @@
                 const el = $(id);
                 if (!el) return;
                 el.classList.remove('is-open');
+                if (id === 'confirm-modal') confirmCallback = null;
                 syncBodyScrollLock();
             }
 
@@ -769,31 +761,32 @@
                 for (let i = ALL_MODAL_IDS.length - 1; i >= 0; i--) {
                     const el = $(ALL_MODAL_IDS[i]);
                     if (el && el.classList.contains('is-open')) {
-                        el.classList.remove('is-open');
-                        if (ALL_MODAL_IDS[i] === 'confirm-modal') confirmCallback = null;
-                        break;
+                        closeModal(ALL_MODAL_IDS[i]);
+                        return;
                     }
                 }
-                syncBodyScrollLock();
             }
 
             // -----------------------------------------------------------------
-            // 3. 상수 & 초기 탑재 데이터 (2026년 12월, 26건, 429,590원, 삼성6016)
+            // 3. 상수 & 초기 데이터 (2026년 12월 1~5일, 26건, 429,590원)
             // -----------------------------------------------------------------
-            const LS_KEY = 'expense_only_tracker_v4';
-            const API_KEY_LS = 'expense_gemini_api_key_v2';
-            const PREFERRED_MODEL_LS = 'expense_gemini_model_v2';
-            const WIN_PREFIX = 'EOT_V4:';
-            const IDB_NAME = 'ExpenseOnlyTrackerDB_v4';
+            const LS_KEY = 'expense_only_tracker_v5';
+            const LEGACY_LS_KEYS = ['expense_only_tracker_v4', 'expense_only_tracker_v3', 'expense_only_tracker_v2', 'expense_only_tracker_v1'];
+            const API_KEY_LS = 'expense_gemini_api_key_v3';
+            const LEGACY_API_KEYS = ['expense_gemini_api_key_v2', 'expense_gemini_api_key_v1'];
+            const ROUTE_CACHE_LS = 'expense_gemini_route_cache_v3';
+            const WIN_PREFIX = 'EOT_V5:';
+            const IDB_NAME = 'ExpenseOnlyTrackerDB_v5';
             const IDB_STORE = 'state';
             const IDB_KEY = 'main';
             const IDB_API_KEY = 'gemini_api_key';
 
-            const DEFAULT_GEMINI_MODELS = [
-                'gemini-3.8-flash',
-                'gemini-3.6-flash',
-                'gemini-3.5-flash-lite',
-                'gemini-2.5-flash'
+            // 실제 활성 Gemini 모델 후보만 사용
+            const ACTIVE_GEMINI_MODELS = [
+                'gemini-2.5-flash',
+                'gemini-2.5-flash-lite',
+                'gemini-2.0-flash',
+                'gemini-2.0-flash-lite'
             ];
 
             const CATEGORIES = [
@@ -801,14 +794,14 @@
                 { name: '카페/간식', color: '#FF9F43', bg: '#FFF3E6', icon: '☕' },
                 { name: '편의점', color: '#00A8FF', bg: '#E5F6FF', icon: '🏪' },
                 { name: '쇼핑/마트', color: '#10AC84', bg: '#E0F7F1', icon: '🛒' },
-                { name: '의료/약국', color: '#EE5253', bg: '#FDE8E8', icon: '💊' },
-                { name: '여가/문화', color: '#5F27CD', bg: '#EFE8FA', icon: '🎬' },
-                { name: '선물/경조사', color: '#F368E0', bg: '#FDEBFB', icon: '🎁' },
-                { name: '교통/차량', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
+                { name: '교통', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
+                { name: '의료/건강', color: '#EE5253', bg: '#FDE8E8', icon: '💊' },
+                { name: '문화/여가', color: '#5F27CD', bg: '#EFE8FA', icon: '🎬' },
+                { name: '생활/주거', color: '#2E86DE', bg: '#E6F0FD', icon: '🏠' },
                 { name: '기타', color: '#8395A7', bg: '#F1F3F5', icon: '📦' }
             ];
 
-            const PAYMENTS = ['삼성6016', '체크카드', '현금', '계좌이체'];
+            const PAYMENTS = ['삼성6016', '신용카드', '체크카드', '현금/계좌이체'];
             const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
             function getSeedExpenses() {
@@ -820,13 +813,13 @@
                     ['2026-12-03', '13:18', '공차새롬점', 12400, '카페/간식'],
                     ['2026-12-04', '08:55', '헤리턴스Cafe', 2000, '카페/간식'],
                     ['2026-12-04', '09:35', '삼성전자(주)', 3900, '쇼핑/마트'],
-                    ['2026-12-04', '10:31', '이안병원', 1400, '의료/약국'],
-                    ['2026-12-04', '10:37', '데일리약국', 2800, '의료/약국'],
+                    ['2026-12-04', '10:31', '이안병원', 1400, '의료/건강'],
+                    ['2026-12-04', '10:37', '데일리약국', 2800, '의료/건강'],
                     ['2026-12-04', '11:59', '(주)이마트대', 54840, '쇼핑/마트'],
                     ['2026-12-04', '13:09', '선반미', 26800, '식비'],
                     ['2026-12-04', '13:44', '선반미', 21800, '식비'],
                     ['2026-12-04', '14:10', '학교법인대전', 3500, '기타'],
-                    ['2026-12-04', '17:01', '점프홀릭파크', 2000, '여가/문화'],
+                    ['2026-12-04', '17:01', '점프홀릭파크', 2000, '문화/여가'],
                     ['2026-12-04', '18:52', '맥도날드대전', 10200, '식비'],
                     ['2026-12-04', '19:10', '맥도날드대전', 2500, '식비'],
                     ['2026-12-04', '20:53', '씨유(CU)대전', 3900, '편의점'],
@@ -834,8 +827,8 @@
                     ['2026-12-04', '23:53', '오댕댕이', 23200, '식비'],
                     ['2026-12-05', '00:20', '토리영영(榮', 5000, '식비'],
                     ['2026-12-05', '00:23', '씨유(CU)대전', 3900, '편의점'],
-                    ['2026-12-05', '07:57', '선물하기_카', 24000, '선물/경조사'],
-                    ['2026-12-05', '09:20', 'CJCGV(주)', 1500, '여가/문화'],
+                    ['2026-12-05', '07:57', '선물하기_카', 24000, '쇼핑/마트'],
+                    ['2026-12-05', '09:20', 'CJCGV(주)', 1500, '문화/여가'],
                     ['2026-12-05', '10:34', '루트원주식회', 1000, '기타'],
                     ['2026-12-05', '12:51', '보은순대', 35000, '식비'],
                     ['2026-12-05', '16:57', '배스킨라빈스', 4900, '카페/간식']
@@ -857,12 +850,12 @@
             // 4. 앱 상태
             // -----------------------------------------------------------------
             let state = {
-                version: 4,
+                version: 5,
                 expenses: [],
                 budget: 0,
                 currentYearMonth: '2026-12',
                 apiKey: '',
-                preferredModel: '',
+                routeCache: null,
                 updatedAt: 0
             };
 
@@ -973,52 +966,63 @@
                 if (h < 0 || h > 23 || min < 0 || min > 59) return '12:00';
                 return `${pad2(h)}:${pad2(min)}`;
             }
+            function normalizeCategory(cat) {
+                const map = {
+                    '의료/약국': '의료/건강',
+                    '여가/문화': '문화/여가',
+                    '교통/차량': '교통',
+                    '선물/경조사': '쇼핑/마트',
+                    '생활/기타': '기타'
+                };
+                const mapped = map[cat] || cat;
+                return CATEGORIES.some((c) => c.name === mapped) ? mapped : '기타';
+            }
             function autoCategorize(merchant) {
                 const m = String(merchant || '').toLowerCase();
                 if (/이마트24|씨유|\bcu\b|gs25|세븐일레븐|미니스톱|편의점/.test(m)) return '편의점';
                 if (/피자|연가|선반미|맥도날드|토리영영|오댕댕이|순대|국밥|식당|치킨|김밥|분식|버거|고기|갈비|초밥/.test(m)) return '식비';
                 if (/공차|cafe|카페|커피|스타벅스|투썸|메가|컴포즈|이디야|배스킨|빵|베이커리|디저트/.test(m)) return '카페/간식';
-                if (/이마트|홈플러스|롯데마트|하나로|마트|식자재|다이소|올리브영|삼성전자|아성|쿠팡|네이버|무신사|백화점|아울렛/.test(m)) return '쇼핑/마트';
-                if (/주유|택시|버스|지하철|코레일|하이패스|주차|카카오t|세차|정비/.test(m)) return '교통/차량';
-                if (/병원|약국|의원|치과|한의원|내과|안과|피부과/.test(m)) return '의료/약국';
-                if (/cgv|메가박스|롯데시네마|점프홀릭|파크|영화|공연|노래방|헬스/.test(m)) return '여가/문화';
-                if (/선물|꽃|축의|부의/.test(m)) return '선물/경조사';
+                if (/이마트|홈플러스|롯데마트|하나로|마트|식자재|다이소|올리브영|삼성전자|아성|쿠팡|네이버|무신사|백화점|아울렛|선물/.test(m)) return '쇼핑/마트';
+                if (/주유|택시|버스|지하철|코레일|하이패스|주차|카카오t|세차|정비/.test(m)) return '교통';
+                if (/병원|약국|의원|치과|한의원|내과|안과|피부과/.test(m)) return '의료/건강';
+                if (/cgv|메가박스|롯데시네마|점프홀릭|파크|영화|공연|노래방|헬스/.test(m)) return '문화/여가';
+                if (/관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|세탁/.test(m)) return '생활/주거';
                 return '기타';
             }
 
-            // API 키 정리 및 형식 감지 (접두사 제한 없음: AQ., AIza 등 모두 허용)
+            // API 키 정리 및 접두사 판별
             function sanitizeApiKey(raw) {
                 return String(raw || '').replace(/[\s"'`]+/g, '');
             }
 
             function describeApiKeyFormat(raw) {
                 const k = sanitizeApiKey(raw);
-                if (!k) return { text: '', cls: 'text-inkMuted' };
-                if (k.startsWith('AQ.')) return { text: 'AQ. 신형 인증 키 감지됨', cls: 'text-brand' };
-                if (k.startsWith('AIza')) return { text: 'AIza 키 감지됨', cls: 'text-emerald-600' };
-                return { text: `사용자 지정 키 감지됨 (${k.length}자)`, cls: 'text-inkSub' };
+                if (!k) return { text: '키가 비어 있으면 실행 환경 기본 키를 시도합니다.', cls: 'text-inkMuted', badge: '미설정' };
+                if (k.startsWith('AQ.')) return { text: 'Vertex AI Express 키(AQ.) 감지', cls: 'text-brand', badge: 'AQ. 키' };
+                if (k.startsWith('AIza')) return { text: 'Google AI Studio 키(AIza) 감지', cls: 'text-emerald-600', badge: 'AIza 키' };
+                return { text: `사용자 지정 키 감지 (${k.length}자)`, cls: 'text-inkSub', badge: '키 저장됨' };
             }
 
             function syncApiKeyUI() {
                 const key = sanitizeApiKey(state.apiKey);
                 const fmt = describeApiKeyFormat(key);
-                const modelHint = state.preferredModel ? ` · ${state.preferredModel}` : '';
+                const cachedModel = state.routeCache && state.routeCache.model ? ` · ${state.routeCache.model}` : '';
 
                 const sBadge = $('apikey-badge');
                 if (sBadge) {
-                    sBadge.textContent = key ? (key.startsWith('AQ.') ? 'AQ. 키 저장됨' : '저장됨') : '미설정';
+                    sBadge.textContent = key ? fmt.badge : '미설정';
                     sBadge.className = key ? 'text-[10px] font-bold text-brand' : 'text-[10px] font-bold text-inkMuted';
                 }
                 const sFmt = $('apikey-format-badge');
                 if (sFmt) {
-                    sFmt.textContent = fmt.text ? fmt.text + modelHint : '키가 비어 있으면 실행 환경 기본 키를 시도합니다.';
+                    sFmt.textContent = fmt.text + (key ? cachedModel : '');
                     sFmt.className = `text-[10px] font-bold ${fmt.cls}`;
                 }
 
                 const pStatus = $('photo-apikey-status');
                 if (pStatus) {
                     if (key) {
-                        pStatus.textContent = (key.startsWith('AQ.') ? 'AQ. 키 연결됨' : 'API 키 저장됨') + modelHint;
+                        pStatus.textContent = fmt.badge + cachedModel;
                         pStatus.className = 'px-2 py-0.5 rounded-full bg-blue-100 text-brand text-[10px] font-bold truncate';
                     } else {
                         pStatus.textContent = '미설정 (클릭해 입력)';
@@ -1027,17 +1031,88 @@
                 }
                 const pFmt = $('photo-apikey-format');
                 if (pFmt) {
-                    pFmt.textContent = fmt.text ? fmt.text + modelHint : '';
+                    pFmt.textContent = key ? (fmt.text + cachedModel) : '';
                     pFmt.className = `text-[10px] font-bold ${fmt.cls}`;
                 }
             }
+
+            // -----------------------------------------------------------------
+            // 6. 토스트, 최근 등록 강조, 확인 모달, 저장 상태 표시
+            // -----------------------------------------------------------------
+            function showToast(msg, withUndo = false) {
+                const t = $('toast');
+                const m = $('toast-message');
+                const u = $('toast-undo-btn');
+                if (!t || !m || !u) return;
+                m.textContent = msg;
+                u.classList.toggle('hidden', !withUndo);
+                t.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    t.classList.add('hidden');
+                    if (withUndo) undoSnapshot = null;
+                }, withUndo ? 4000 : 2600);
+            }
+
+            function markRecent(ids) {
+                recentIds = new Set(ids || []);
+                if (recentTimer) clearTimeout(recentTimer);
+                recentTimer = setTimeout(() => {
+                    recentIds.clear();
+                    if (ui.activeTab === 'list') renderListTab();
+                }, 5000);
+            }
+
+            function openConfirm(title, message, okText, onOk) {
+                $('confirm-title').textContent = title;
+                $('confirm-message').textContent = message;
+                $('confirm-ok-btn').textContent = okText || '확인';
+                confirmCallback = onOk;
+                openModal('confirm-modal');
+            }
+
+            function updateStorageLabel() {
+                const el = $('storage-status-text');
+                if (!el) return;
+                const parts = [];
+                if (storageStatus.ls) parts.push('localStorage');
+                if (storageStatus.idb) parts.push('IndexedDB');
+                el.textContent = parts.length ? `정상 (${parts.join(' + ')})` : '임시 메모리 모드';
+                el.className = parts.length ? 'font-bold text-brand' : 'font-bold text-amber-600';
+            }
+
+            // -----------------------------------------------------------------
+            // 7. 3중 영구 저장소 (localStorage + IndexedDB + window.name)
+            // -----------------------------------------------------------------
+            function openIDB() {
+                return new Promise((resolve, reject) => {
+                    if (typeof indexedDB === 'undefined') { reject(new Error('no idb')); return; }
+                    try {
+                        const req = indexedDB.open(IDB_NAME, 1);
+                        req.onupgradeneeded = () => {
+                            const db = req.result;
+                            if (!db.objectStoreNames.contains(IDB_STORE)) {
+                                db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+                            }
+                        };
+                        req.onsuccess = () => resolve(req.result);
+                        req.onerror = () => reject(req.error);
+                    } catch (e) { reject(e); }
+                });
+            }
+
             function writeIDB(payload) {
                 openIDB().then((db) => {
                     try {
                         const tx = db.transaction(IDB_STORE, 'readwrite');
                         const store = tx.objectStore(IDB_STORE);
                         store.put({ key: IDB_KEY, ...payload });
-                        store.put({ key: IDB_API_KEY, apiKey: payload.apiKey || '', preferredModel: payload.preferredModel || '', updatedAt: payload.updatedAt || Date.now() });
+                        store.put({
+                            key: IDB_API_KEY,
+                            apiKey: payload.apiKey || '',
+                            routeCache: payload.routeCache || null,
+                            updatedAt: payload.updatedAt || Date.now()
+                        });
                         tx.oncomplete = () => { db.close(); storageStatus.idb = true; updateStorageLabel(); };
                         tx.onerror = () => { db.close(); };
                     } catch (e) { try { db.close(); } catch (_) {} }
@@ -1070,38 +1145,48 @@
 
             function applyState(raw) {
                 if (!raw || !Array.isArray(raw.expenses)) return false;
-                state.expenses = raw.expenses;
+                state.expenses = raw.expenses.map((e) => ({
+                    ...e,
+                    category: normalizeCategory(e.category),
+                    payment: PAYMENTS.includes(e.payment) ? e.payment : (e.payment === '현금' || e.payment === '계좌이체' ? '현금/계좌이체' : '삼성6016')
+                }));
                 state.budget = Number(raw.budget || 0);
                 state.currentYearMonth = /^\d{4}-\d{2}$/.test(raw.currentYearMonth || '') ? raw.currentYearMonth : '2026-12';
                 if (typeof raw.apiKey === 'string' && raw.apiKey.trim()) {
                     state.apiKey = sanitizeApiKey(raw.apiKey);
                 }
-                if (typeof raw.preferredModel === 'string' && raw.preferredModel.trim()) {
-                    state.preferredModel = raw.preferredModel.trim();
+                if (raw.routeCache && raw.routeCache.model) {
+                    state.routeCache = raw.routeCache;
                 }
                 state.updatedAt = Number(raw.updatedAt || 1);
                 return true;
             }
 
             function loadStateSync() {
-                // 전용 API 키 저장소 우선 복원
+                // API 키 및 라우트 캐시 복원 (이전 키 포함)
                 try {
-                    const savedKey = localStorage.getItem(API_KEY_LS);
-                    if (savedKey) state.apiKey = sanitizeApiKey(savedKey);
-                    const savedModel = localStorage.getItem(PREFERRED_MODEL_LS);
-                    if (savedModel) state.preferredModel = savedModel.trim();
+                    const keysToCheck = [API_KEY_LS, ...LEGACY_API_KEYS];
+                    for (const k of keysToCheck) {
+                        const v = localStorage.getItem(k);
+                        if (v && sanitizeApiKey(v)) { state.apiKey = sanitizeApiKey(v); break; }
+                    }
+                    const rc = localStorage.getItem(ROUTE_CACHE_LS);
+                    if (rc) state.routeCache = JSON.parse(rc);
                 } catch (e) {}
 
+                // 메인 상태 복원 (현재 키 -> 이전 버전 키 순)
                 try {
-                    const lsRaw = localStorage.getItem(LS_KEY);
-                    if (lsRaw) {
-                        storageStatus.ls = true;
-                        if (applyState(JSON.parse(lsRaw))) return;
-                    } else {
-                        localStorage.setItem('__eot_test__', '1');
-                        localStorage.removeItem('__eot_test__');
-                        storageStatus.ls = true;
+                    const lsKeys = [LS_KEY, ...LEGACY_LS_KEYS];
+                    for (const k of lsKeys) {
+                        const raw = localStorage.getItem(k);
+                        if (raw) {
+                            storageStatus.ls = true;
+                            if (applyState(JSON.parse(raw))) return;
+                        }
                     }
+                    localStorage.setItem('__eot_test__', '1');
+                    localStorage.removeItem('__eot_test__');
+                    storageStatus.ls = true;
                 } catch (e) { storageStatus.ls = false; }
 
                 try {
@@ -1110,6 +1195,7 @@
                     }
                 } catch (e) {}
 
+                // 저장 데이터가 완전히 비어 있을 때만 초기 26건 탑재
                 state.expenses = getSeedExpenses();
                 state.budget = 0;
                 state.currentYearMonth = '2026-12';
@@ -1123,20 +1209,20 @@
                 }
                 state.apiKey = sanitizeApiKey(state.apiKey);
                 const payload = {
-                    version: 4,
+                    version: 5,
                     expenses: state.expenses,
                     budget: state.budget,
                     currentYearMonth: state.currentYearMonth,
                     apiKey: state.apiKey,
-                    preferredModel: state.preferredModel || '',
+                    routeCache: state.routeCache || null,
                     updatedAt: state.updatedAt
                 };
                 const str = JSON.stringify(payload);
                 try {
                     localStorage.setItem(LS_KEY, str);
                     localStorage.setItem(API_KEY_LS, state.apiKey);
-                    if (state.preferredModel) localStorage.setItem(PREFERRED_MODEL_LS, state.preferredModel);
-                    else localStorage.removeItem(PREFERRED_MODEL_LS);
+                    if (state.routeCache) localStorage.setItem(ROUTE_CACHE_LS, JSON.stringify(state.routeCache));
+                    else localStorage.removeItem(ROUTE_CACHE_LS);
                     storageStatus.ls = true;
                 } catch (e) {}
                 try {
@@ -1158,11 +1244,10 @@
                         state.apiKey = sanitizeApiKey(keyObj.apiKey);
                         changed = true;
                     }
-                    if (!state.preferredModel && keyObj && keyObj.preferredModel) {
-                        state.preferredModel = keyObj.preferredModel;
+                    if (!state.routeCache && keyObj && keyObj.routeCache) {
+                        state.routeCache = keyObj.routeCache;
                         changed = true;
                     }
-
                     if (!userMutated && idbData && Array.isArray(idbData.expenses)) {
                         if (Number(idbData.updatedAt || 0) > Number(state.updatedAt || 0)) {
                             applyState(idbData);
@@ -1172,7 +1257,6 @@
                         state.updatedAt = 1;
                         saveState(false);
                     }
-
                     if (changed) {
                         saveState(false);
                         renderAll();
@@ -1180,14 +1264,6 @@
                     updateStorageLabel();
                     syncApiKeyUI();
                 }).catch(() => {});
-            }
-
-            function openConfirm(title, message, okText, onOk) {
-                $('confirm-title').textContent = title;
-                $('confirm-message').textContent = message;
-                $('confirm-ok-btn').textContent = okText || '확인';
-                confirmCallback = onOk;
-                openModal('confirm-modal');
             }
 
             // -----------------------------------------------------------------
@@ -1198,25 +1274,27 @@
             }
 
             function renderAll() {
-                const { year, month } = getYMParts();
-                $('month-label').textContent = `${year}년 ${month}월`;
+                try {
+                    const { year, month } = getYMParts();
+                    $('month-label').textContent = `${year}년 ${month}월`;
 
-                document.querySelectorAll('.tab-btn').forEach((btn) => {
-                    const active = btn.dataset.tab === ui.activeTab;
-                    btn.className = active
-                        ? 'tab-btn py-2 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer'
-                        : 'tab-btn py-2 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer';
-                });
+                    document.querySelectorAll('.tab-btn').forEach((btn) => {
+                        const active = btn.dataset.tab === ui.activeTab;
+                        btn.className = active
+                            ? 'tab-btn py-2.5 rounded-xl text-xs font-bold bg-white text-ink shadow-sm transition cursor-pointer'
+                            : 'tab-btn py-2.5 rounded-xl text-xs font-bold text-inkSub transition cursor-pointer';
+                    });
 
-                $('tab-list').classList.toggle('hidden', ui.activeTab !== 'list');
-                $('tab-calendar').classList.toggle('hidden', ui.activeTab !== 'calendar');
-                $('tab-analytics').classList.toggle('hidden', ui.activeTab !== 'analytics');
+                    $('tab-list').classList.toggle('hidden', ui.activeTab !== 'list');
+                    $('tab-calendar').classList.toggle('hidden', ui.activeTab !== 'calendar');
+                    $('tab-analytics').classList.toggle('hidden', ui.activeTab !== 'analytics');
 
-                renderSummary();
-                renderCategoryChips();
-                if (ui.activeTab === 'list') renderListTab();
-                else if (ui.activeTab === 'calendar') renderCalendarTab();
-                else if (ui.activeTab === 'analytics') renderAnalyticsTab();
+                    renderSummary();
+                    renderCategoryChips();
+                    if (ui.activeTab === 'list') renderListTab();
+                    else if (ui.activeTab === 'calendar') renderCalendarTab();
+                    else if (ui.activeTab === 'analytics') renderAnalyticsTab();
+                } catch (e) {}
             }
 
             function renderSummary() {
@@ -1224,7 +1302,6 @@
                 const items = getMonthExpenses(state.currentYearMonth);
                 const total = items.reduce((s, e) => s + Number(e.amount || 0), 0);
 
-                // 지난달 대비 증감 배지
                 const prevItems = getMonthExpenses(getPrevYM(state.currentYearMonth));
                 const prevTotal = prevItems.reduce((s, e) => s + Number(e.amount || 0), 0);
                 const momBadge = $('mom-badge');
@@ -1515,7 +1592,7 @@
 
                 const total = items.reduce((s, e) => s + Number(e.amount || 0), 0);
                 const catMap = {};
-                items.forEach((e) => { catMap[e.category || '생활/기타'] = (catMap[e.category || '생활/기타'] || 0) + Number(e.amount || 0); });
+                items.forEach((e) => { catMap[e.category || '기타'] = (catMap[e.category || '기타'] || 0) + Number(e.amount || 0); });
                 const catList = Object.entries(catMap)
                     .map(([name, amount]) => ({ ...getCat(name), amount, pct: total > 0 ? (amount / total) * 100 : 0 }))
                     .sort((a, b) => b.amount - a.amount);
@@ -1647,8 +1724,45 @@
                 openModal('entry-modal');
             }
 
+            function openSettingsModal() {
+                $('apikey-input').value = state.apiKey || '';
+                $('settings-test-result').classList.add('hidden');
+                syncApiKeyUI();
+                updateStorageLabel();
+                openModal('settings-modal');
+            }
+
+            function openPhotoModal() {
+                $('photo-error').classList.add('hidden');
+                $('photo-loading').classList.add('hidden');
+                $('photo-apikey-input').value = state.apiKey || '';
+                syncApiKeyUI();
+                renderPhotoThumbs();
+                if (photoState.activeItems.length > 0 || photoState.excludedItems.length > 0) {
+                    renderPhotoReview();
+                } else {
+                    $('photo-review-section').classList.add('hidden');
+                    updatePhotoConfirmBtn();
+                }
+                openModal('photo-modal');
+            }
+
+            function openSmsModal() {
+                $('sms-input').value = '';
+                smsPreviewItems = [];
+                $('sms-preview-section').classList.add('hidden');
+                $('sms-confirm-btn').disabled = true;
+                $('sms-confirm-btn').textContent = '분석된 내역이 없습니다';
+                openModal('sms-modal');
+            }
+
+            function openBudgetModal() {
+                $('budget-input').value = state.budget > 0 ? state.budget.toLocaleString('ko-KR') : '';
+                openModal('budget-modal');
+            }
+
             // -----------------------------------------------------------------
-            // 10. 카드 문자 & OCR 파서 (법인카드·취소/상계·누적 제외, 가맹점 오탐 방지)
+            // 10. 카드 문자 & OCR 파서 (법인카드·취소/상계·누적 제외, 상호 오탐 방지)
             // -----------------------------------------------------------------
             function cleanOcrText(raw) {
                 return String(raw || '')
@@ -1667,11 +1781,12 @@
                     .replace(/(\d{1,2})\s*:\s*(\d{2})/g, '$1:$2');
             }
 
-            function isCorporateHeader(block) {
+            function isCorporateBlock(block) {
                 const header = block.split('\n').slice(0, 2).join(' ');
                 if (/삼성법인|신한법인|현대법인|국민법인|하나법인|롯데법인|우리법인|농협법인|비씨법인|기업법인|법인카드|법인체크|\[[^\]]*법인[^\]]*\]|법인\s*\d{3,4}|8726/.test(header)) {
                     return true;
                 }
+                if (/잔여한도/.test(block)) return true;
                 if (/법인/.test(header) && !/학교법인|의료법인|사회복지법인|재단법인|사단법인/.test(header)) {
                     return true;
                 }
@@ -1743,7 +1858,7 @@
                         checked: true
                     };
 
-                    if (isCorporateHeader(block)) {
+                    if (isCorporateBlock(block)) {
                         excluded.push({ ...rec, reason: '법인카드' });
                         return;
                     }
@@ -1755,7 +1870,6 @@
                     approvals.push(rec);
                 });
 
-                // 취소 원결제 상계
                 cancels.forEach((c) => {
                     const idx = approvals.findIndex((a) =>
                         a.amount === c.amount &&
@@ -1801,7 +1915,247 @@
             }
 
             // -----------------------------------------------------------------
-            // 11. 사진 등록 기능 (Gemini Vision + 동적 Tesseract.js OCR)
+            // 11. AQ.(Vertex AI Express) & AIza(Google AI Studio) 통합 API 엔진
+            // -----------------------------------------------------------------
+            function buildRouteUrl(route, apiKey) {
+                const key = sanitizeApiKey(apiKey);
+                let base = '';
+                if (route.endpointType === 'vertex') {
+                    base = `https://aiplatform.googleapis.com/${route.apiVersion}/publishers/google/models/${encodeURIComponent(route.model)}:generateContent`;
+                } else {
+                    base = `https://generativelanguage.googleapis.com/${route.apiVersion}/models/${encodeURIComponent(route.model)}:generateContent`;
+                }
+                if (route.authMode === 'query' && key) {
+                    return { url: `${base}?key=${encodeURIComponent(key)}`, headers: { 'Content-Type': 'application/json' } };
+                }
+                const headers = { 'Content-Type': 'application/json' };
+                if (key) headers['x-goog-api-key'] = key;
+                return { url: base, headers };
+            }
+
+            function getServiceDisplayName(endpointType) {
+                return endpointType === 'vertex' ? 'Vertex AI Express' : 'Google AI Studio';
+            }
+
+            async function executeSingleRoute(route, apiKey, payload) {
+                const { url, headers } = buildRouteUrl(route, apiKey);
+                const started = performance.now();
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify(payload)
+                    });
+                    const ms = Math.round(performance.now() - started);
+                    if (res.ok) {
+                        const data = await res.json();
+                        return { ok: true, status: res.status, ms, data, route };
+                    }
+                    let errMsg = res.statusText || '요청 실패';
+                    try {
+                        const j = await res.json();
+                        errMsg = j?.error?.message || errMsg;
+                    } catch (_) {}
+                    return { ok: false, status: res.status, ms, error: errMsg, route };
+                } catch (e) {
+                    const ms = Math.round(performance.now() - started);
+                    return { ok: false, status: 0, ms, error: 'CORS 또는 네트워크 차단 (Failed to fetch)', route };
+                }
+            }
+
+            async function discoverStudioFlashModels(apiKey) {
+                const key = sanitizeApiKey(apiKey);
+                if (!key) return [];
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    const models = Array.isArray(data.models) ? data.models : [];
+                    return models
+                        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                        .map((m) => String(m.name || '').replace(/^models\//, ''))
+                        .filter((name) => /gemini/i.test(name) && /flash/i.test(name) && !/embedding|tts|audio|image|veo/i.test(name));
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            async function callGeminiAPI(apiKey, payload) {
+                const key = sanitizeApiKey(apiKey);
+                const isAQ = key.startsWith('AQ.');
+                const routes = [];
+                const seen = new Set();
+
+                const pushRoute = (endpointType, apiVersion, authMode, model) => {
+                    const sig = `${endpointType}|${apiVersion}|${authMode}|${model}`;
+                    if (!seen.has(sig)) {
+                        seen.add(sig);
+                        routes.push({ endpointType, apiVersion, authMode, model });
+                    }
+                };
+
+                // 0. 이전에 성공한 캐시 조합이 현재 키 타입과 맞으면 최우선 시도
+                if (state.routeCache && state.routeCache.model && state.routeCache.keyPrefix === (isAQ ? 'AQ.' : (key ? 'OTHER' : 'ENV'))) {
+                    pushRoute(state.routeCache.endpointType, state.routeCache.apiVersion, state.routeCache.authMode, state.routeCache.model);
+                }
+
+                if (isAQ) {
+                    // 1순위: Vertex AI Express Mode (v1 -> v1beta1, query 우선 -> header 폴백)
+                    for (const ver of ['v1', 'v1beta1']) {
+                        for (const model of ACTIVE_GEMINI_MODELS) {
+                            pushRoute('vertex', ver, 'query', model);
+                        }
+                    }
+                    // 헤더 방식 폴백 (대표 모델)
+                    pushRoute('vertex', 'v1', 'header', 'gemini-2.5-flash');
+                    pushRoute('vertex', 'v1beta1', 'header', 'gemini-2.5-flash');
+                    // 2순위: Gemini Developer API 폴백
+                    for (const model of ACTIVE_GEMINI_MODELS) {
+                        pushRoute('studio', 'v1beta', 'query', model);
+                    }
+                } else {
+                    // AIza 또는 빈 키(런타임 주입 환경): Google AI Studio (v1beta)
+                    for (const model of ACTIVE_GEMINI_MODELS) {
+                        pushRoute('studio', 'v1beta', 'query', model);
+                    }
+                }
+
+                const attempts = [];
+                let allStudio404 = true;
+
+                for (const route of routes) {
+                    const res = await executeSingleRoute(route, key, payload);
+                    if (res.ok) {
+                        state.routeCache = {
+                            endpointType: route.endpointType,
+                            apiVersion: route.apiVersion,
+                            authMode: route.authMode,
+                            model: route.model,
+                            keyPrefix: isAQ ? 'AQ.' : (key ? 'OTHER' : 'ENV')
+                        };
+                        saveState(false);
+                        return { ...res, attempts };
+                    }
+                    attempts.push(res);
+                    if (route.endpointType === 'studio' && res.status !== 404) {
+                        allStudio404 = false;
+                    }
+                    // Vertex 같은 엔드포인트에서 401/403/CORS가 나면 동일 버전의 다른 모델은 건너뛰어 빠르게 다음 엔드포인트로 이동
+                    if (res.status === 0 || res.status === 401 || res.status === 403) {
+                        // 같은 endpointType + apiVersion + authMode의 남은 모델은 스킵
+                        for (let i = routes.indexOf(route) + 1; i < routes.length; i++) {
+                            const next = routes[i];
+                            if (next.endpointType === route.endpointType && next.apiVersion === route.apiVersion && next.authMode === route.authMode) {
+                                next._skip = true;
+                            }
+                        }
+                    }
+                    // 스킵 마크 처리
+                    while (routes.length > 0 && routes[routes.indexOf(route) + 1] && routes[routes.indexOf(route) + 1]._skip) {
+                        routes.splice(routes.indexOf(route) + 1, 1);
+                    }
+                }
+
+                // AIza 키에서 모든 후보가 404였을 때 모델 목록 자동 조회 후 재시도
+                if (!isAQ && key && allStudio404) {
+                    const discovered = await discoverStudioFlashModels(key);
+                    for (const model of discovered) {
+                        const route = { endpointType: 'studio', apiVersion: 'v1beta', authMode: 'query', model };
+                        const res = await executeSingleRoute(route, key, payload);
+                        if (res.ok) {
+                            state.routeCache = { ...route, keyPrefix: 'OTHER' };
+                            saveState(false);
+                            return { ...res, attempts };
+                        }
+                        attempts.push(res);
+                    }
+                }
+
+                const err = new Error('AI 연결 실패');
+                err.attempts = attempts;
+                err.isAQ = isAQ;
+                throw err;
+            }
+
+            function renderDiagnosticErrorHtml(err) {
+                const attempts = Array.isArray(err.attempts) ? err.attempts : [];
+                const isAQ = !!err.isAQ;
+                const lines = [];
+
+                // 대표 시도 요약 (중복 제거 최대 4개)
+                const shown = new Set();
+                attempts.forEach((a) => {
+                    const label = `${getServiceDisplayName(a.route.endpointType)}(${a.route.apiVersion}/${a.route.authMode})`;
+                    const code = a.status > 0 ? `HTTP ${a.status}` : 'CORS/네트워크 차단';
+                    const key = `${label}|${code}`;
+                    if (!shown.has(key) && shown.size < 4) {
+                        shown.add(key);
+                        const shortErr = String(a.error || '').slice(0, 110);
+                        lines.push(`• ${escHtml(label)} [${escHtml(code)}]: ${escHtml(shortErr)}`);
+                    }
+                });
+
+                const summaryHtml = lines.length
+                    ? `<div class="space-y-0.5 text-[11px] font-medium text-danger/90">${lines.join('<br>')}</div>`
+                    : `<div class="text-[11px] font-medium">${escHtml(err.message || '요청 중 오류가 발생했습니다.')}</div>`;
+
+                let guideHtml = '';
+                if (isAQ) {
+                    guideHtml = `
+                        <div class="mt-2 p-2.5 rounded-xl bg-white/90 border border-red-200 text-ink space-y-1.5">
+                            <p class="font-bold text-[11px] text-ink">💡 AQ. 키 안내</p>
+                            <p class="text-[11px] text-inkSub leading-relaxed">
+                                <b>AQ.</b> 키는 Google Cloud Vertex AI Express 키로, 브라우저 직접 호출이 보안(CORS)이나 프로젝트 권한으로 제한될 수 있습니다. 무료 웹 브라우저 연동에는 Google AI Studio에서 발급하는 <b>AIza...</b> 키가 가장 안정적입니다.
+                            </p>
+                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand text-white text-[11px] font-bold hover:bg-brandDark transition">
+                                Google AI Studio 키 발급 바로가기 ↗
+                            </a>
+                        </div>`;
+                } else {
+                    const has429 = attempts.some((a) => a.status === 429);
+                    const has400 = attempts.some((a) => a.status === 400);
+                    const has403 = attempts.some((a) => a.status === 403 || a.status === 401);
+                    let tip = 'API 키 오타·공백 여부를 확인하거나, 아래 무료 브라우저 OCR을 이용해 주세요.';
+                    if (has429) tip = '무료 등급 분당/일일 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
+                    else if (has400) tip = 'API 키 형식이 올바르지 않습니다. 복사 시 잘린 글자가 없는지 확인해 주세요.';
+                    else if (has403) tip = '키 권한이 제한되어 있습니다. Google AI Studio에서 새 키를 발급하거나 제한 설정을 확인해 주세요.';
+                    guideHtml = `<p class="mt-1.5 text-[11px] text-inkSub bg-white/80 rounded-xl p-2 border border-red-100">💡 ${escHtml(tip)}</p>`;
+                }
+
+                return `<p class="font-bold text-danger">❌ AI 연결 실패</p>${summaryHtml}${guideHtml}`;
+            }
+
+            async function runAiConnectionTest(resultBoxEl, btnEl) {
+                const apiKey = sanitizeApiKey(state.apiKey);
+                if (btnEl) { btnEl.disabled = true; btnEl.textContent = '테스트 중...'; }
+                if (resultBoxEl) {
+                    resultBoxEl.className = 'rounded-xl p-3 text-[11px] leading-relaxed bg-blue-50 text-brand border border-blue-100 font-semibold';
+                    resultBoxEl.textContent = '⏳ 활성 엔드포인트 및 모델 연결 확인 중...';
+                }
+
+                try {
+                    const res = await callGeminiAPI(apiKey, {
+                        contents: [{ role: 'user', parts: [{ text: 'Reply OK only.' }] }],
+                        generationConfig: { maxOutputTokens: 8 }
+                    });
+                    if (resultBoxEl) {
+                        const svc = getServiceDisplayName(res.route.endpointType);
+                        resultBoxEl.className = 'rounded-xl p-3 text-[11px] leading-relaxed bg-emerald-50 text-emerald-800 border border-emerald-200 space-y-1';
+                        resultBoxEl.innerHTML = `<p class="font-extrabold">✅ 연결 성공!</p><p>서비스: <b>${escHtml(svc)}</b> · 모델: <b>${escHtml(res.route.model)}</b> · 응답: <b>${res.ms}ms</b></p>`;
+                    }
+                    syncApiKeyUI();
+                } catch (err) {
+                    if (resultBoxEl) {
+                        resultBoxEl.className = 'rounded-xl p-3 text-[11px] leading-relaxed bg-red-50 text-danger border border-red-200 space-y-1.5';
+                        resultBoxEl.innerHTML = renderDiagnosticErrorHtml(err);
+                    }
+                } finally {
+                    if (btnEl) { btnEl.disabled = false; btnEl.textContent = '⚡ AI 연결 테스트'; }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 12. 사진 등록 기능 (리사이징, Gemini Vision, 지연 로드 Tesseract.js)
             // -----------------------------------------------------------------
             function resizeImage(file) {
                 return new Promise((resolve, reject) => {
@@ -1989,195 +2343,42 @@
                     containerEl.appendChild(card);
                 });
             }
-            async function fetchWithBackoff(url, options, maxRetries = 2) {
-                let delay = 1000;
-                for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                    const res = await fetch(url, options);
-                    if (res.ok || (res.status !== 429 && res.status < 500) || attempt === maxRetries) {
-                        return res;
-                    }
-                    await new Promise((r) => setTimeout(r, delay));
-                    delay *= 2;
-                }
-            }
 
-            // AQ. 신형 키 & AIza 구형 키 완벽 호환 Gemini 요청 헬퍼 (헤더 우선 -> CORS/네트워크 시 쿼리 폴백)
-            async function callGeminiEndpoint(path, apiKey, fetchOpts = {}) {
-                const base = `https://generativelanguage.googleapis.com/v1beta/${path}`;
-                const key = sanitizeApiKey(apiKey);
-                const method = fetchOpts.method || 'GET';
-                const baseHeaders = { ...(fetchOpts.headers || {}) };
+            function renderPhotoReview() {
+                const sec = $('photo-review-section');
+                const listEl = $('photo-review-list');
+                const exBox = $('photo-excluded-box');
+                const exList = $('photo-excluded-list');
+                sec.classList.remove('hidden');
 
-                const headerReqHeaders = { ...baseHeaders };
-                if (key) headerReqHeaders['x-goog-api-key'] = key;
+                const activeCount = photoState.activeItems.length;
+                const exCount = photoState.excludedItems.length;
+                $('photo-review-summary').textContent = `인식된 개인 지출 ${activeCount}건 (자동 제외 ${exCount}건)`;
 
-                try {
-                    return await fetchWithBackoff(base, {
-                        ...fetchOpts,
-                        method,
-                        headers: headerReqHeaders
-                    });
-                } catch (networkErr) {
-                    // 브라우저 CORS 프리플라이트/네트워크 오류 시 ?key= 쿼리 파라미터로 자동 재시도
-                    if (key) {
-                        const sep = base.includes('?') ? '&' : '?';
-                        const queryUrl = `${base}${sep}key=${encodeURIComponent(key)}`;
-                        return await fetchWithBackoff(queryUrl, {
-                            ...fetchOpts,
-                            method,
-                            headers: baseHeaders
-                        });
-                    }
-                    throw networkErr;
-                }
-            }
-
-            function buildGeminiErrorGuide(status, rawMsg, apiKey) {
-                const msg = String(rawMsg || '');
-                const upper = msg.toUpperCase();
-                const isAQ = sanitizeApiKey(apiKey).startsWith('AQ.');
-                let guide = '';
-
-                if (status === 401 || upper.includes('UNAUTHENTICATED') || upper.includes('ACCESS_TOKEN_TYPE_UNSUPPORTED')) {
-                    guide = isAQ
-                        ? '💡 해결 방법: Google Cloud Console > API 및 서비스 > 사용자 인증 정보에서 해당 AQ. 키의 API 제한이 "Gemini API"로 되어 있다면 "Generative Language API"로 변경하거나 제한을 해제하세요. 또는 Google AI Studio에서 새 프로젝트로 키를 새로 발급해 보세요.'
-                        : '💡 해결 방법: API 키 인증이 거부되었습니다. 키 제한 설정을 확인하거나 새 키를 발급해 주세요.';
-                } else if (status === 400 && (upper.includes('API_KEY_INVALID') || upper.includes('API KEY NOT VALID'))) {
-                    guide = '💡 해결 방법: 키 값에 오타·잘림·공백이 있는지 확인해 주세요.';
-                } else if (status === 403 || upper.includes('PERMISSION_DENIED')) {
-                    guide = '💡 해결 방법: 해당 프로젝트에서 Generative Language API가 활성화되어 있는지 확인해 주세요.';
-                } else if (status === 429 || upper.includes('RESOURCE_EXHAUSTED')) {
-                    guide = '💡 해결 방법: 무료 등급 분당/일일 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
-                } else if (status === 0) {
-                    guide = '💡 해결 방법: 네트워크 또는 브라우저 CORS 차단 오류입니다. 인터넷 연결을 확인하거나 아래 "무료 브라우저 OCR"로 전환해 사용해 주세요.';
+                if (activeCount === 0) {
+                    listEl.innerHTML = '<p class="text-center text-xs text-inkMuted py-4 bg-appBg rounded-2xl">등록할 신규 개인 지출이 없어요. "+ 항목 추가"로 직접 넣을 수 있습니다.</p>';
                 } else {
-                    guide = '💡 해결 방법: 키 설정을 다시 확인하거나 아래 "무료 브라우저 OCR"을 이용해 주세요.';
-                }
-
-                const codeLine = status > 0 ? `[HTTP ${status}] ${msg || '요청 실패'}` : `[네트워크/CORS 오류] ${msg || 'Failed to fetch'}`;
-                return `${codeLine}\n${guide}`;
-            }
-
-            // 사용 가능한 flash/gemini 모델 자동 탐색 (404 자가 복구)
-            async function discoverAvailableFlashModels(apiKey) {
-                try {
-                    const res = await callGeminiEndpoint('models', apiKey, { method: 'GET' });
-                    if (!res.ok) return [];
-                    const data = await res.json();
-                    const models = Array.isArray(data.models) ? data.models : [];
-                    const candidates = models
-                        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-                        .map((m) => String(m.name || '').replace(/^models\//, ''))
-                        .filter((name) => /gemini/i.test(name) && !/embedding|aqa|imagen|veo|tts|audio/i.test(name));
-
-                    // flash 모델 우선 정렬
-                    candidates.sort((a, b) => {
-                        const af = /flash/i.test(a) ? 0 : 1;
-                        const bf = /flash/i.test(b) ? 0 : 1;
-                        if (af !== bf) return af - bf;
-                        return b.localeCompare(a);
+                    renderInlineEditableList(listEl, photoState.activeItems, (rerender) => {
+                        if (rerender) renderPhotoReview();
+                        else updatePhotoConfirmBtn();
                     });
-                    return candidates;
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            function getModelPriorityList() {
-                const list = [];
-                if (state.preferredModel) list.push(state.preferredModel);
-                DEFAULT_GEMINI_MODELS.forEach((m) => { if (!list.includes(m)) list.push(m); });
-                return list;
-            }
-
-            async function generateWithAutoFallback(apiKey, payload) {
-                const tried = new Set();
-                let queue = getModelPriorityList();
-                let discovered = false;
-                let lastError = null;
-
-                while (queue.length > 0) {
-                    const model = queue.shift();
-                    if (tried.has(model)) continue;
-                    tried.add(model);
-
-                    try {
-                        const res = await callGeminiEndpoint(`models/${encodeURIComponent(model)}:generateContent`, apiKey, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (res.ok) {
-                            const data = await res.json();
-                            if (state.preferredModel !== model) {
-                                state.preferredModel = model;
-                                saveState(false);
-                            }
-                            return { model, data };
-                        }
-
-                        let errMsg = res.statusText;
-                        try {
-                            const errJson = await res.json();
-                            errMsg = errJson?.error?.message || errMsg;
-                        } catch (_) {}
-
-                        lastError = { status: res.status, message: errMsg, model };
-
-                        // 404(모델 없음)일 때만 다음 모델로 폴백, 그 외 인증/권한/할당량 오류는 즉시 중단
-                        if (res.status === 404) {
-                            if (queue.length === 0 && !discovered) {
-                                discovered = true;
-                                const found = await discoverAvailableFlashModels(apiKey);
-                                found.forEach((m) => { if (!tried.has(m)) queue.push(m); });
-                            }
-                            continue;
-                        }
-                        break;
-                    } catch (netErr) {
-                        lastError = { status: 0, message: netErr.message || 'Failed to fetch', model };
-                        break;
-                    }
                 }
 
-                const st = lastError ? lastError.status : 0;
-                const msg = lastError ? lastError.message : '모델 응답 없음';
-                throw new Error(buildGeminiErrorGuide(st, msg, apiKey));
-            }
-
-            async function runAiConnectionTest(resultBoxEl, btnEl) {
-                const apiKey = sanitizeApiKey(state.apiKey);
-                if (btnEl) {
-                    btnEl.disabled = true;
-                    btnEl.textContent = '테스트 중...';
-                }
-                if (resultBoxEl) {
-                    resultBoxEl.className = 'rounded-xl p-2.5 text-[11px] leading-relaxed whitespace-pre-line bg-blue-50 text-brand border border-blue-100';
-                    resultBoxEl.textContent = '⏳ Gemini API 연결 및 모델 확인 중...';
-                }
-
-                try {
-                    const { model } = await generateWithAutoFallback(apiKey, {
-                        contents: [{ role: 'user', parts: [{ text: 'Reply with OK only.' }] }],
-                        generationConfig: { maxOutputTokens: 8 }
+                if (exCount > 0) {
+                    exBox.classList.remove('hidden');
+                    $('photo-excluded-summary').textContent = `자동 제외된 항목 (${exCount}건)`;
+                    exList.innerHTML = '';
+                    photoState.excludedItems.forEach((ex) => {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 text-[11px]';
+                        row.innerHTML = `<div class="min-w-0 flex-1"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-inkSub font-bold mr-1.5">${escHtml(ex.reason || '제외')}</span><span class="font-semibold text-ink truncate">${escHtml(ex.merchant)}</span><span class="text-inkMuted ml-1">${escHtml(ex.date)}</span></div><span class="font-bold tabular-nums text-inkSub shrink-0">${escHtml(formatMoney(ex.amount))}</span>`;
+                        exList.appendChild(row);
                     });
-                    if (resultBoxEl) {
-                        resultBoxEl.className = 'rounded-xl p-2.5 text-[11px] leading-relaxed whitespace-pre-line bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold';
-                        resultBoxEl.textContent = `✅ 연결 성공! (사용 모델: ${model})\n이제 사진 등록에서 ✨ AI 정밀 인식을 바로 사용할 수 있어요.`;
-                    }
-                    syncApiKeyUI();
-                } catch (err) {
-                    if (resultBoxEl) {
-                        resultBoxEl.className = 'rounded-xl p-2.5 text-[11px] leading-relaxed whitespace-pre-line bg-red-50 text-danger border border-red-200 font-semibold';
-                        resultBoxEl.textContent = `❌ 연결 실패\n${err.message}`;
-                    }
-                } finally {
-                    if (btnEl) {
-                        btnEl.disabled = false;
-                        btnEl.textContent = '⚡ AI 연결 테스트';
-                    }
+                } else {
+                    exBox.classList.add('hidden');
                 }
+
+                updatePhotoConfirmBtn();
             }
 
             async function runGeminiAnalysis() {
@@ -2189,7 +2390,7 @@
 1. 각 항목은 { "merchant": string, "amount": integer, "date": "YYYY-MM-DD", "time": "HH:MM", "isCorporate": boolean, "isCancel": boolean, "category": string, "payment": string } 형식입니다.
 2. 연도가 없으면 2026년으로 설정하세요. 시간이 없으면 "12:00".
 3. "누적" 금액이나 "잔여한도"는 절대 amount로 추출하지 마세요.
-4. isCorporate는 카드 헤더에 "삼성법인", "법인카드", "8726" 등이 있을 때만 true로 하세요. 가맹점명("학교법인대전" 등)은 isCorporate=false입니다.
+4. isCorporate는 카드 헤더에 "삼성법인", "법인카드", "8726" 또는 "잔여한도" 문구가 있을 때만 true로 하세요. 가맹점명("학교법인대전" 등)은 isCorporate=false입니다.
 5. isCancel은 "취소" 문구나 마이너스 금액일 때 true로 하세요.
 6. category는 다음 중 하나만 선택하세요: ${catNames}.
 7. payment는 ${payNames} 중 하나(기본 '삼성6016').`;
@@ -2197,7 +2398,7 @@
                 const parts = [{ text: prompt }];
                 photoState.files.forEach((f) => parts.push({ inlineData: { mimeType: 'image/jpeg', data: f.base64 } }));
 
-                const { data } = await generateWithAutoFallback(apiKey, {
+                const { data } = await callGeminiAPI(apiKey, {
                     contents: [{ role: 'user', parts }],
                     generationConfig: { responseMimeType: 'application/json' }
                 });
@@ -2325,37 +2526,50 @@
             }
 
             // -----------------------------------------------------------------
-            // 12. 모든 이벤트 바인딩
+            // 13. 이벤트 바인딩 (document 레벨 data-action 위임 + 개별 안전한 바인딩)
             // -----------------------------------------------------------------
             function bindEvents() {
-                // ESC 키로 최상단 모달 닫기 (스크롤 잠금 해제 포함)
+                // 1) document 레벨 data-action 이벤트 위임 (핵심 버튼 클릭 100% 보장)
+                on(document, 'click', (e) => {
+                    const btn = e.target.closest('[data-action]');
+                    if (!btn) return;
+                    const action = btn.dataset.action;
+                    if (action === 'open-settings') openSettingsModal();
+                    else if (action === 'open-photo') openPhotoModal();
+                    else if (action === 'open-sms') openSmsModal();
+                    else if (action === 'open-entry') openEntryModal(null);
+                    else if (action === 'cal-add') openEntryModal(null, ui.selectedDate);
+                    else if (action === 'open-budget') openBudgetModal();
+                    else if (action === 'close-modal') closeModal(btn.dataset.target);
+                    else if (action === 'switch-tab') { ui.activeTab = btn.dataset.tab; renderAll(); }
+                    else if (action === 'prev-month') {
+                        let { year, month } = getYMParts();
+                        month -= 1;
+                        if (month < 1) { month = 12; year -= 1; }
+                        state.currentYearMonth = `${year}-${pad2(month)}`;
+                        ui.highlightedCategory = null;
+                        saveState(true);
+                        renderAll();
+                    } else if (action === 'next-month') {
+                        let { year, month } = getYMParts();
+                        month += 1;
+                        if (month > 12) { month = 1; year += 1; }
+                        state.currentYearMonth = `${year}-${pad2(month)}`;
+                        ui.highlightedCategory = null;
+                        saveState(true);
+                        renderAll();
+                    }
+                });
+
+                // ESC 키로 최상단 모달 닫기
                 on(document, 'keydown', (e) => {
                     if (e.key === 'Escape') closeTopModal();
                 });
 
-                // 월 이동
-                on($('prev-month-btn'), 'click', () => {
-                    let { year, month } = getYMParts();
-                    month -= 1;
-                    if (month < 1) { month = 12; year -= 1; }
-                    state.currentYearMonth = `${year}-${pad2(month)}`;
-                    ui.highlightedCategory = null;
-                    saveState(true);
-                    renderAll();
-                });
-                on($('next-month-btn'), 'click', () => {
-                    let { year, month } = getYMParts();
-                    month += 1;
-                    if (month > 12) { month = 1; year += 1; }
-                    state.currentYearMonth = `${year}-${pad2(month)}`;
-                    ui.highlightedCategory = null;
-                    saveState(true);
-                    renderAll();
-                });
-
-                // 탭 전환
-                document.querySelectorAll('.tab-btn').forEach((btn) => {
-                    on(btn, 'click', () => { ui.activeTab = btn.dataset.tab; renderAll(); });
+                // 모달 배경 클릭 시 닫기
+                ALL_MODAL_IDS.forEach((id) => {
+                    const el = $(id);
+                    on(el, 'click', (e) => { if (e.target === el) closeModal(id); });
                 });
 
                 // 검색
@@ -2371,12 +2585,7 @@
                     renderListTab();
                 });
 
-                // 지출 추가/수정 모달
-                on($('fab-add-btn'), 'click', () => openEntryModal(null));
-                on($('cal-add-btn'), 'click', () => openEntryModal(null, ui.selectedDate));
-                on($('close-entry-modal'), 'click', () => closeModal('entry-modal'));
-                on($('entry-modal'), 'click', (e) => { if (e.target === $('entry-modal')) closeModal('entry-modal'); });
-
+                // 지출 입력 모달 컨트롤
                 on($('entry-amount'), 'input', (e) => {
                     const n = parseAmount(e.target.value);
                     e.target.value = n > 0 ? n.toLocaleString('ko-KR') : '';
@@ -2444,26 +2653,8 @@
                     showToast('이전 상태로 되돌렸어요.');
                 });
 
-                // 사진 등록 모달 (닫았다 다시 열어도 등록 전 작업 상태 유지)
-                on($('open-photo-btn'), 'click', () => {
-                    $('photo-error').classList.add('hidden');
-                    $('photo-loading').classList.add('hidden');
-                    $('photo-apikey-input').value = state.apiKey || '';
-                    syncApiKeyUI();
-                    renderPhotoThumbs();
-                    if (photoState.activeItems.length > 0 || photoState.excludedItems.length > 0) {
-                        renderPhotoReview();
-                    } else {
-                        $('photo-review-section').classList.add('hidden');
-                        updatePhotoConfirmBtn();
-                    }
-                    openModal('photo-modal');
-                });
-                on($('close-photo-modal'), 'click', () => closeModal('photo-modal'));
-                on($('photo-modal'), 'click', (e) => { if (e.target === $('photo-modal')) closeModal('photo-modal'); });
+                // 사진 등록 모달 컨트롤
                 on($('photo-reset-btn'), 'click', () => { resetPhotoModal(); showToast('선택한 사진과 결과를 비웠어요.'); });
-
-                // 사진 등록 모달 내 API 키 펼침/저장/토글/연결 테스트
                 on($('photo-apikey-toggle'), 'click', () => {
                     const drawer = $('photo-apikey-drawer');
                     const isHidden = drawer.classList.toggle('hidden');
@@ -2481,25 +2672,22 @@
                 });
                 on($('photo-apikey-save'), 'click', () => {
                     state.apiKey = sanitizeApiKey($('photo-apikey-input').value);
-                    state.preferredModel = '';
+                    state.routeCache = null;
                     $('photo-apikey-input').value = state.apiKey;
                     $('apikey-input').value = state.apiKey;
                     saveState(true);
-                    showToast(state.apiKey ? 'API 키를 저장했어요. 연결 테스트를 눌러보세요.' : 'API 키를 비웠어요.');
+                    showToast(state.apiKey ? 'API 키를 저장했어요.' : 'API 키를 비웠어요.');
                 });
                 on($('photo-apikey-test'), 'click', () => {
                     const typed = sanitizeApiKey($('photo-apikey-input').value);
                     if (typed !== state.apiKey) {
                         state.apiKey = typed;
-                        state.preferredModel = '';
+                        state.routeCache = null;
                         $('apikey-input').value = state.apiKey;
                         saveState(true);
                     }
                     runAiConnectionTest($('photo-test-result'), $('photo-apikey-test'));
                 });
-                on($('close-photo-modal'), 'click', () => closeModal('photo-modal'));
-                on($('photo-modal'), 'click', (e) => { if (e.target === $('photo-modal')) closeModal('photo-modal'); });
-                on($('photo-reset-btn'), 'click', () => { resetPhotoModal(); showToast('선택한 사진과 결과를 비웠어요.'); });
 
                 document.querySelectorAll('.photo-engine-btn').forEach((btn) => {
                     on(btn, 'click', () => setPhotoEngine(btn.dataset.engine));
@@ -2562,7 +2750,7 @@
                         photoState.excludedItems = excluded;
                         renderPhotoReview();
                     } catch (err) {
-                        $('photo-error-msg').textContent = err.message || '분석 중 오류가 발생했습니다.';
+                        $('photo-error-msg').innerHTML = err.attempts ? renderDiagnosticErrorHtml(err) : escHtml(err.message || '분석 중 오류가 발생했습니다.');
                         $('photo-error').classList.remove('hidden');
                     } finally {
                         $('photo-loading').classList.add('hidden');
@@ -2572,7 +2760,7 @@
 
                 on($('photo-err-settings-btn'), 'click', () => {
                     closeModal('photo-modal');
-                    openSettings();
+                    openSettingsModal();
                 });
                 on($('photo-err-ocr-btn'), 'click', () => {
                     $('photo-error').classList.add('hidden');
@@ -2624,7 +2812,7 @@
                             time: normalizeTime(item.time),
                             merchant: String(item.merchant || '').trim() || item.category || '카드 결제',
                             amount,
-                            category: item.category || '생활/기타',
+                            category: normalizeCategory(item.category),
                             payment: item.payment || '삼성6016',
                             memo: item.memo || '',
                             createdAt: nowTs + i
@@ -2651,18 +2839,7 @@
                     showToast(`${selected.length}건 (${formatMoney(totalAmt)}) 지출 등록 완료!`, true);
                 });
 
-                // 문자 일괄 등록 모달
-                on($('open-sms-btn'), 'click', () => {
-                    $('sms-input').value = '';
-                    smsPreviewItems = [];
-                    $('sms-preview-section').classList.add('hidden');
-                    $('sms-confirm-btn').disabled = true;
-                    $('sms-confirm-btn').textContent = '분석된 내역이 없습니다';
-                    openModal('sms-modal');
-                });
-                on($('close-sms-modal'), 'click', () => closeModal('sms-modal'));
-                on($('sms-modal'), 'click', (e) => { if (e.target === $('sms-modal')) closeModal('sms-modal'); });
-
+                // 문자 일괄 등록 컨트롤
                 on($('sms-parse-btn'), 'click', () => {
                     const res = parseCardBlocks($('sms-input').value);
                     smsPreviewItems = res.active.map((x) => ({ ...x, checked: true }));
@@ -2686,7 +2863,7 @@
                             time: normalizeTime(item.time),
                             merchant: String(item.merchant || '').trim() || item.category || '카드 결제',
                             amount: parseAmount(item.amount),
-                            category: item.category || '생활/기타',
+                            category: normalizeCategory(item.category),
                             payment: item.payment || '삼성6016',
                             memo: '',
                             createdAt: nowTs + i
@@ -2705,15 +2882,7 @@
                     showToast(`문자에서 ${sel.length}건을 등록했어요.`, true);
                 });
 
-                // 월 지출 목표 모달
-                const openBudget = () => {
-                    $('budget-input').value = state.budget > 0 ? state.budget.toLocaleString('ko-KR') : '';
-                    openModal('budget-modal');
-                };
-                on($('budget-empty-btn'), 'click', openBudget);
-                on($('budget-progress-btn'), 'click', openBudget);
-                on($('close-budget-modal'), 'click', () => closeModal('budget-modal'));
-                on($('budget-modal'), 'click', (e) => { if (e.target === $('budget-modal')) closeModal('budget-modal'); });
+                // 월 지출 목표 컨트롤
                 on($('budget-input'), 'input', (e) => {
                     const n = parseAmount(e.target.value);
                     e.target.value = n > 0 ? n.toLocaleString('ko-KR') : '';
@@ -2736,18 +2905,7 @@
                     showToast('지출 목표를 해제했어요.');
                 });
 
-                // 설정 모달
-                function openSettings() {
-                    $('apikey-input').value = state.apiKey || '';
-                    $('settings-test-result').classList.add('hidden');
-                    syncApiKeyUI();
-                    updateStorageLabel();
-                    openModal('settings-modal');
-                }
-                on($('open-settings-btn'), 'click', openSettings);
-                on($('close-settings-modal'), 'click', () => closeModal('settings-modal'));
-                on($('settings-modal'), 'click', (e) => { if (e.target === $('settings-modal')) closeModal('settings-modal'); });
-
+                // 설정 모달 컨트롤
                 on($('apikey-eye-btn'), 'click', () => {
                     const inp = $('apikey-input');
                     inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -2760,7 +2918,7 @@
                 });
                 on($('save-apikey-btn'), 'click', () => {
                     state.apiKey = sanitizeApiKey($('apikey-input').value);
-                    state.preferredModel = '';
+                    state.routeCache = null;
                     $('apikey-input').value = state.apiKey;
                     $('photo-apikey-input').value = state.apiKey;
                     saveState(true);
@@ -2768,7 +2926,7 @@
                 });
                 on($('clear-apikey-btn'), 'click', () => {
                     state.apiKey = '';
-                    state.preferredModel = '';
+                    state.routeCache = null;
                     $('apikey-input').value = '';
                     $('photo-apikey-input').value = '';
                     $('settings-test-result').classList.add('hidden');
@@ -2779,19 +2937,11 @@
                     const typed = sanitizeApiKey($('apikey-input').value);
                     if (typed !== state.apiKey) {
                         state.apiKey = typed;
-                        state.preferredModel = '';
+                        state.routeCache = null;
                         $('photo-apikey-input').value = state.apiKey;
                         saveState(true);
                     }
                     runAiConnectionTest($('settings-test-result'), $('test-apikey-btn'));
-                });
-                on($('clear-apikey-btn'), 'click', () => {
-                    state.apiKey = '';
-                    $('apikey-input').value = '';
-                    saveState(true);
-                    $('apikey-badge').textContent = '미설정';
-                    $('apikey-badge').className = 'text-[10px] font-bold text-inkMuted';
-                    showToast('API 키를 삭제했어요.');
                 });
 
                 function downloadFile(name, content, type) {
@@ -2871,12 +3021,10 @@
                 });
 
                 // 확인 모달
-                on($('confirm-cancel-btn'), 'click', () => { closeModal('confirm-modal'); confirmCallback = null; });
-                on($('confirm-modal'), 'click', (e) => { if (e.target === $('confirm-modal')) { closeModal('confirm-modal'); confirmCallback = null; } });
+                on($('confirm-cancel-btn'), 'click', () => closeModal('confirm-modal'));
                 on($('confirm-ok-btn'), 'click', () => {
                     const fn = confirmCallback;
                     closeModal('confirm-modal');
-                    confirmCallback = null;
                     if (typeof fn === 'function') fn();
                 });
 
@@ -2886,13 +3034,13 @@
             }
 
             // -----------------------------------------------------------------
-            // 13. 앱 시작
+            // 14. 안전한 앱 초기화
             // -----------------------------------------------------------------
-            loadStateSync();
-            bindEvents();
-            syncApiKeyUI();
-            renderAll();
-            reconcileIDBAsync();
+            try { loadStateSync(); } catch (e) { state.expenses = getSeedExpenses(); }
+            try { bindEvents(); } catch (e) {}
+            try { syncApiKeyUI(); } catch (e) {}
+            try { renderAll(); } catch (e) {}
+            try { reconcileIDBAsync(); } catch (e) {}
         })();
     </script>
 </body>
