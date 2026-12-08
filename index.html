@@ -476,6 +476,25 @@
                     </div>
                 </div>
 
+                <!-- 법인카드 자동 제외 규칙 패널 (접이식) -->
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-xs font-bold text-ink shrink-0">🛡️ 법인카드 제외 규칙</span>
+                            <span id="photo-corp-summary" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold truncate">8726 등 자동 제외</span>
+                        </div>
+                        <button id="photo-corp-toggle" type="button" class="min-h-[36px] px-2 text-[11px] font-bold text-amber-800 hover:underline shrink-0 cursor-pointer">규칙 관리 ▾</button>
+                    </div>
+                    <div id="photo-corp-drawer" class="hidden pt-2 border-t border-amber-200/70 space-y-2.5">
+                        <p class="text-[11px] text-inkSub leading-relaxed">카드 끝 4자리, <b>법인/기업/BIZ</b> 헤더, <b>잔여한도</b> 문구가 있으면 개인 지출에서 자동 제외합니다. (가맹점명 <i>학교법인</i> 등은 보호)</p>
+                        <div id="photo-corp-chips" class="flex flex-wrap gap-1.5"></div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="photo-corp-input" type="text" inputmode="numeric" maxlength="4" placeholder="제외할 법인카드 끝 4자리 (예: 8726)" class="flex-1 h-9 px-3 rounded-xl bg-white border border-amber-200 text-xs text-ink focus:outline-none focus:border-brand" />
+                            <button id="photo-corp-add" type="button" class="px-3 h-9 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 cursor-pointer">추가</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 사진 업로드 -->
                 <div id="photo-dropzone" class="border-2 border-dashed border-slate-300 hover:border-brand bg-appBg/60 rounded-2xl p-5 text-center transition cursor-pointer">
                     <input id="photo-file-input" type="file" accept="image/*" multiple class="hidden" />
@@ -646,6 +665,20 @@
                         <button id="test-apikey-btn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 cursor-pointer">⚡ AI 연결 테스트</button>
                     </div>
                     <div id="settings-test-result" class="hidden rounded-xl p-3 text-[11px] leading-relaxed"></div>
+                </div>
+
+                <!-- 법인카드 자동 제외 번호 관리 -->
+                <div class="bg-appBg rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-ink">🛡️ 법인카드 제외 번호 관리</p>
+                        <span class="text-[10px] font-bold text-amber-700">사진·문자 자동 적용</span>
+                    </div>
+                    <p class="text-[11px] text-inkMuted leading-relaxed">등록된 끝 4자리 번호가 포함된 카드 결제나 <b>법인·잔여한도</b> 문구는 자동 제외됩니다.</p>
+                    <div id="settings-corp-chips" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex gap-1.5">
+                        <input id="settings-corp-input" type="text" inputmode="numeric" maxlength="4" placeholder="법인카드 끝 4자리 (예: 8726)" class="flex-1 h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
+                        <button id="settings-corp-add" type="button" class="px-3.5 h-10 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer">추가</button>
+                    </div>
                 </div>
 
                 <!-- 저장소 상태 -->
@@ -919,6 +952,8 @@
                 currentYearMonth: '2026-12',
                 apiKey: '',
                 cachedModel: '',
+                corpCardNumbers: ['8726'],
+                corpKeywords: [],
                 updatedAt: 0
             };
 
@@ -1223,6 +1258,14 @@
                         state.apiKey = sanitizeApiKey(raw.apiKey);
                     }
                     if (typeof raw.cachedModel === 'string') state.cachedModel = raw.cachedModel;
+                    if (Array.isArray(raw.corpCardNumbers)) {
+                        state.corpCardNumbers = [...new Set(raw.corpCardNumbers.map((x) => String(x || '').replace(/\D/g, '')).filter((x) => x.length === 4))];
+                    } else if (!Array.isArray(state.corpCardNumbers) || state.corpCardNumbers.length === 0) {
+                        state.corpCardNumbers = ['8726'];
+                    }
+                    if (Array.isArray(raw.corpKeywords)) {
+                        state.corpKeywords = [...new Set(raw.corpKeywords.map((x) => String(x || '').trim()).filter(Boolean))];
+                    }
                     state.updatedAt = Number(raw.updatedAt || 1);
                 }
                 return true;
@@ -1279,6 +1322,8 @@
                     currentYearMonth: state.currentYearMonth,
                     apiKey: state.apiKey,
                     cachedModel: state.cachedModel || '',
+                    corpCardNumbers: Array.isArray(state.corpCardNumbers) ? state.corpCardNumbers : ['8726'],
+                    corpKeywords: Array.isArray(state.corpKeywords) ? state.corpKeywords : [],
                     updatedAt: state.updatedAt
                 };
                 const str = JSON.stringify(payload);
@@ -1293,6 +1338,57 @@
                 writeIDB(payload);
                 updateStorageLabel();
                 syncApiKeyUI();
+                renderCorpChipsUI();
+            }
+
+            function renderCorpChipsUI() {
+                const nums = Array.isArray(state.corpCardNumbers) ? state.corpCardNumbers : [];
+                const summaryEl = $('photo-corp-summary');
+                if (summaryEl) {
+                    summaryEl.textContent = nums.length > 0 ? `${nums.join(', ')} · 법인/잔여한도 제외` : '법인/잔여한도 자동 제외';
+                }
+                ['photo-corp-chips', 'settings-corp-chips'].forEach((cid) => {
+                    const box = $(cid);
+                    if (!box) return;
+                    box.innerHTML = '';
+                    if (nums.length === 0) {
+                        box.innerHTML = '<span class="text-[11px] text-inkMuted">등록된 제외 카드번호 없음</span>';
+                        return;
+                    }
+                    nums.forEach((n) => {
+                        const chip = document.createElement('span');
+                        chip.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-amber-300 text-xs font-bold text-amber-900';
+                        chip.innerHTML = `<span>카드 ${escHtml(n)}</span>`;
+                        const del = document.createElement('button');
+                        del.type = 'button';
+                        del.className = 'w-4 h-4 rounded-full bg-amber-100 hover:bg-red-100 text-amber-900 hover:text-danger flex items-center justify-center text-[11px] leading-none cursor-pointer';
+                        del.textContent = '×';
+                        on(del, 'click', () => {
+                            state.corpCardNumbers = state.corpCardNumbers.filter((x) => x !== n);
+                            saveState(true);
+                            showToast(`법인카드 번호 ${n}을 제외 목록에서 삭제했어요.`);
+                        });
+                        chip.appendChild(del);
+                        box.appendChild(chip);
+                    });
+                });
+            }
+
+            function addCorpCardNumber(rawVal) {
+                const digits = String(rawVal || '').replace(/\D/g, '');
+                if (digits.length !== 4) {
+                    showToast('카드 끝 4자리 숫자를 입력해 주세요. (예: 8726)');
+                    return false;
+                }
+                if (!Array.isArray(state.corpCardNumbers)) state.corpCardNumbers = [];
+                if (state.corpCardNumbers.includes(digits)) {
+                    showToast(`이미 등록된 번호(${digits})예요.`);
+                    return false;
+                }
+                state.corpCardNumbers.push(digits);
+                saveState(true);
+                showToast(`법인카드 번호 ${digits}을 자동 제외 목록에 추가했어요.`);
+                return true;
             }
 
             function reconcileIDBAsync() {
@@ -1894,6 +1990,7 @@
                 $('apikey-input').value = state.apiKey || '';
                 $('settings-test-result').classList.add('hidden');
                 syncApiKeyUI();
+                renderCorpChipsUI();
                 updateStorageLabel();
                 openModal('settings-modal');
             }
@@ -1903,6 +2000,7 @@
                 $('photo-loading').classList.add('hidden');
                 $('photo-apikey-input').value = state.apiKey || '';
                 syncApiKeyUI();
+                renderCorpChipsUI();
                 renderPhotoThumbs();
                 if (photoState.activeItems.length > 0 || photoState.excludedItems.length > 0) {
                     renderPhotoReview();
@@ -1964,15 +2062,129 @@
             }
 
             function isCorporateBlock(block) {
-                const header = block.split('\n').slice(0, 2).join(' ');
-                if (/삼성법인|신한법인|현대법인|국민법인|하나법인|롯데법인|우리법인|농협법인|비씨법인|기업법인|법인카드|법인체크|\[[^\]]*법인[^\]]*\]|법인\s*\d{3,4}|8726/.test(header)) {
+                const compact = String(block || '').replace(/\s+/g, '');
+                const header = String(block || '').split('\n').slice(0, 2).join(' ').replace(/\s+/g, '');
+                const corpNums = Array.isArray(state.corpCardNumbers) ? state.corpCardNumbers : ['8726'];
+                for (const num of corpNums) {
+                    if (num && new RegExp(`(?:^|\\D)${num}(?:\\D|$)`).test(header)) return true;
+                }
+                if (/삼성법인|신한법인|현대법인|국민법인|하나법인|롯데법인|우리법인|농협법인|비씨법인|기업법인|법인카드|법인체크|법인신용|기업카드|비즈카드|BIZ|CORP|무기명|공용카드|사업자카드|\[[^\]]*법인[^\]]*\]|법인\d{3,4}/i.test(header)) {
                     return true;
                 }
-                if (/잔여한도/.test(block)) return true;
-                if (/법인/.test(header) && !/학교법인|의료법인|사회복지법인|재단법인|사단법인/.test(header)) {
+                if (/잔여한도|한도잔액|이용가능한도|법인한도/.test(compact)) return true;
+                if (/법인/.test(header) && !/학교법인|의료법인|사회복지법인|재단법인|사단법인|농업회사법인/.test(header)) {
                     return true;
                 }
                 return false;
+            }
+
+            // -----------------------------------------------------------------
+            // 10-B. 결정론적 2차 법인카드·취소·원결제 상계·중복 판별기 (AI / OCR / 문자 공통)
+            // -----------------------------------------------------------------
+            function classifyExtractedItems(rawItems) {
+                const corpNums = Array.isArray(state.corpCardNumbers) ? state.corpCardNumbers : ['8726'];
+                const corpKws = Array.isArray(state.corpKeywords) ? state.corpKeywords : [];
+                const fallbackYear = getYMParts().year;
+                const validCats = new Set(CATEGORIES.map((c) => c.name));
+
+                const approvals = [];
+                const cancels = [];
+                const excluded = [];
+
+                (rawItems || []).forEach((x) => {
+                    const rawAmt = Number(x.amount);
+                    const amount = parseAmount(x.amount);
+                    if (amount <= 0) return;
+
+                    const merchant = String(x.merchant || '카드 결제').trim();
+                    const rawHeader = String(x.rawHeader || '').trim();
+                    const rawSnippet = String(x.rawSnippet || '').trim();
+                    const rawCard = String(x.cardCompany || x.payment || '').trim();
+                    const cardLast4 = String(x.cardLast4 || '').replace(/\D/g, '').slice(-4);
+
+                    // 가맹점명(학교법인대전 등)을 제외한 원문 텍스트로 법인 여부 정밀 검사
+                    let nonMerchant = `${rawHeader} ${rawSnippet} ${rawCard}`;
+                    if (merchant.length >= 2) {
+                        nonMerchant = nonMerchant.split(merchant).join(' ');
+                    }
+                    const compactNonMerchant = nonMerchant.replace(/\s+/g, '');
+                    const compactHeader = `${rawHeader} ${rawCard}`.replace(/\s+/g, '');
+
+                    const item = {
+                        id: x.id || genId(),
+                        date: normalizeDate(x.date, fallbackYear),
+                        time: normalizeTime(x.time),
+                        merchant,
+                        amount,
+                        category: validCats.has(x.category) ? x.category : autoCategorize(merchant),
+                        payment: normalizeCardCompany(rawCard),
+                        cardLast4,
+                        rawHeader,
+                        rawSnippet,
+                        memo: x.memo || '',
+                        checked: true,
+                        isDup: false
+                    };
+
+                    // 1) 법인카드 판별
+                    let corpReason = '';
+                    const matchedNum = corpNums.find((num) =>
+                        num && (cardLast4 === num || new RegExp(`(?:^|\\D)${num}(?:\\D|$)`).test(nonMerchant))
+                    );
+                    if (matchedNum) {
+                        corpReason = `법인카드 (${matchedNum})`;
+                    } else if (/잔여한도|한도잔액|이용가능한도|법인한도/.test(compactNonMerchant)) {
+                        corpReason = '법인카드 (잔여한도)';
+                    } else if (/법인|기업카드|비즈카드|BIZ|CORP|무기명|공용카드|사업자카드|법인신용|법인체크/i.test(compactHeader) ||
+                               /법인카드|법인체크|법인신용|기업카드|비즈카드|무기명|공용카드|사업자카드/i.test(compactNonMerchant)) {
+                        corpReason = '법인카드 (헤더)';
+                    } else if (corpKws.some((kw) => kw && compactNonMerchant.toLowerCase().includes(kw.replace(/\s+/g, '').toLowerCase()))) {
+                        corpReason = '법인카드 (사용자 규칙)';
+                    } else if (x.isCorporate === true) {
+                        const isFalsePositiveMerchant = /학교법인|의료법인|재단법인|사단법인|사회복지법인|농업회사법인/.test(merchant);
+                        const hasPersonalEvidence = /승인/.test(compactNonMerchant) && /누적/.test(compactNonMerchant);
+                        if (!(isFalsePositiveMerchant && hasPersonalEvidence)) {
+                            corpReason = x.excludeReason ? `법인카드 (${x.excludeReason})` : '법인카드 (AI 판별)';
+                        }
+                    }
+
+                    if (corpReason) {
+                        excluded.push({ ...item, excludeType: 'corporate', reason: corpReason });
+                        return;
+                    }
+
+                    // 2) 취소 판별
+                    const isCancelFlag = x.isCancel === true || rawAmt < 0 || /취소/.test(compactNonMerchant);
+                    if (isCancelFlag) {
+                        const rec = { ...item, excludeType: 'cancel', reason: '취소' };
+                        excluded.push(rec);
+                        cancels.push(rec);
+                        return;
+                    }
+
+                    approvals.push(item);
+                });
+
+                // 3) 취소 원결제 상계
+                cancels.forEach((c) => {
+                    const idx = approvals.findIndex((a) =>
+                        a.amount === c.amount &&
+                        a.date === c.date &&
+                        (a.merchant === c.merchant || a.merchant.includes(c.merchant) || c.merchant.includes(a.merchant))
+                    );
+                    if (idx !== -1) {
+                        const removed = approvals.splice(idx, 1)[0];
+                        excluded.push({ ...removed, excludeType: 'cancel', reason: '취소 원결제 상계' });
+                    }
+                });
+
+                // 4) 기존 저장 내역과 중복 체크
+                const active = approvals.map((item) => {
+                    const dup = isDuplicateCandidate(item);
+                    return { ...item, checked: !dup, isDup: dup };
+                });
+
+                return { active, excluded };
             }
 
             function parseCardBlocks(rawText) {
@@ -2000,9 +2212,7 @@
                     .map((b) => b.trim())
                     .filter((b) => b.length > 5);
 
-                const approvals = [];
-                const cancels = [];
-                const excluded = [];
+                const extracted = [];
 
                 blocks.forEach((block) => {
                     const noCum = block.replace(/누적\s*[-+]?[\d,]+\s*원?/g, '').replace(/잔여한도\s*[-+]?[\d,]+\s*원?/g, '');
@@ -2011,13 +2221,14 @@
 
                     const signed = parseInt(amtMatch[1].replace(/[\s,]/g, ''), 10);
                     if (!signed) return;
-                    const amount = Math.abs(signed);
 
                     const dtMatch = block.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2})\s+(\d{1,2}:\d{2})/);
                     const dMatch = block.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2})/);
                     const date = normalizeDate(dtMatch ? dtMatch[1] : (dMatch ? dMatch[1] : ''), fallbackYear);
                     const time = normalizeTime(dtMatch ? dtMatch[2] : '');
                     const cardName = detectCardFromBlock(block);
+                    const headerLines = block.split('\n').slice(0, 2).join(' ').trim();
+                    const last4Match = headerLines.match(/(?:삼성|신한|현대|국민|KB|하나|롯데|우리|농협|NH|비씨|BC|법인|카드|\]|\s)(\d{4})(?!\d)/);
 
                     let merchant = '';
                     const dtLine = block.split('\n').find((l) => /(\d{1,2}[./-]\d{1,2})\s+(\d{1,2}:\d{2})/.test(l));
@@ -2030,43 +2241,24 @@
                     }
                     merchant = merchant.replace(/\s*(오전|오후)\s*\d{1,2}:\d{2}.*$/, '').trim() || '카드 결제';
 
-                    const rec = {
+                    extracted.push({
                         id: genId(),
                         date,
                         time,
                         merchant,
-                        amount,
+                        amount: signed,
                         category: autoCategorize(merchant),
-                        payment: cardName,
-                        memo: '',
-                        checked: true
-                    };
-
-                    if (isCorporateBlock(block)) {
-                        excluded.push({ ...rec, reason: '법인카드' });
-                        return;
-                    }
-                    if (/취소/.test(block) || signed < 0) {
-                        excluded.push({ ...rec, reason: '취소' });
-                        cancels.push(rec);
-                        return;
-                    }
-                    approvals.push(rec);
-                });
-
-                cancels.forEach((c) => {
-                    const idx = approvals.findIndex((a) =>
-                        a.amount === c.amount &&
-                        (a.merchant === c.merchant || a.merchant.includes(c.merchant) || c.merchant.includes(a.merchant))
-                    );
-                    if (idx !== -1) {
-                        const removed = approvals.splice(idx, 1)[0];
-                        excluded.push({ ...removed, reason: '취소 원결제 상계' });
-                    }
+                        cardCompany: cardName,
+                        cardLast4: last4Match ? last4Match[1] : '',
+                        rawHeader: headerLines,
+                        rawSnippet: block,
+                        isCorporate: isCorporateBlock(block),
+                        isCancel: /취소/.test(block) || signed < 0
+                    });
                 });
 
                 // 영수증 합계 폴백
-                if (approvals.length === 0 && excluded.length === 0) {
+                if (extracted.length === 0) {
                     const noCum = text.replace(/누적\s*[\d,]+\s*원/g, '').replace(/잔여한도\s*[\d,]+\s*원/g, '');
                     const tot = noCum.match(/(?:합\s*계|결\s*제\s*금\s*액|승\s*인\s*금\s*액|총\s*결\s*제|총\s*액)[^\d\n-]{0,12}([\d,]{3,})/);
                     let amt = tot ? parseAmount(tot[1]) : 0;
@@ -2081,21 +2273,25 @@
                             l.length >= 2 && /[가-힣a-zA-Z]/.test(l) && !/영수증|매출전표|사업자|전화|주소|합계|결제|승인|부가세/.test(l)
                         );
                         const merch = (mLine || '영수증 지출').slice(0, 24);
-                        approvals.push({
+                        extracted.push({
                             id: genId(),
                             date: normalizeDate(dm ? dm[1] : '', fallbackYear),
                             time: normalizeTime(tm ? tm[1] : ''),
                             merchant: merch,
                             amount: amt,
                             category: autoCategorize(merch),
-                            payment: detectCardFromBlock(text),
+                            cardCompany: detectCardFromBlock(text),
+                            cardLast4: '',
+                            rawHeader: text.split('\n').slice(0, 2).join(' '),
+                            rawSnippet: text.slice(0, 200),
                             memo: '영수증',
-                            checked: true
+                            isCorporate: isCorporateBlock(text),
+                            isCancel: false
                         });
                     }
                 }
 
-                return { active: approvals, excluded };
+                return classifyExtractedItems(extracted);
             }
 
             // -----------------------------------------------------------------
@@ -2124,14 +2320,19 @@
                 const json = await res.json();
                 const ids = (Array.isArray(json?.data) ? json.data : []).map((m) => String(m.id || ''));
 
-                // 우선순위: qwen/qwen3.8-27b -> qwen/qwen3.6-27b -> vision/vl/scout/maverick 계열
-                const preferred = ['qwen/qwen3.8-27b', 'qwen/qwen3.6-27b'];
+                // 우선순위: Llama 4 Scout/Maverick 비전 모델 -> qwen/vl/vision 계열
+                const preferred = [
+                    'meta-llama/llama-4-scout-17b-16e-instruct',
+                    'meta-llama/llama-4-maverick-17b-16e-instruct',
+                    'qwen/qwen3.8-27b',
+                    'qwen/qwen3.6-27b'
+                ];
                 for (const p of preferred) {
                     if (ids.includes(p)) return p;
                 }
-                const visionMatch = ids.find((id) => /qwen3\.8|vl|vision|scout|maverick/i.test(id) && !/guard|whisper|tts|audio/i.test(id));
+                const visionMatch = ids.find((id) => /llama-4|vl|vision|scout|maverick|qwen3\.8/i.test(id) && !/guard|whisper|tts|audio/i.test(id));
                 if (visionMatch) return visionMatch;
-                return 'qwen/qwen3.8-27b';
+                return 'meta-llama/llama-4-scout-17b-16e-instruct';
             }
 
             async function callOpenAICompatible(endpoint, apiKey, model, messages, extraHeaders = {}) {
@@ -2270,16 +2471,27 @@
                 const fallbackYear = getYMParts().year;
                 const catNames = CATEGORIES.map((c) => c.name).join(', ');
                 const cardNames = CARD_COMPANIES.join(', ');
+                const corpNumsStr = (state.corpCardNumbers && state.corpCardNumbers.length > 0)
+                    ? state.corpCardNumbers.join(', ')
+                    : '8726';
 
-                const prompt = `업로드된 이미지(카드 결제 문자 캡처, 앱 이용내역, 영수증)에서 모든 결제 거래를 순수 JSON 배열로만 추출하세요. 설명 없이 JSON 배열만 출력하세요.
+                const prompt = `업로드된 이미지(카드 결제 문자 캡처, 앱 이용내역, 영수증)에서 모든 결제 거래를 빠짐없이 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요. 설명 없이 JSON만 출력하세요.
 규칙:
-1. 각 항목 형식: { "date": "YYYY-MM-DD", "time": "HH:MM", "merchant": string, "amount": integer, "category": string, "payment": string, "isCorporate": boolean, "isCancel": boolean }
-2. 연도가 생략된 경우 ${fallbackYear}년으로 설정하고, 시간이 없으면 "12:00"으로 설정하세요.
-3. "누적" 금액이나 "잔여한도"는 절대 amount로 넣지 마세요.
-4. category는 다음 9개 중 하나만 선택하세요: ${catNames}.
-5. payment는 표준화된 한국 카드사명 중 하나로 지정하세요: ${cardNames}.
-6. isCorporate는 카드 헤더에 "법인카드", "삼성법인", "법인8726" 또는 "잔여한도"가 있을 때만 true입니다. 가맹점명("학교법인대전" 등)은 개인 지출이므로 false입니다.
-7. isCancel은 "취소" 문구나 음수(-) 금액일 때 true입니다.`;
+1. 각 항목 형식:
+   { "date": "YYYY-MM-DD", "time": "HH:MM", "merchant": string, "amount": integer, "cardCompany": string, "cardLast4": string, "rawHeader": string, "rawSnippet": string, "isCorporate": boolean, "isCancel": boolean, "category": string, "excludeReason": string }
+2. rawHeader에는 문자/영수증의 카드 헤더 줄을 원문 그대로 적으세요 (예: "삼성법인8726", "[삼성법인]8726취소", "삼성6016승인 김*용").
+3. rawSnippet에는 핵심 줄(특히 하단의 "잔여한도741,210원" 또는 "누적4,076,828원" 포함)을 원문 그대로 적으세요.
+4. cardLast4에는 카드번호 끝 4자리 숫자만 적으세요 (예: "8726", "6016", 없으면 "").
+5. 연도가 생략된 경우 ${fallbackYear}년으로, 시간이 없으면 "12:00"으로 설정하세요.
+6. "누적" 금액이나 "잔여한도" 금액은 절대 amount로 넣지 마세요. amount는 양수 정수로 적으세요.
+7. category는 다음 9개 중 하나만 선택하세요: ${catNames}.
+8. cardCompany는 다음 중 하나로 표준화하세요: ${cardNames}.
+9. isCorporate는 다음 중 하나라도 해당하면 true입니다:
+   - 헤더/카드명에 "법인", "기업", "비즈", "BIZ", "CORP", "무기명", "공용", "사업자" 포함 (예: 삼성법인8726, [삼성법인]8726)
+   - 문자에 "잔여한도", "한도잔액", "이용가능한도" 포함 (개인카드는 "누적", 법인카드는 "잔여한도"가 표시됨)
+   - 카드 끝 4자리가 사용자 제외 법인카드 번호(${corpNumsStr})와 일치
+   - 단, 카드 헤더가 개인카드(예: 삼성6016승인 + 누적)이고 가맹점명에만 "학교법인대전", "의료법인", "재단법인", "사단법인", "사회복지법인"이 있는 경우는 개인 지출이므로 isCorporate는 false입니다.
+10. isCancel은 "취소", "승인취소" 문구나 음수(-) 금액일 때 true입니다.`;
 
                 let rawText = '';
                 if (provider.id === 'groq') {
@@ -2316,51 +2528,19 @@
                 }
 
                 const cleaned = stripThinkingAndFences(rawText);
-                let arr = [];
+                let parsedJson = [];
                 try {
-                    arr = JSON.parse(cleaned);
+                    parsedJson = JSON.parse(cleaned);
                 } catch (_) {
-                    const m = cleaned.match(/\[[\s\S]*\]/);
-                    arr = m ? JSON.parse(m[0]) : [];
+                    const m = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+                    parsedJson = m ? JSON.parse(m[0]) : [];
                 }
-                const rawList = Array.isArray(arr) ? arr : (Array.isArray(arr?.expenses) ? arr.expenses : []);
+                const rawList = Array.isArray(parsedJson)
+                    ? parsedJson
+                    : (Array.isArray(parsedJson?.items) ? parsedJson.items : (Array.isArray(parsedJson?.expenses) ? parsedJson.expenses : []));
 
-                const validCats = new Set(CATEGORIES.map((c) => c.name));
-                const approvals = [];
-                const cancels = [];
-                const excluded = [];
-
-                rawList.forEach((x) => {
-                    const amount = parseAmount(x.amount);
-                    if (amount <= 0) return;
-                    const item = {
-                        id: genId(),
-                        date: normalizeDate(x.date, fallbackYear),
-                        time: normalizeTime(x.time),
-                        merchant: String(x.merchant || '카드 결제').trim(),
-                        amount,
-                        category: validCats.has(x.category) ? x.category : autoCategorize(x.merchant),
-                        payment: normalizeCardCompany(x.payment),
-                        memo: '',
-                        checked: true
-                    };
-                    if (x.isCorporate) { excluded.push({ ...item, reason: '법인카드' }); return; }
-                    if (x.isCancel) { excluded.push({ ...item, reason: '취소' }); cancels.push(item); return; }
-                    approvals.push(item);
-                });
-
-                cancels.forEach((c) => {
-                    const idx = approvals.findIndex((a) =>
-                        a.amount === c.amount &&
-                        (a.merchant === c.merchant || a.merchant.includes(c.merchant) || c.merchant.includes(a.merchant))
-                    );
-                    if (idx !== -1) {
-                        const rem = approvals.splice(idx, 1)[0];
-                        excluded.push({ ...rem, reason: '취소 원결제 상계' });
-                    }
-                });
-
-                return { active: approvals, excluded, rawText: '' };
+                const classified = classifyExtractedItems(rawList);
+                return { active: classified.active, excluded: classified.excluded, rawText: '' };
             }
 
             // -----------------------------------------------------------------
@@ -2385,7 +2565,7 @@
                             ctx.fillStyle = '#FFFFFF';
                             ctx.fillRect(0, 0, w, h);
                             ctx.drawImage(img, 0, 0, w, h);
-                            const dataUrl = c.toDataURL('image/jpeg', 0.85);
+                            const dataUrl = c.toDataURL('image/jpeg', 0.88);
                             resolve({ dataUrl, base64: dataUrl.split(',')[1] });
                         };
                         img.src = reader.result;
@@ -2462,7 +2642,7 @@
                     : '등록할 내역이 없습니다';
             }
 
-            function renderInlineEditableList(containerEl, items, onUpdate) {
+            function renderInlineEditableList(containerEl, items, onUpdate, onMarkCorporate = null) {
                 containerEl.innerHTML = '';
                 const catNames = CATEGORIES.map((c) => c.name);
                 items.forEach((item) => {
@@ -2557,6 +2737,16 @@
                     on(pSel, 'change', () => { item.payment = pSel.value; });
 
                     bot.append(dIn, tIn, cSel, pSel);
+
+                    if (typeof onMarkCorporate === 'function') {
+                        const corpBtn = document.createElement('button');
+                        corpBtn.type = 'button';
+                        corpBtn.className = 'h-7 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[10px] font-bold text-amber-800 shrink-0 cursor-pointer';
+                        corpBtn.textContent = item.cardLast4 ? `법인 제외(${item.cardLast4})` : '법인 제외';
+                        on(corpBtn, 'click', () => onMarkCorporate(item));
+                        bot.appendChild(corpBtn);
+                    }
+
                     card.append(top, bot);
                     containerEl.appendChild(card);
                 });
@@ -2571,12 +2761,14 @@
                 const dupBanner = $('photo-dup-banner');
                 sec.classList.remove('hidden');
 
-                const activeCount = photoState.activeItems.length;
+                const selectedCount = photoState.activeItems.filter((x) => x.checked).length;
+                const corpExCount = photoState.excludedItems.filter((x) => x.excludeType === 'corporate').length;
+                const cancelExCount = photoState.excludedItems.filter((x) => x.excludeType !== 'corporate').length;
+                const dupCount = photoState.activeItems.filter((x) => x.isDup).length;
                 const exCount = photoState.excludedItems.length;
-                const hasDup = photoState.activeItems.some((x) => x.isDup);
 
-                $('photo-review-summary').textContent = `인식된 개인 지출 ${activeCount}건 (자동 제외 ${exCount}건)`;
-                dupBanner.classList.toggle('hidden', !hasDup);
+                $('photo-review-summary').textContent = `개인 지출 ${selectedCount}건 선택됨 · 법인카드 ${corpExCount}건 자동 제외 · 취소/중복 ${cancelExCount + dupCount}건`;
+                dupBanner.classList.toggle('hidden', dupCount === 0);
 
                 if (photoState.rawOcrText) {
                     rawBox.classList.remove('hidden');
@@ -2585,13 +2777,30 @@
                     rawBox.classList.add('hidden');
                 }
 
-                if (activeCount === 0) {
+                if (photoState.activeItems.length === 0) {
                     listEl.innerHTML = '<p class="text-center text-xs text-inkMuted py-4 bg-appBg rounded-2xl">등록할 신규 개인 지출이 없어요. "+ 항목 수동 추가"로 직접 넣을 수 있습니다.</p>';
                 } else {
-                    renderInlineEditableList(listEl, photoState.activeItems, (rerender) => {
-                        if (rerender) renderPhotoReview();
-                        else updatePhotoConfirmBtn();
-                    });
+                    renderInlineEditableList(
+                        listEl,
+                        photoState.activeItems,
+                        (rerender) => {
+                            if (rerender) renderPhotoReview();
+                            else updatePhotoConfirmBtn();
+                        },
+                        (item) => {
+                            photoState.activeItems = photoState.activeItems.filter((x) => x.id !== item.id);
+                            const reason = item.cardLast4 ? `법인카드 (${item.cardLast4})` : '법인카드 (수동 지정)';
+                            photoState.excludedItems.unshift({ ...item, excludeType: 'corporate', reason });
+                            if (item.cardLast4 && !state.corpCardNumbers.includes(item.cardLast4)) {
+                                state.corpCardNumbers.push(item.cardLast4);
+                                saveState(true);
+                                showToast(`법인카드로 제외하고 번호 ${item.cardLast4}도 자동 제외 목록에 저장했어요.`);
+                            } else {
+                                showToast('법인카드 제외 목록으로 이동했어요.');
+                            }
+                            renderPhotoReview();
+                        }
+                    );
                 }
 
                 if (exCount > 0) {
@@ -2599,11 +2808,15 @@
                     $('photo-excluded-summary').textContent = `자동 제외된 항목 (${exCount}건)`;
                     exList.innerHTML = '';
                     photoState.excludedItems.forEach((ex, idx) => {
+                        const isCorp = ex.excludeType === 'corporate';
+                        const badgeCls = isCorp
+                            ? 'bg-amber-100 text-amber-900'
+                            : 'bg-slate-200 text-inkSub';
                         const row = document.createElement('div');
                         row.className = 'flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 text-[11px]';
                         const left = document.createElement('div');
                         left.className = 'min-w-0 flex-1';
-                        left.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-inkSub font-bold mr-1.5">${escHtml(ex.reason || '제외')}</span><span class="font-semibold text-ink truncate">${escHtml(ex.merchant)}</span><span class="text-inkMuted ml-1">${escHtml(ex.date)}</span>`;
+                        left.innerHTML = `<span class="px-1.5 py-0.5 rounded ${badgeCls} font-bold mr-1.5">${escHtml(ex.reason || '제외')}</span><span class="font-semibold text-ink truncate">${escHtml(ex.merchant)}</span><span class="text-inkMuted ml-1">${escHtml(ex.date)}</span>`;
 
                         const right = document.createElement('div');
                         right.className = 'flex items-center gap-2 shrink-0';
@@ -2614,7 +2827,7 @@
                         const restoreBtn = document.createElement('button');
                         restoreBtn.type = 'button';
                         restoreBtn.className = 'px-2 py-1 rounded-lg bg-blue-50 text-brand font-bold text-[10px] cursor-pointer';
-                        restoreBtn.textContent = '복원';
+                        restoreBtn.textContent = '개인 지출로 복구';
                         on(restoreBtn, 'click', () => {
                             const restored = photoState.excludedItems.splice(idx, 1)[0];
                             if (restored) {
@@ -2855,6 +3068,17 @@
 
                 // 사진 등록 모달
                 on($('photo-reset-btn'), 'click', () => { resetPhotoModal(); showToast('선택한 사진과 결과를 비웠어요.'); });
+                on($('photo-corp-toggle'), 'click', () => {
+                    const drawer = $('photo-corp-drawer');
+                    const isHidden = drawer.classList.toggle('hidden');
+                    $('photo-corp-toggle').textContent = isHidden ? '규칙 관리 ▾' : '접기 ▴';
+                });
+                on($('photo-corp-add'), 'click', () => {
+                    if (addCorpCardNumber($('photo-corp-input').value)) $('photo-corp-input').value = '';
+                });
+                on($('settings-corp-add'), 'click', () => {
+                    if (addCorpCardNumber($('settings-corp-input').value)) $('settings-corp-input').value = '';
+                });
                 on($('photo-apikey-toggle'), 'click', () => {
                     const drawer = $('photo-apikey-drawer');
                     const isHidden = drawer.classList.toggle('hidden');
@@ -2935,16 +3159,8 @@
 
                     try {
                         const res = photoState.engine === 'ai' ? await runVisionAiAnalysis() : await runOcrAnalysis();
-                        const active = [];
-                        const excluded = [...(res.excluded || [])];
-
-                        (res.active || []).forEach((item) => {
-                            const dup = isDuplicateCandidate(item);
-                            active.push({ ...item, checked: !dup, isDup: dup });
-                        });
-
-                        photoState.activeItems = active;
-                        photoState.excludedItems = excluded;
+                        photoState.activeItems = res.active || [];
+                        photoState.excludedItems = res.excluded || [];
                         photoState.rawOcrText = res.rawText || '';
                         renderPhotoReview();
                     } catch (err) {
@@ -3247,6 +3463,7 @@
             try { loadStateSync(); } catch (e) { state.expenses = getSeedExpenses(); }
             try { bindEvents(); } catch (e) {}
             try { syncApiKeyUI(); } catch (e) {}
+            try { renderCorpChipsUI(); } catch (e) {}
             try { renderAll(); } catch (e) {}
             try { reconcileIDBAsync(); } catch (e) {}
         })();
