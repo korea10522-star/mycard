@@ -495,6 +495,26 @@
                     </div>
                 </div>
 
+                <!-- 카드 별칭 → 카드사 자동 매핑 패널 (접이식) -->
+                <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-xs font-bold text-ink shrink-0">💳 카드 별칭 → 카드사 매핑</span>
+                            <span id="photo-alias-summary" class="px-2 py-0.5 rounded-full bg-blue-100 text-brand text-[10px] font-bold truncate">대한항공카드 120 → 현대카드</span>
+                        </div>
+                        <button id="photo-alias-toggle" type="button" class="min-h-[36px] px-2 text-[11px] font-bold text-brand hover:underline shrink-0 cursor-pointer">매핑 관리 ▾</button>
+                    </div>
+                    <div id="photo-alias-drawer" class="hidden pt-2 border-t border-blue-200/70 space-y-2.5">
+                        <p class="text-[11px] text-inkSub leading-relaxed">카드 상품명(별칭)을 원하는 카드사로 자동 변환합니다. AI 인식·OCR·문자 등록 모두에 적용됩니다.</p>
+                        <div id="photo-alias-chips" class="flex flex-wrap gap-1.5"></div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="photo-alias-input" type="text" placeholder="카드 상품명 (예: 대한항공카드 120)" class="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-white border border-blue-200 text-xs text-ink focus:outline-none focus:border-brand" />
+                            <select id="photo-alias-company" class="h-9 px-2 rounded-xl bg-white border border-blue-200 text-xs font-bold text-ink shrink-0"></select>
+                            <button id="photo-alias-add" type="button" class="px-3 h-9 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">추가</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 사진 업로드 -->
                 <div id="photo-dropzone" class="border-2 border-dashed border-slate-300 hover:border-brand bg-appBg/60 rounded-2xl p-5 text-center transition cursor-pointer">
                     <input id="photo-file-input" type="file" accept="image/*" multiple class="hidden" />
@@ -678,6 +698,21 @@
                     <div class="flex gap-1.5">
                         <input id="settings-corp-input" type="text" inputmode="numeric" maxlength="4" placeholder="법인카드 끝 4자리 (예: 8726)" class="flex-1 h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
                         <button id="settings-corp-add" type="button" class="px-3.5 h-10 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer">추가</button>
+                    </div>
+                </div>
+
+                <!-- 카드 별칭 → 카드사 매핑 관리 -->
+                <div class="bg-appBg rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-ink">💳 카드 별칭 → 카드사 자동 매핑</p>
+                        <span class="text-[10px] font-bold text-brand">AI·OCR·문자 공통</span>
+                    </div>
+                    <p class="text-[11px] text-inkMuted leading-relaxed">대한항공카드 120 같은 카드 상품명을 지정한 카드사로 자동 분류해 합계에 합산합니다.</p>
+                    <div id="settings-alias-chips" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex gap-1.5">
+                        <input id="settings-alias-input" type="text" placeholder="별칭 (예: 대한항공카드 120)" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs text-ink focus:outline-none focus:border-brand" />
+                        <select id="settings-alias-company" class="h-10 px-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-ink shrink-0"></select>
+                        <button id="settings-alias-add" type="button" class="px-3.5 h-10 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold shrink-0 cursor-pointer">추가</button>
                     </div>
                 </div>
 
@@ -876,10 +911,32 @@
 
             const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
+            const DEFAULT_CARD_ALIASES = [
+                { alias: '대한항공카드 120', company: '현대카드' },
+                { alias: '대한항공카드', company: '현대카드' }
+            ];
+
             function normalizeCardCompany(payment) {
                 const raw = String(payment || '').trim();
                 if (!raw) return '삼성카드';
                 const compact = raw.replace(/\s+/g, '').toLowerCase();
+
+                // 1) 사용자 지정 카드 별칭 매핑 우선 적용 (긴 별칭부터 매칭)
+                const aliases = (typeof state !== 'undefined' && Array.isArray(state.cardAliases) && state.cardAliases.length > 0)
+                    ? state.cardAliases
+                    : DEFAULT_CARD_ALIASES;
+                const sortedAliases = aliases.slice().sort((a, b) => String(b.alias || '').length - String(a.alias || '').length);
+                for (const item of sortedAliases) {
+                    const aKey = String(item.alias || '').replace(/\s+/g, '').toLowerCase();
+                    if (aKey && compact.includes(aKey)) {
+                        return item.company || '현대카드';
+                    }
+                }
+
+                // 2) 대한항공카드 시리즈 기본 현대카드 매핑
+                if (/대한항공카드|대한항공\d{2,3}|대한항공.*thefirst|대한항공/.test(compact)) return '현대카드';
+
+                // 3) 카드사 표준화
                 if (/삼성/.test(compact)) return '삼성카드';
                 if (/신한/.test(compact)) return '신한카드';
                 if (/현대/.test(compact)) return '현대카드';
@@ -954,6 +1011,7 @@
                 cachedModel: '',
                 corpCardNumbers: ['8726'],
                 corpKeywords: [],
+                cardAliases: DEFAULT_CARD_ALIASES.map((x) => ({ ...x })),
                 updatedAt: 0
             };
 
@@ -1085,13 +1143,13 @@
             function autoCategorize(merchant) {
                 const m = String(merchant || '').toLowerCase();
                 if (/이마트24|씨유|\bcu\b|gs25|세븐일레븐|미니스톱|편의점/.test(m)) return '편의점';
-                if (/피자|연가|선반미|맥도날드|토리영영|오댕댕이|순대|국밥|식당|치킨|김밥|분식|버거|고기|갈비|초밥/.test(m)) return '식비';
-                if (/공차|cafe|카페|커피|스타벅스|투썸|메가|컴포즈|이디야|배스킨|빵|베이커리|디저트/.test(m)) return '카페/간식';
-                if (/이마트|홈플러스|롯데마트|하나로|마트|식자재|다이소|올리브영|삼성전자|아성|쿠팡|네이버|무신사|백화점|아울렛|선물하기/.test(m)) return '쇼핑/마트';
-                if (/주유|택시|버스|지하철|코레일|하이패스|주차|카카오t|세차|정비/.test(m)) return '교통/주유';
+                if (/철도승차권|코레일|srt|ktx|주유|택시|버스|지하철|하이패스|주차|카카오t|세차|정비/.test(m)) return '교통/주유';
+                if (/공차|cafe|카페|커피|메가엠지씨|스타벅스|투썸|메가|컴포즈|이디야|배스킨|빵|베이커리|디저트/.test(m)) return '카페/간식';
                 if (/병원|약국|의원|치과|한의원|내과|안과|피부과/.test(m)) return '의료/건강';
+                if (/한국전력|도시가스|관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|세탁|보험/.test(m)) return '생활/공과금';
+                if (/이마트|트레이더스|홈플러스|롯데마트|하나로|마트|식자재|다이소|올리브영|삼성전자|아성|쿠팡|네이버페이|네이버|무신사|백화점|아울렛|선물하기/.test(m)) return '쇼핑/마트';
                 if (/cgv|메가박스|롯데시네마|점프홀릭|파크|영화|공연|노래방|헬스/.test(m)) return '문화/여가';
-                if (/관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|세탁|보험/.test(m)) return '생활/공과금';
+                if (/피자|연가|선반미|맥도날드|토리영영|오댕댕이|순대|국밥|식당|치킨|김밥|분식|버거|고기|갈비|초밥/.test(m)) return '식비';
                 return '기타';
             }
 
@@ -1266,6 +1324,13 @@
                     if (Array.isArray(raw.corpKeywords)) {
                         state.corpKeywords = [...new Set(raw.corpKeywords.map((x) => String(x || '').trim()).filter(Boolean))];
                     }
+                    if (Array.isArray(raw.cardAliases) && raw.cardAliases.length > 0) {
+                        state.cardAliases = raw.cardAliases
+                            .map((x) => ({ alias: String(x?.alias || '').trim(), company: String(x?.company || '현대카드').trim() }))
+                            .filter((x) => x.alias);
+                    } else if (!Array.isArray(state.cardAliases) || state.cardAliases.length === 0) {
+                        state.cardAliases = DEFAULT_CARD_ALIASES.map((x) => ({ ...x }));
+                    }
                     state.updatedAt = Number(raw.updatedAt || 1);
                 }
                 return true;
@@ -1324,6 +1389,7 @@
                     cachedModel: state.cachedModel || '',
                     corpCardNumbers: Array.isArray(state.corpCardNumbers) ? state.corpCardNumbers : ['8726'],
                     corpKeywords: Array.isArray(state.corpKeywords) ? state.corpKeywords : [],
+                    cardAliases: Array.isArray(state.cardAliases) ? state.cardAliases : DEFAULT_CARD_ALIASES.map((x) => ({ ...x })),
                     updatedAt: state.updatedAt
                 };
                 const str = JSON.stringify(payload);
@@ -1339,6 +1405,7 @@
                 updateStorageLabel();
                 syncApiKeyUI();
                 renderCorpChipsUI();
+                renderCardAliasUI();
             }
 
             function renderCorpChipsUI() {
@@ -1391,13 +1458,79 @@
                 return true;
             }
 
+            function renderCardAliasUI() {
+                const list = Array.isArray(state.cardAliases) ? state.cardAliases : [];
+                const summaryEl = $('photo-alias-summary');
+                if (summaryEl) {
+                    summaryEl.textContent = list.length > 0
+                        ? `${list[0].alias} → ${list[0].company}${list.length > 1 ? ` 외 ${list.length - 1}건` : ''}`
+                        : '등록된 매핑 없음';
+                }
+
+                ['photo-alias-company', 'settings-alias-company'].forEach((sid) => {
+                    const sel = $(sid);
+                    if (!sel || sel.options.length > 0) return;
+                    CARD_COMPANIES.forEach((c) => {
+                        const opt = document.createElement('option');
+                        opt.value = c;
+                        opt.textContent = c;
+                        if (c === '현대카드') opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                });
+
+                ['photo-alias-chips', 'settings-alias-chips'].forEach((cid) => {
+                    const box = $(cid);
+                    if (!box) return;
+                    box.innerHTML = '';
+                    if (list.length === 0) {
+                        box.innerHTML = '<span class="text-[11px] text-inkMuted">등록된 카드 별칭 매핑 없음</span>';
+                        return;
+                    }
+                    list.forEach((item, idx) => {
+                        const chip = document.createElement('span');
+                        chip.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-blue-200 text-xs font-bold text-ink';
+                        chip.innerHTML = `<span>${escHtml(item.alias)} → <b class="text-brand">${escHtml(item.company)}</b></span>`;
+                        const del = document.createElement('button');
+                        del.type = 'button';
+                        del.className = 'w-4 h-4 rounded-full bg-blue-50 hover:bg-red-100 text-brand hover:text-danger flex items-center justify-center text-[11px] leading-none cursor-pointer';
+                        del.textContent = '×';
+                        on(del, 'click', () => {
+                            state.cardAliases.splice(idx, 1);
+                            saveState(true);
+                            showToast(`'${item.alias}' 매핑을 삭제했어요.`);
+                        });
+                        chip.appendChild(del);
+                        box.appendChild(chip);
+                    });
+                });
+            }
+
+            function addCardAlias(rawAlias, company) {
+                const alias = String(rawAlias || '').trim();
+                const target = String(company || '현대카드').trim();
+                if (!alias) {
+                    showToast('카드 상품명(별칭)을 입력해 주세요. (예: 대한항공카드 120)');
+                    return false;
+                }
+                if (!Array.isArray(state.cardAliases)) state.cardAliases = [];
+                const normKey = alias.replace(/\s+/g, '').toLowerCase();
+                const exists = state.cardAliases.find((x) => String(x.alias || '').replace(/\s+/g, '').toLowerCase() === normKey);
+                if (exists) {
+                    exists.company = target;
+                    saveState(true);
+                    showToast(`'${alias}' 매핑을 ${target}로 업데이트했어요.`);
+                    return true;
+                }
+                state.cardAliases.unshift({ alias, company: target });
+                saveState(true);
+                showToast(`'${alias} → ${target}' 자동 매핑을 추가했어요.`);
+                return true;
+            }
+
             function reconcileIDBAsync() {
                 readIDB().then((idbData) => {
                     if (!idbData) {
-                        if (!userMutated && state.updatedAt === 0) {
-                            state.updatedAt = 1;
-                            saveState(false);
-                        }
                         updateStorageLabel();
                         return;
                     }
@@ -1991,6 +2124,7 @@
                 $('settings-test-result').classList.add('hidden');
                 syncApiKeyUI();
                 renderCorpChipsUI();
+                renderCardAliasUI();
                 updateStorageLabel();
                 openModal('settings-modal');
             }
@@ -2001,6 +2135,7 @@
                 $('photo-apikey-input').value = state.apiKey || '';
                 syncApiKeyUI();
                 renderCorpChipsUI();
+                renderCardAliasUI();
                 renderPhotoThumbs();
                 if (photoState.activeItems.length > 0 || photoState.excludedItems.length > 0) {
                     renderPhotoReview();
@@ -2046,7 +2181,18 @@
             }
 
             function detectCardFromBlock(block) {
-                const head = block.split('\n').slice(0, 3).join(' ');
+                const text = String(block || '');
+                const compact = text.replace(/\s+/g, '').toLowerCase();
+                const aliases = (Array.isArray(state.cardAliases) && state.cardAliases.length > 0)
+                    ? state.cardAliases
+                    : DEFAULT_CARD_ALIASES;
+                for (const item of aliases) {
+                    const aKey = String(item.alias || '').replace(/\s+/g, '').toLowerCase();
+                    if (aKey && compact.includes(aKey)) return item.company || '현대카드';
+                }
+                if (/대한항공카드|대한항공\d{2,3}|대한항공/.test(compact)) return '현대카드';
+
+                const head = text.split('\n').slice(0, 3).join(' ');
                 if (/삼성/.test(head)) return '삼성카드';
                 if (/신한/.test(head)) return '신한카드';
                 if (/현대/.test(head)) return '현대카드';
@@ -2256,6 +2402,46 @@
                         isCancel: /취소/.test(block) || signed < 0
                     });
                 });
+
+                // 현대카드 앱 이용내역 캡처 OCR 파싱 폴백 (날짜 헤더 + 가맹점/금액 + 시간·카드명·일시불/할부)
+                if (extracted.length === 0 && /대한항공카드|일시불|할부\s*\(/.test(text)) {
+                    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+                    let curDate = normalizeDate('', fallbackYear);
+                    for (let i = 0; i < lines.length; i++) {
+                        const line = lines[i];
+                        const dateHdr = line.match(/^(\d{1,2})\s*[./-]\s*(\d{1,2})\s*\([월화수목금토일]\)/);
+                        if (dateHdr) {
+                            curDate = normalizeDate(`${dateHdr[1]}/${dateHdr[2]}`, fallbackYear);
+                            continue;
+                        }
+                        if (/분할결제\s*신청하기/.test(line)) continue;
+                        const amtM = line.match(/(-?\s*[\d,]+)\s*원/);
+                        if (amtM) {
+                            const signed = parseInt(amtM[1].replace(/[\s,]/g, ''), 10);
+                            if (!signed) continue;
+                            const merchantPart = line.replace(amtM[0], '').trim();
+                            const nextLine = lines[i + 1] || '';
+                            const tMatch = nextLine.match(/(\d{1,2}:\d{2})/);
+                            const cardMatched = detectCardFromBlock(nextLine || line);
+                            if (merchantPart && merchantPart.length >= 2) {
+                                extracted.push({
+                                    id: genId(),
+                                    date: curDate,
+                                    time: normalizeTime(tMatch ? tMatch[1] : ''),
+                                    merchant: merchantPart,
+                                    amount: signed,
+                                    category: autoCategorize(merchantPart),
+                                    cardCompany: cardMatched,
+                                    cardLast4: '',
+                                    rawHeader: nextLine || line,
+                                    rawSnippet: `${line} ${nextLine}`,
+                                    isCorporate: isCorporateBlock(`${line}\n${nextLine}`),
+                                    isCancel: /취소/.test(line + nextLine) || signed < 0
+                                });
+                            }
+                        }
+                    }
+                }
 
                 // 영수증 합계 폴백
                 if (extracted.length === 0) {
@@ -2474,24 +2660,33 @@
                 const corpNumsStr = (state.corpCardNumbers && state.corpCardNumbers.length > 0)
                     ? state.corpCardNumbers.join(', ')
                     : '8726';
+                const aliasRulesStr = (Array.isArray(state.cardAliases) && state.cardAliases.length > 0 ? state.cardAliases : DEFAULT_CARD_ALIASES)
+                    .map((x) => `"${x.alias}" -> "${x.company}"`)
+                    .join(', ');
 
-                const prompt = `업로드된 이미지(카드 결제 문자 캡처, 앱 이용내역, 영수증)에서 모든 결제 거래를 빠짐없이 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요. 설명 없이 JSON만 출력하세요.
+                const prompt = `업로드된 이미지(카드 결제 문자 캡처, 카드사 앱 이용내역, 영수증)에서 모든 결제 거래를 빠짐없이 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요. 설명 없이 JSON만 출력하세요.
 규칙:
 1. 각 항목 형식:
    { "date": "YYYY-MM-DD", "time": "HH:MM", "merchant": string, "amount": integer, "cardCompany": string, "cardLast4": string, "rawHeader": string, "rawSnippet": string, "isCorporate": boolean, "isCancel": boolean, "category": string, "excludeReason": string }
-2. rawHeader에는 문자/영수증의 카드 헤더 줄을 원문 그대로 적으세요 (예: "삼성법인8726", "[삼성법인]8726취소", "삼성6016승인 김*용").
+2. rawHeader에는 문자/앱의 카드 헤더 또는 카드 상품명 줄을 원문 그대로 적으세요 (예: "삼성법인8726", "삼성6016승인 김*용", "15:16 · 대한항공카드 120 · 일시불").
 3. rawSnippet에는 핵심 줄(특히 하단의 "잔여한도741,210원" 또는 "누적4,076,828원" 포함)을 원문 그대로 적으세요.
 4. cardLast4에는 카드번호 끝 4자리 숫자만 적으세요 (예: "8726", "6016", 없으면 "").
 5. 연도가 생략된 경우 ${fallbackYear}년으로, 시간이 없으면 "12:00"으로 설정하세요.
-6. "누적" 금액이나 "잔여한도" 금액은 절대 amount로 넣지 마세요. amount는 양수 정수로 적으세요.
+6. "누적" 금액, "잔여한도" 금액, 상단 달력의 일별 합계 숫자(예: 날짜 7 아래 총액 176,770)는 절대 개별 거래(amount)로 넣지 마세요. amount는 양수 정수로 적으세요.
 7. category는 다음 9개 중 하나만 선택하세요: ${catNames}.
 8. cardCompany는 다음 중 하나로 표준화하세요: ${cardNames}.
-9. isCorporate는 다음 중 하나라도 해당하면 true입니다:
+   - 특히 "대한항공카드 120" 또는 "대한항공카드" 시리즈가 표시된 내역은 cardCompany를 반드시 "현대카드"로 지정하세요.
+   - 추가 카드 별칭 매핑 규칙: ${aliasRulesStr}.
+9. 카드사 앱 이용내역(예: 현대카드 앱) 화면 파싱 규칙:
+   - 날짜 구분 헤더(예: "12. 7(월) · 어제", "12. 5(토)")가 나오면 그 아래 나열된 모든 거래 항목에 해당 날짜를 적용하세요.
+   - "분할결제 신청하기 >" 같은 앱 안내 버튼 문구와 화면 맨 아래에 반쯤 잘려 금액이나 가맹점명이 온전하지 않은 항목은 제외하세요.
+   - "할부(3개월)" 등은 정상 개인 지출로 포함하세요.
+10. isCorporate는 다음 중 하나라도 해당하면 true입니다:
    - 헤더/카드명에 "법인", "기업", "비즈", "BIZ", "CORP", "무기명", "공용", "사업자" 포함 (예: 삼성법인8726, [삼성법인]8726)
    - 문자에 "잔여한도", "한도잔액", "이용가능한도" 포함 (개인카드는 "누적", 법인카드는 "잔여한도"가 표시됨)
    - 카드 끝 4자리가 사용자 제외 법인카드 번호(${corpNumsStr})와 일치
    - 단, 카드 헤더가 개인카드(예: 삼성6016승인 + 누적)이고 가맹점명에만 "학교법인대전", "의료법인", "재단법인", "사단법인", "사회복지법인"이 있는 경우는 개인 지출이므로 isCorporate는 false입니다.
-10. isCancel은 "취소", "승인취소" 문구나 음수(-) 금액일 때 true입니다.`;
+11. isCancel은 "취소", "승인취소" 문구나 음수(-) 금액일 때 true입니다.`;
 
                 let rawText = '';
                 if (provider.id === 'groq') {
@@ -3079,6 +3274,21 @@
                 on($('settings-corp-add'), 'click', () => {
                     if (addCorpCardNumber($('settings-corp-input').value)) $('settings-corp-input').value = '';
                 });
+                on($('photo-alias-toggle'), 'click', () => {
+                    const drawer = $('photo-alias-drawer');
+                    const isHidden = drawer.classList.toggle('hidden');
+                    $('photo-alias-toggle').textContent = isHidden ? '매핑 관리 ▾' : '접기 ▴';
+                });
+                on($('photo-alias-add'), 'click', () => {
+                    if (addCardAlias($('photo-alias-input').value, $('photo-alias-company').value)) {
+                        $('photo-alias-input').value = '';
+                    }
+                });
+                on($('settings-alias-add'), 'click', () => {
+                    if (addCardAlias($('settings-alias-input').value, $('settings-alias-company').value)) {
+                        $('settings-alias-input').value = '';
+                    }
+                });
                 on($('photo-apikey-toggle'), 'click', () => {
                     const drawer = $('photo-apikey-drawer');
                     const isHidden = drawer.classList.toggle('hidden');
@@ -3464,6 +3674,7 @@
             try { bindEvents(); } catch (e) {}
             try { syncApiKeyUI(); } catch (e) {}
             try { renderCorpChipsUI(); } catch (e) {}
+            try { renderCardAliasUI(); } catch (e) {}
             try { renderAll(); } catch (e) {}
             try { reconcileIDBAsync(); } catch (e) {}
         })();
