@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>지출기록</title>
 
-    <!-- PWA & 삼성 인터넷 홈 화면 전체 화면(Standalone) 지원 -->
+    <!-- PWA & 삼성 인터넷 홈 화면 전체 화면 지원 -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -236,12 +236,12 @@
 
             <!-- 탭 1: 내역 -->
             <section id="tab-list" class="space-y-3">
-                <!-- 💳 카드사별 합계 인터랙티브 요약 카드 -->
+                <!-- 카드사별 합계 인터랙티브 요약 카드 -->
                 <div id="card-summary-section" class="bg-white rounded-[20px] p-4 shadow-sm shadow-slate-200/60 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                             <span class="text-sm font-bold text-ink">💳 카드사별 합계</span>
-                            <span id="card-summary-hint" class="text-[11px] text-inkMuted">탭해 필터</span>
+                            <span class="text-[11px] text-inkMuted">탭해 필터</span>
                         </div>
                         <button id="card-filter-reset-btn" data-action="reset-card-filter" type="button" class="hidden min-h-[32px] px-2.5 py-1 rounded-full bg-blue-50 text-brand text-[11px] font-bold hover:bg-blue-100 transition cursor-pointer">전체 보기</button>
                     </div>
@@ -315,7 +315,7 @@
                         <div id="category-rank-list" class="space-y-2 pt-1"></div>
                     </div>
 
-                    <!-- 💳 카드사별 지출 합계 상세 카드 -->
+                    <!-- 카드사별 지출 합계 상세 카드 -->
                     <div class="bg-white rounded-[20px] p-5 shadow-sm shadow-slate-200/60 space-y-3.5">
                         <div class="flex items-center justify-between">
                             <h2 class="text-sm font-bold text-ink">💳 카드사별 지출 합계</h2>
@@ -394,7 +394,7 @@
                 <div>
                     <p class="text-xs font-bold text-inkSub mb-1.5">카드사 / 결제수단</p>
                     <div id="entry-payment-bar" class="grid grid-cols-3 gap-1.5"></div>
-                    <input id="entry-custom-payment" type="text" placeholder="직접 입력 (선택: 예: 네이버페이, 지역화폐)" class="mt-2 w-full h-10 px-3.5 rounded-2xl bg-appBg text-xs font-medium text-ink placeholder:text-inkMuted focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand" />
+                    <input id="entry-custom-payment" type="text" placeholder="직접 입력 (선택: 예: 대한항공카드 120, 지역화폐)" class="mt-2 w-full h-10 px-3.5 rounded-2xl bg-appBg text-xs font-medium text-ink placeholder:text-inkMuted focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -435,7 +435,7 @@
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <div>
                     <h2 class="text-[17px] font-bold text-ink">사진으로 지출 등록</h2>
-                    <p class="text-[11px] text-inkMuted mt-0.5">결제 문자 캡처·영수증 자동 인식 (법인·취소 제외)</p>
+                    <p class="text-[11px] text-inkMuted mt-0.5">법인·취소 제외 · 날짜 미인식 시 당일 자동 적용</p>
                 </div>
                 <button id="close-photo-modal" data-action="close-modal" data-target="photo-modal" type="button" aria-label="닫기" class="w-10 h-10 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
@@ -458,7 +458,7 @@
                     </div>
                     <div id="photo-apikey-drawer" class="hidden pt-2 border-t border-slate-200/70 space-y-2">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <p class="text-[11px] text-inkMuted">Groq 무료 키(<b>gsk_...</b>) 권장 · OpenRouter / Gemini 키 자동 지원</p>
+                            <p class="text-[11px] text-inkMuted">Groq 무료 키(<b>gsk_...</b>) 권장 · OpenRouter / Gemini 키 지원</p>
                             <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-brand hover:underline">Groq 무료 키 발급받기 ↗</a>
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -476,7 +476,7 @@
                     </div>
                 </div>
 
-                <!-- 법인카드 자동 제외 규칙 패널 (접이식) -->
+                <!-- 법인카드 자동 제외 규칙 패널 -->
                 <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
@@ -495,7 +495,7 @@
                     </div>
                 </div>
 
-                <!-- 카드 별칭 → 카드사 자동 매핑 패널 (접이식) -->
+                <!-- 카드 별칭 → 카드사 자동 매핑 패널 -->
                 <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
@@ -599,7 +599,7 @@
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 shrink-0">
                 <div>
                     <h2 class="text-[17px] font-bold text-ink">결제 문자 일괄 등록</h2>
-                    <p class="text-[11px] text-inkMuted mt-0.5">카드사 자동 판별 · 법인/취소/중복 자동 제외</p>
+                    <p class="text-[11px] text-inkMuted mt-0.5">법인·취소 제외 · 날짜 미인식 시 당일 자동 적용</p>
                 </div>
                 <button id="close-sms-modal" data-action="close-modal" data-target="sms-modal" type="button" aria-label="닫기" class="w-10 h-10 rounded-full bg-appBg text-inkSub flex items-center justify-center text-lg cursor-pointer">×</button>
             </div>
@@ -662,7 +662,7 @@
             </div>
 
             <div class="modal-body p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-3.5">
-                <!-- AI API 키 (Groq 기본 + OpenRouter/Gemini 자동 지원) -->
+                <!-- AI API 키 -->
                 <div class="bg-appBg rounded-2xl p-4 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-xs font-bold text-ink">✨ AI 비전 API 키 (Groq 권장)</p>
@@ -815,7 +815,7 @@
                 manifestLink.rel = 'manifest';
                 manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
                 document.head.appendChild(manifestLink);
-            } catch (e) {}
+            } catch (_) {}
 
             // -----------------------------------------------------------------
             // 2. 모달 제어 & body 스크롤 잠금 해제 보장
@@ -827,7 +827,11 @@
                     const el = $(id);
                     return el && el.classList.contains('is-open');
                 });
-                document.body.classList.toggle('modal-open', anyOpen);
+                if (!anyOpen) {
+                    document.body.classList.remove('modal-open');
+                } else {
+                    document.body.classList.add('modal-open');
+                }
             }
 
             function openModal(id) {
@@ -856,7 +860,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 3. 상수, 카드사 표준화 & 브랜드 컬러, 초기 26건 데이터
+            // 3. 상수, 9개 카테고리, 카드사 표준화 & 초기 26건 데이터
             // -----------------------------------------------------------------
             const LS_KEY = 'expense_app_state_v2';
             const LEGACY_LS_KEYS = [
@@ -881,17 +885,17 @@
                 { name: '식비', color: '#FF6B6B', bg: '#FFECEC', icon: '🍽️' },
                 { name: '카페/간식', color: '#FF9F43', bg: '#FFF3E6', icon: '☕' },
                 { name: '편의점', color: '#00A8FF', bg: '#E5F6FF', icon: '🏪' },
+                { name: '교통/차량', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
                 { name: '쇼핑/마트', color: '#10AC84', bg: '#E0F7F1', icon: '🛒' },
-                { name: '교통/주유', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
                 { name: '의료/건강', color: '#EE5253', bg: '#FDE8E8', icon: '💊' },
+                { name: '공과금/통신', color: '#2E86DE', bg: '#E6F0FD', icon: '🏠' },
                 { name: '문화/여가', color: '#5F27CD', bg: '#EFE8FA', icon: '🎬' },
-                { name: '생활/공과금', color: '#2E86DE', bg: '#E6F0FD', icon: '🏠' },
                 { name: '기타', color: '#8395A7', bg: '#F1F3F5', icon: '📦' }
             ];
 
             const CARD_COMPANIES = [
                 '삼성카드', '신한카드', '현대카드', '국민카드', '롯데카드', '우리카드',
-                '하나카드', '농협카드', '비씨카드', '카카오뱅크', '토스뱅크', '현금/계좌'
+                '하나카드', '농협카드', '비씨카드', '카카오뱅크', '토스뱅크', '현금/계좌이체'
             ];
 
             const CARD_COLORS = {
@@ -906,7 +910,7 @@
                 '비씨카드': '#EF4444',
                 '카카오뱅크': '#EAB308',
                 '토스뱅크': '#2563EB',
-                '현금/계좌': '#64748B'
+                '현금/계좌이체': '#64748B'
             };
 
             const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -915,47 +919,6 @@
                 { alias: '대한항공카드 120', company: '현대카드' },
                 { alias: '대한항공카드', company: '현대카드' }
             ];
-
-            function normalizeCardCompany(payment) {
-                const raw = String(payment || '').trim();
-                if (!raw) return '삼성카드';
-                const compact = raw.replace(/\s+/g, '').toLowerCase();
-
-                // 1) 사용자 지정 카드 별칭 매핑 우선 적용 (긴 별칭부터 매칭)
-                const aliases = (typeof state !== 'undefined' && Array.isArray(state.cardAliases) && state.cardAliases.length > 0)
-                    ? state.cardAliases
-                    : DEFAULT_CARD_ALIASES;
-                const sortedAliases = aliases.slice().sort((a, b) => String(b.alias || '').length - String(a.alias || '').length);
-                for (const item of sortedAliases) {
-                    const aKey = String(item.alias || '').replace(/\s+/g, '').toLowerCase();
-                    if (aKey && compact.includes(aKey)) {
-                        return item.company || '현대카드';
-                    }
-                }
-
-                // 2) 대한항공카드 시리즈 기본 현대카드 매핑
-                if (/대한항공카드|대한항공\d{2,3}|대한항공.*thefirst|대한항공/.test(compact)) return '현대카드';
-
-                // 3) 카드사 표준화
-                if (/삼성/.test(compact)) return '삼성카드';
-                if (/신한/.test(compact)) return '신한카드';
-                if (/현대/.test(compact)) return '현대카드';
-                if (/kb|국민/.test(compact)) return '국민카드';
-                if (/롯데/.test(compact)) return '롯데카드';
-                if (/우리/.test(compact)) return '우리카드';
-                if (/하나/.test(compact)) return '하나카드';
-                if (/nh|농협/.test(compact)) return '농협카드';
-                if (/bc|비씨|기업|ibk/.test(compact)) return '비씨카드';
-                if (/카카오|카뱅/.test(compact)) return '카카오뱅크';
-                if (/토스/.test(compact)) return '토스뱅크';
-                if (/현금|계좌|이체|무통장/.test(compact)) return '현금/계좌';
-                return raw;
-            }
-
-            function getCardColor(cardName) {
-                const norm = normalizeCardCompany(cardName);
-                return CARD_COLORS[norm] || '#475569';
-            }
 
             function getSeedExpenses() {
                 const seed = [
@@ -1045,9 +1008,95 @@
             let storageStatus = { ls: false, idb: false };
 
             // -----------------------------------------------------------------
-            // 5. 유틸리티 함수
+            // 5. 날짜 처리 핵심 (동적 당일 계산 & 미인식 시 무조건 당일 적용)
             // -----------------------------------------------------------------
             const pad2 = (n) => String(n).padStart(2, '0');
+
+            // 사용자 기기의 로컬 현재 날짜(YYYY-MM-DD) 동적 계산
+            function getTodayYMD() {
+                const now = new Date();
+                return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+            }
+
+            function getOffsetYMD(offsetDays) {
+                const d = new Date();
+                d.setDate(d.getDate() + offsetDays);
+                return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+            }
+
+            function isValidCalendarDate(y, m, d) {
+                if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+                if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+                const dt = new Date(y, m - 1, d);
+                return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+            }
+
+            /**
+             * 엄격한 날짜 검증 및 당일 자동 대체 함수
+             * - 날짜가 비어 있거나 null/undefined/'미상'/'불명'
+             * - 월/일 누락 또는 존재하지 않는 달력 날짜(예: 2월 30일, 13월 45일)
+             * - 연도가 2020년 미만이거나 현재보다 30일 이상 미래
+             * - AI가 date_uncertain: true로 표시한 경우
+             * 위 어느 하나라도 해당하면 무조건 getTodayYMD()(당일)로 대체하고 dateFallbackApplied: true 반환
+             */
+            function resolveDateOrToday(rawDate, opts = {}) {
+                const todayYMD = getTodayYMD();
+                if (opts && opts.uncertain === true) {
+                    return { date: todayYMD, dateFallbackApplied: true };
+                }
+
+                const s = String(rawDate == null ? '' : rawDate).trim();
+                if (!s || /미상|불명|없음|unknown|null|undefined|n\/a|none/i.test(s)) {
+                    return { date: todayYMD, dateFallbackApplied: true };
+                }
+
+                const now = new Date();
+                const currentYear = now.getFullYear();
+                const fallbackYear = Number.isInteger(opts.fallbackYear) ? opts.fallbackYear : currentYear;
+
+                let y = null;
+                let m = null;
+                let d = null;
+
+                // 1) YYYY-MM-DD, YYYY.MM.DD, YYYY/MM/DD, YYYY년 M월 D일
+                let match = s.match(/(\d{4})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})/)
+                    || s.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+                if (match) {
+                    y = parseInt(match[1], 10);
+                    m = parseInt(match[2], 10);
+                    d = parseInt(match[3], 10);
+                } else {
+                    // 2) MM/DD, M. D(월), M월 D일
+                    match = s.match(/(?:^|[^\d])(\d{1,2})\s*[./-]\s*(\d{1,2})(?:$|[^\d])/)
+                        || s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+                    if (match) {
+                        y = fallbackYear;
+                        m = parseInt(match[1], 10);
+                        d = parseInt(match[2], 10);
+                    }
+                }
+
+                // 월/일이 명확하지 않거나 달력에 존재하지 않는 날짜면 당일 적용
+                if (!isValidCalendarDate(y, m, d)) {
+                    return { date: todayYMD, dateFallbackApplied: true };
+                }
+
+                // 연도 범위 검증: 2020년 미만 또는 현재보다 30일 이상 미래면 비정상으로 간주해 당일 적용
+                const parsedDt = new Date(y, m - 1, d);
+                const maxFuture = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30);
+                if (y < 2020 || parsedDt.getTime() > maxFuture.getTime()) {
+                    return { date: todayYMD, dateFallbackApplied: true };
+                }
+
+                return {
+                    date: `${y}-${pad2(m)}-${pad2(d)}`,
+                    dateFallbackApplied: false
+                };
+            }
+
+            // -----------------------------------------------------------------
+            // 6. 일반 유틸리티 & 카드사/카테고리 표준화
+            // -----------------------------------------------------------------
             const formatMoney = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
             const formatCompact = (n) => {
                 const v = Number(n || 0);
@@ -1065,55 +1114,25 @@
             const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
             function getYMParts(ymStr) {
-                const parts = String(ymStr || state.currentYearMonth || '2026-12').split('-').map(Number);
-                return { year: parts[0] || 2026, month: parts[1] || 12 };
+                const fallback = getTodayYMD().slice(0, 7);
+                const parts = String(ymStr || state.currentYearMonth || fallback).split('-').map(Number);
+                return { year: parts[0] || new Date().getFullYear(), month: parts[1] || (new Date().getMonth() + 1) };
             }
+
             function getPrevYM(ymStr) {
                 let { year, month } = getYMParts(ymStr);
                 month -= 1;
                 if (month < 1) { month = 12; year -= 1; }
                 return `${year}-${pad2(month)}`;
             }
-            function getTodayIso() {
-                const d = new Date();
-                return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-            }
-            function getOffsetIso(offset) {
-                const d = new Date();
-                d.setDate(d.getDate() + offset);
-                return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-            }
+
             function formatDateHeading(iso) {
                 const p = String(iso || '').split('-').map(Number);
                 if (p.length !== 3) return iso;
                 const d = new Date(p[0], p[1] - 1, p[2]);
                 return `${p[1]}월 ${p[2]}일 (${WEEKDAYS[d.getDay()]})`;
             }
-            function normalizeDate(raw, fallbackYear) {
-                const s = String(raw || '').trim();
-                const ym = getYMParts();
-                let y = fallbackYear || ym.year;
-                let m = ym.month;
-                let d = null;
-                let match = s.match(/(\d{4})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})/);
-                if (match) {
-                    y = parseInt(match[1], 10);
-                    m = parseInt(match[2], 10);
-                    d = parseInt(match[3], 10);
-                } else {
-                    match = s.match(/(\d{1,2})\s*[./-]\s*(\d{1,2})/) || s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
-                    if (match) {
-                        m = parseInt(match[1], 10);
-                        d = parseInt(match[2], 10);
-                    }
-                }
-                if (!m || m < 1 || m > 12 || !d || d < 1 || d > 31) {
-                    const maxD = new Date(ym.year, ym.month, 0).getDate();
-                    return `${ym.year}-${pad2(ym.month)}-${pad2(Math.min(new Date().getDate(), maxD))}`;
-                }
-                const maxD = new Date(y, m, 0).getDate();
-                return `${y}-${pad2(m)}-${pad2(Math.min(d, maxD))}`;
-            }
+
             function normalizeTime(raw) {
                 const s = String(raw || '').trim();
                 const m = s.match(/(오전|오후|AM|PM)?\s*(\d{1,2})\s*:\s*(\d{2})/i);
@@ -1126,31 +1145,75 @@
                 if (h < 0 || h > 23 || min < 0 || min > 59) return '12:00';
                 return `${pad2(h)}:${pad2(min)}`;
             }
+
             function normalizeCategory(cat) {
                 const map = {
                     '의료/약국': '의료/건강',
                     '여가/문화': '문화/여가',
-                    '교통': '교통/주유',
-                    '교통/차량': '교통/주유',
-                    '생활/선물': '생활/공과금',
-                    '생활/주거': '생활/공과금',
-                    '선물/경조사': '생활/공과금',
+                    '교통': '교통/차량',
+                    '교통/주유': '교통/차량',
+                    '생활/선물': '공과금/통신',
+                    '생활/주거': '공과금/통신',
+                    '생활/공과금': '공과금/통신',
+                    '선물/경조사': '기타',
                     '생활/기타': '기타'
                 };
                 const mapped = map[cat] || cat;
                 return CATEGORIES.some((c) => c.name === mapped) ? mapped : '기타';
             }
+
             function autoCategorize(merchant) {
                 const m = String(merchant || '').toLowerCase();
                 if (/이마트24|씨유|\bcu\b|gs25|세븐일레븐|미니스톱|편의점/.test(m)) return '편의점';
-                if (/철도승차권|코레일|srt|ktx|주유|택시|버스|지하철|하이패스|주차|카카오t|세차|정비/.test(m)) return '교통/주유';
+                if (/철도승차권|코레일|srt|ktx|주유|택시|버스|지하철|하이패스|주차|카카오t|세차|정비/.test(m)) return '교통/차량';
                 if (/공차|cafe|카페|커피|메가엠지씨|스타벅스|투썸|메가|컴포즈|이디야|배스킨|빵|베이커리|디저트/.test(m)) return '카페/간식';
                 if (/병원|약국|의원|치과|한의원|내과|안과|피부과/.test(m)) return '의료/건강';
-                if (/한국전력|도시가스|관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|세탁|보험/.test(m)) return '생활/공과금';
+                if (/한국전력|도시가스|관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|세탁|보험/.test(m)) return '공과금/통신';
                 if (/이마트|트레이더스|홈플러스|롯데마트|하나로|마트|식자재|다이소|올리브영|삼성전자|아성|쿠팡|네이버페이|네이버|무신사|백화점|아울렛|선물하기/.test(m)) return '쇼핑/마트';
                 if (/cgv|메가박스|롯데시네마|점프홀릭|파크|영화|공연|노래방|헬스/.test(m)) return '문화/여가';
                 if (/피자|연가|선반미|맥도날드|토리영영|오댕댕이|순대|국밥|식당|치킨|김밥|분식|버거|고기|갈비|초밥/.test(m)) return '식비';
                 return '기타';
+            }
+
+            function normalizeCardCompany(payment) {
+                const raw = String(payment || '').trim();
+                if (!raw) return '삼성카드';
+                const compact = raw.replace(/\s+/g, '').toLowerCase();
+
+                // 1) 사용자 지정 카드 별칭 매핑 우선 적용
+                const aliases = (Array.isArray(state.cardAliases) && state.cardAliases.length > 0)
+                    ? state.cardAliases
+                    : DEFAULT_CARD_ALIASES;
+                const sortedAliases = aliases.slice().sort((a, b) => String(b.alias || '').length - String(a.alias || '').length);
+                for (const item of sortedAliases) {
+                    const aKey = String(item.alias || '').replace(/\s+/g, '').toLowerCase();
+                    if (aKey && compact.includes(aKey)) {
+                        return item.company || '현대카드';
+                    }
+                }
+
+                // 2) 대한항공카드 시리즈 기본 현대카드 매핑
+                if (/대한항공카드|대한항공\d{2,3}|대한항공/.test(compact)) return '현대카드';
+
+                // 3) 주요 카드사 표준화
+                if (/삼성/.test(compact)) return '삼성카드';
+                if (/신한/.test(compact)) return '신한카드';
+                if (/현대/.test(compact)) return '현대카드';
+                if (/kb|국민/.test(compact)) return '국민카드';
+                if (/롯데/.test(compact)) return '롯데카드';
+                if (/우리/.test(compact)) return '우리카드';
+                if (/하나/.test(compact)) return '하나카드';
+                if (/nh|농협/.test(compact)) return '농협카드';
+                if (/bc|비씨|기업|ibk/.test(compact)) return '비씨카드';
+                if (/카카오|카뱅/.test(compact)) return '카카오뱅크';
+                if (/토스/.test(compact)) return '토스뱅크';
+                if (/현금|계좌|이체|무통장/.test(compact)) return '현금/계좌이체';
+                return raw;
+            }
+
+            function getCardColor(cardName) {
+                const norm = normalizeCardCompany(cardName);
+                return CARD_COLORS[norm] || '#475569';
             }
 
             function sanitizeApiKey(raw) {
@@ -1200,7 +1263,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 6. 토스트, 최근 등록 강조, 확인 모달, 저장 상태
+            // 7. 토스트, 최근 등록 강조, 확인 모달, 저장 상태
             // -----------------------------------------------------------------
             function showToast(msg, withUndo = false) {
                 const t = $('toast');
@@ -1214,7 +1277,7 @@
                 toastTimer = setTimeout(() => {
                     t.classList.add('hidden');
                     if (withUndo) undoSnapshot = null;
-                }, withUndo ? 4000 : 2600);
+                }, withUndo ? 4000 : 2800);
             }
 
             function markRecent(ids) {
@@ -1253,7 +1316,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 7. 3중 영구 저장소 (localStorage + IndexedDB + window.name) & 마이그레이션
+            // 8. 3중 영구 저장소 (localStorage + IndexedDB + window.name)
             // -----------------------------------------------------------------
             function openIDB() {
                 return new Promise((resolve, reject) => {
@@ -1279,7 +1342,7 @@
                         tx.objectStore(IDB_STORE).put({ key: IDB_KEY, ...payload });
                         tx.oncomplete = () => { db.close(); storageStatus.idb = true; updateStorageLabel(); };
                         tx.onerror = () => { db.close(); };
-                    } catch (e) { try { db.close(); } catch (_) {} }
+                    } catch (_) { try { db.close(); } catch (__) {} }
                 }).catch(() => {});
             }
 
@@ -1290,7 +1353,7 @@
                         const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
                         req.onsuccess = () => { db.close(); storageStatus.idb = true; resolve(req.result || null); };
                         req.onerror = () => { db.close(); resolve(null); };
-                    } catch (e) { try { db.close(); } catch (_) {} resolve(null); }
+                    } catch (_) { try { db.close(); } catch (__) {} resolve(null); }
                 })).catch(() => null);
             }
 
@@ -1300,7 +1363,7 @@
                 if (!list) return false;
                 state.expenses = list.map((e) => ({
                     id: e.id || genId(),
-                    date: e.date || '2026-12-01',
+                    date: e.date || getTodayYMD(),
                     time: e.time || '12:00',
                     merchant: e.merchant || e.title || '지출',
                     amount: Number(e.amount || 0),
@@ -1340,7 +1403,7 @@
                 try {
                     const savedKey = localStorage.getItem(API_KEY_LS);
                     if (savedKey && sanitizeApiKey(savedKey)) state.apiKey = sanitizeApiKey(savedKey);
-                } catch (e) {}
+                } catch (_) {}
 
                 try {
                     const keysToTry = [LS_KEY, ...LEGACY_LS_KEYS];
@@ -1349,7 +1412,6 @@
                         if (raw) {
                             storageStatus.ls = true;
                             if (applyState(JSON.parse(raw))) {
-                                // 이전 버전에서 마이그레이션된 경우 새 키로 저장
                                 if (k !== LS_KEY) saveState(false);
                                 return;
                             }
@@ -1358,7 +1420,7 @@
                     localStorage.setItem('__exp_test__', '1');
                     localStorage.removeItem('__exp_test__');
                     storageStatus.ls = true;
-                } catch (e) {
+                } catch (_) {
                     storageStatus.ls = false;
                 }
 
@@ -1366,7 +1428,7 @@
                     if (typeof window.name === 'string' && window.name.startsWith(WIN_PREFIX)) {
                         if (applyState(JSON.parse(window.name.slice(WIN_PREFIX.length)))) return;
                     }
-                } catch (e) {}
+                } catch (_) {}
 
                 state.expenses = getSeedExpenses();
                 state.budget = 0;
@@ -1397,15 +1459,65 @@
                     localStorage.setItem(LS_KEY, str);
                     localStorage.setItem(API_KEY_LS, state.apiKey);
                     storageStatus.ls = true;
-                } catch (e) {}
+                } catch (_) {}
                 try {
                     if (str.length < 1800000) window.name = WIN_PREFIX + str;
-                } catch (e) {}
+                } catch (_) {}
                 writeIDB(payload);
                 updateStorageLabel();
                 syncApiKeyUI();
                 renderCorpChipsUI();
                 renderCardAliasUI();
+            }
+
+            function reconcileIDBAsync() {
+                readIDB().then((idbData) => {
+                    if (!idbData) {
+                        updateStorageLabel();
+                        return;
+                    }
+                    let changed = false;
+                    if (!state.apiKey && idbData.apiKey) {
+                        state.apiKey = sanitizeApiKey(idbData.apiKey);
+                        changed = true;
+                    }
+                    if (!userMutated && Number(idbData.updatedAt || 0) > Number(state.updatedAt || 0)) {
+                        applyState(idbData);
+                        changed = true;
+                    }
+                    if (changed) {
+                        saveState(false);
+                        renderAll();
+                    }
+                    updateStorageLabel();
+                    syncApiKeyUI();
+                }).catch(() => {});
+            }
+
+            // -----------------------------------------------------------------
+            // 9. 법인카드 번호 관리 & 카드 별칭 매핑 관리
+            // -----------------------------------------------------------------
+            function addCorpDigit(rawVal) {
+                const digits = String(rawVal || '').replace(/\D/g, '');
+                if (digits.length !== 4) {
+                    showToast('카드 끝 4자리 숫자를 입력해 주세요. (예: 8726)');
+                    return false;
+                }
+                if (!Array.isArray(state.corpCardNumbers)) state.corpCardNumbers = [];
+                if (state.corpCardNumbers.includes(digits)) {
+                    showToast(`이미 등록된 번호(${digits})예요.`);
+                    return false;
+                }
+                state.corpCardNumbers.push(digits);
+                saveState(true);
+                showToast(`법인카드 번호 ${digits}을 자동 제외 목록에 추가했어요.`);
+                return true;
+            }
+
+            function removeCorpDigit(digit) {
+                state.corpCardNumbers = (state.corpCardNumbers || []).filter((x) => x !== digit);
+                saveState(true);
+                showToast(`법인카드 번호 ${digit}을 제외 목록에서 삭제했어요.`);
             }
 
             function renderCorpChipsUI() {
@@ -1430,32 +1542,39 @@
                         del.type = 'button';
                         del.className = 'w-4 h-4 rounded-full bg-amber-100 hover:bg-red-100 text-amber-900 hover:text-danger flex items-center justify-center text-[11px] leading-none cursor-pointer';
                         del.textContent = '×';
-                        on(del, 'click', () => {
-                            state.corpCardNumbers = state.corpCardNumbers.filter((x) => x !== n);
-                            saveState(true);
-                            showToast(`법인카드 번호 ${n}을 제외 목록에서 삭제했어요.`);
-                        });
+                        on(del, 'click', () => removeCorpDigit(n));
                         chip.appendChild(del);
                         box.appendChild(chip);
                     });
                 });
             }
 
-            function addCorpCardNumber(rawVal) {
-                const digits = String(rawVal || '').replace(/\D/g, '');
-                if (digits.length !== 4) {
-                    showToast('카드 끝 4자리 숫자를 입력해 주세요. (예: 8726)');
+            function addCardAlias(rawAlias, company) {
+                const alias = String(rawAlias || '').trim();
+                const target = String(company || '현대카드').trim();
+                if (!alias) {
+                    showToast('카드 상품명(별칭)을 입력해 주세요. (예: 대한항공카드 120)');
                     return false;
                 }
-                if (!Array.isArray(state.corpCardNumbers)) state.corpCardNumbers = [];
-                if (state.corpCardNumbers.includes(digits)) {
-                    showToast(`이미 등록된 번호(${digits})예요.`);
-                    return false;
+                if (!Array.isArray(state.cardAliases)) state.cardAliases = [];
+                const normKey = alias.replace(/\s+/g, '').toLowerCase();
+                const exists = state.cardAliases.find((x) => String(x.alias || '').replace(/\s+/g, '').toLowerCase() === normKey);
+                if (exists) {
+                    exists.company = target;
+                    saveState(true);
+                    showToast(`'${alias}' 매핑을 ${target}로 업데이트했어요.`);
+                    return true;
                 }
-                state.corpCardNumbers.push(digits);
+                state.cardAliases.unshift({ alias, company: target });
                 saveState(true);
-                showToast(`법인카드 번호 ${digits}을 자동 제외 목록에 추가했어요.`);
+                showToast(`'${alias} → ${target}' 자동 매핑을 추가했어요.`);
                 return true;
+            }
+
+            function removeCardAlias(index) {
+                const removed = (state.cardAliases || []).splice(index, 1)[0];
+                saveState(true);
+                if (removed) showToast(`'${removed.alias}' 매핑을 삭제했어요.`);
             }
 
             function renderCardAliasUI() {
@@ -1495,65 +1614,15 @@
                         del.type = 'button';
                         del.className = 'w-4 h-4 rounded-full bg-blue-50 hover:bg-red-100 text-brand hover:text-danger flex items-center justify-center text-[11px] leading-none cursor-pointer';
                         del.textContent = '×';
-                        on(del, 'click', () => {
-                            state.cardAliases.splice(idx, 1);
-                            saveState(true);
-                            showToast(`'${item.alias}' 매핑을 삭제했어요.`);
-                        });
+                        on(del, 'click', () => removeCardAlias(idx));
                         chip.appendChild(del);
                         box.appendChild(chip);
                     });
                 });
             }
 
-            function addCardAlias(rawAlias, company) {
-                const alias = String(rawAlias || '').trim();
-                const target = String(company || '현대카드').trim();
-                if (!alias) {
-                    showToast('카드 상품명(별칭)을 입력해 주세요. (예: 대한항공카드 120)');
-                    return false;
-                }
-                if (!Array.isArray(state.cardAliases)) state.cardAliases = [];
-                const normKey = alias.replace(/\s+/g, '').toLowerCase();
-                const exists = state.cardAliases.find((x) => String(x.alias || '').replace(/\s+/g, '').toLowerCase() === normKey);
-                if (exists) {
-                    exists.company = target;
-                    saveState(true);
-                    showToast(`'${alias}' 매핑을 ${target}로 업데이트했어요.`);
-                    return true;
-                }
-                state.cardAliases.unshift({ alias, company: target });
-                saveState(true);
-                showToast(`'${alias} → ${target}' 자동 매핑을 추가했어요.`);
-                return true;
-            }
-
-            function reconcileIDBAsync() {
-                readIDB().then((idbData) => {
-                    if (!idbData) {
-                        updateStorageLabel();
-                        return;
-                    }
-                    let changed = false;
-                    if (!state.apiKey && idbData.apiKey) {
-                        state.apiKey = sanitizeApiKey(idbData.apiKey);
-                        changed = true;
-                    }
-                    if (!userMutated && Number(idbData.updatedAt || 0) > Number(state.updatedAt || 0)) {
-                        applyState(idbData);
-                        changed = true;
-                    }
-                    if (changed) {
-                        saveState(false);
-                        renderAll();
-                    }
-                    updateStorageLabel();
-                    syncApiKeyUI();
-                }).catch(() => {});
-            }
-
             // -----------------------------------------------------------------
-            // 8. 카드사별 합계 계산 & 화면 렌더링
+            // 10. 카드사별 합계 계산 & 화면 렌더링
             // -----------------------------------------------------------------
             function getMonthExpenses(ym) {
                 return state.expenses.filter((e) => String(e.date || '').startsWith(ym));
@@ -1603,7 +1672,7 @@
                     } else if (ui.activeTab === 'analytics') {
                         renderAnalyticsTab();
                     }
-                } catch (e) {}
+                } catch (_) {}
             }
 
             function renderSummary() {
@@ -1632,7 +1701,7 @@
                     }
                 }
 
-                const todayIso = getTodayIso();
+                const todayIso = getTodayYMD();
                 const todaySum = state.expenses
                     .filter((e) => e.date === todayIso)
                     .reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -1687,7 +1756,6 @@
                 }
             }
 
-            // 💳 내역 탭 전용 카드사별 합계 카드
             function renderCardSummaryCard() {
                 const items = getMonthExpenses(state.currentYearMonth);
                 const sec = $('card-summary-section');
@@ -2007,7 +2075,7 @@
                     rankEl.appendChild(row);
                 });
 
-                // 💳 카드사별 지출 합계 상세
+                // 카드사별 지출 합계 상세
                 const cardStats = computeCardBreakdown(items);
                 $('analytics-card-count').textContent = `${cardStats.length}개 카드사`;
                 const payEl = $('payment-rank-list');
@@ -2044,7 +2112,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 9. 모달 열기 헬퍼
+            // 11. 모달 열기 헬퍼
             // -----------------------------------------------------------------
             function renderEntryPickers() {
                 const catGrid = $('entry-category-grid');
@@ -2091,7 +2159,7 @@
                     const normCard = normalizeCardCompany(existing.payment);
                     $('entry-amount').value = Number(existing.amount || 0).toLocaleString('ko-KR');
                     $('entry-merchant').value = existing.merchant || '';
-                    $('entry-date').value = existing.date || getTodayIso();
+                    $('entry-date').value = resolveDateOrToday(existing.date).date;
                     $('entry-time').value = existing.time || '12:00';
                     $('entry-memo').value = existing.memo || '';
                     ui.entryCategory = normalizeCategory(existing.category);
@@ -2104,11 +2172,9 @@
                     }
                 } else {
                     const now = new Date();
-                    const { year, month } = getYMParts();
-                    const maxD = new Date(year, month, 0).getDate();
                     $('entry-amount').value = '';
                     $('entry-merchant').value = '';
-                    $('entry-date').value = presetDate || `${year}-${pad2(month)}-${pad2(Math.min(now.getDate(), maxD))}`;
+                    $('entry-date').value = presetDate ? resolveDateOrToday(presetDate).date : getTodayYMD();
                     $('entry-time').value = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
                     $('entry-memo').value = '';
                     $('entry-custom-payment').value = '';
@@ -2161,7 +2227,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 10. 카드 문자 & OCR 파서 (카드사 자동 판별, 법인/취소/누적 제외)
+            // 12. 카드 문자 & OCR 파서 + 법인카드 2차 강제 판별기
             // -----------------------------------------------------------------
             function cleanOcrText(raw) {
                 return String(raw || '')
@@ -2224,13 +2290,20 @@
                 return false;
             }
 
-            // -----------------------------------------------------------------
-            // 10-B. 결정론적 2차 법인카드·취소·원결제 상계·중복 판별기 (AI / OCR / 문자 공통)
-            // -----------------------------------------------------------------
+            function isDuplicateCandidate(item) {
+                const m = String(item.merchant || '').trim().toLowerCase();
+                return state.expenses.some((e) => {
+                    if (e.date !== item.date || Number(e.amount) !== Number(item.amount)) return false;
+                    const em = String(e.merchant || '').trim().toLowerCase();
+                    if (e.time && item.time && e.time === item.time) return true;
+                    return em === m;
+                });
+            }
+
             function classifyExtractedItems(rawItems) {
                 const corpNums = Array.isArray(state.corpCardNumbers) ? state.corpCardNumbers : ['8726'];
                 const corpKws = Array.isArray(state.corpKeywords) ? state.corpKeywords : [];
-                const fallbackYear = getYMParts().year;
+                const fallbackYear = new Date().getFullYear();
                 const validCats = new Set(CATEGORIES.map((c) => c.name));
 
                 const approvals = [];
@@ -2248,7 +2321,7 @@
                     const rawCard = String(x.cardCompany || x.payment || '').trim();
                     const cardLast4 = String(x.cardLast4 || '').replace(/\D/g, '').slice(-4);
 
-                    // 가맹점명(학교법인대전 등)을 제외한 원문 텍스트로 법인 여부 정밀 검사
+                    // 가맹점명(학교법인대전 등)을 제외한 원문 텍스트로 법인 여부 검사
                     let nonMerchant = `${rawHeader} ${rawSnippet} ${rawCard}`;
                     if (merchant.length >= 2) {
                         nonMerchant = nonMerchant.split(merchant).join(' ');
@@ -2256,9 +2329,16 @@
                     const compactNonMerchant = nonMerchant.replace(/\s+/g, '');
                     const compactHeader = `${rawHeader} ${rawCard}`.replace(/\s+/g, '');
 
+                    // 날짜 검증 및 미인식 시 무조건 당일 기준 적용
+                    const resolved = resolveDateOrToday(x.date, {
+                        fallbackYear,
+                        uncertain: x.date_uncertain === true || x.dateFallbackApplied === true
+                    });
+
                     const item = {
                         id: x.id || genId(),
-                        date: normalizeDate(x.date, fallbackYear),
+                        date: resolved.date,
+                        dateFallbackApplied: resolved.dateFallbackApplied,
                         time: normalizeTime(x.time),
                         merchant,
                         amount,
@@ -2336,7 +2416,7 @@
             function parseCardBlocks(rawText) {
                 const text = cleanOcrText(rawText);
                 if (!text.trim()) return { active: [], excluded: [] };
-                const fallbackYear = getYMParts().year;
+                const fallbackYear = new Date().getFullYear();
 
                 const blocks = text
                     .split(/(?=\[Web발신\])/g)
@@ -2369,8 +2449,9 @@
                     if (!signed) return;
 
                     const dtMatch = block.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2})\s+(\d{1,2}:\d{2})/);
-                    const dMatch = block.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2})/);
-                    const date = normalizeDate(dtMatch ? dtMatch[1] : (dMatch ? dMatch[1] : ''), fallbackYear);
+                    const dMatch = block.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일)/);
+                    const rawDateStr = dtMatch ? dtMatch[1] : (dMatch ? dMatch[1] : '');
+                    const resolved = resolveDateOrToday(rawDateStr, { fallbackYear });
                     const time = normalizeTime(dtMatch ? dtMatch[2] : '');
                     const cardName = detectCardFromBlock(block);
                     const headerLines = block.split('\n').slice(0, 2).join(' ').trim();
@@ -2389,7 +2470,8 @@
 
                     extracted.push({
                         id: genId(),
-                        date,
+                        date: resolved.date,
+                        dateFallbackApplied: resolved.dateFallbackApplied,
                         time,
                         merchant,
                         amount: signed,
@@ -2403,15 +2485,15 @@
                     });
                 });
 
-                // 현대카드 앱 이용내역 캡처 OCR 파싱 폴백 (날짜 헤더 + 가맹점/금액 + 시간·카드명·일시불/할부)
+                // 현대카드 앱 이용내역 캡처 OCR 파싱 폴백 (명확한 날짜 헤더가 있을 때만 적용, 없으면 당일)
                 if (extracted.length === 0 && /대한항공카드|일시불|할부\s*\(/.test(text)) {
                     const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-                    let curDate = normalizeDate('', fallbackYear);
+                    let curDateStr = '';
                     for (let i = 0; i < lines.length; i++) {
                         const line = lines[i];
                         const dateHdr = line.match(/^(\d{1,2})\s*[./-]\s*(\d{1,2})\s*\([월화수목금토일]\)/);
                         if (dateHdr) {
-                            curDate = normalizeDate(`${dateHdr[1]}/${dateHdr[2]}`, fallbackYear);
+                            curDateStr = `${dateHdr[1]}/${dateHdr[2]}`;
                             continue;
                         }
                         if (/분할결제\s*신청하기/.test(line)) continue;
@@ -2423,10 +2505,12 @@
                             const nextLine = lines[i + 1] || '';
                             const tMatch = nextLine.match(/(\d{1,2}:\d{2})/);
                             const cardMatched = detectCardFromBlock(nextLine || line);
+                            const resolved = resolveDateOrToday(curDateStr, { fallbackYear });
                             if (merchantPart && merchantPart.length >= 2) {
                                 extracted.push({
                                     id: genId(),
-                                    date: curDate,
+                                    date: resolved.date,
+                                    dateFallbackApplied: resolved.dateFallbackApplied,
                                     time: normalizeTime(tMatch ? tMatch[1] : ''),
                                     merchant: merchantPart,
                                     amount: signed,
@@ -2443,7 +2527,7 @@
                     }
                 }
 
-                // 영수증 합계 폴백
+                // 일반 영수증 합계 폴백 (날짜 미인식 시 무조건 당일 적용)
                 if (extracted.length === 0) {
                     const noCum = text.replace(/누적\s*[\d,]+\s*원/g, '').replace(/잔여한도\s*[\d,]+\s*원/g, '');
                     const tot = noCum.match(/(?:합\s*계|결\s*제\s*금\s*액|승\s*인\s*금\s*액|총\s*결\s*제|총\s*액)[^\d\n-]{0,12}([\d,]{3,})/);
@@ -2453,15 +2537,17 @@
                         if (all.length) amt = Math.max(...all);
                     }
                     if (amt > 0) {
-                        const dm = noCum.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2})/);
+                        const dm = noCum.match(/(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일)/);
                         const tm = noCum.match(/(\d{1,2}:\d{2})/);
+                        const resolved = resolveDateOrToday(dm ? dm[1] : '', { fallbackYear });
                         const mLine = noCum.split('\n').map((l) => l.trim()).find((l) =>
                             l.length >= 2 && /[가-힣a-zA-Z]/.test(l) && !/영수증|매출전표|사업자|전화|주소|합계|결제|승인|부가세/.test(l)
                         );
                         const merch = (mLine || '영수증 지출').slice(0, 24);
                         extracted.push({
                             id: genId(),
-                            date: normalizeDate(dm ? dm[1] : '', fallbackYear),
+                            date: resolved.date,
+                            dateFallbackApplied: resolved.dateFallbackApplied,
                             time: normalizeTime(tm ? tm[1] : ''),
                             merchant: merch,
                             amount: amt,
@@ -2481,7 +2567,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 11. 멀티 프로바이더 Vision AI (Groq 기본 + OpenRouter + Gemini)
+            // 13. 멀티 프로바이더 Vision AI (Groq 기본 + OpenRouter + Gemini)
             // -----------------------------------------------------------------
             function stripThinkingAndFences(rawText) {
                 return String(rawText || '')
@@ -2506,9 +2592,9 @@
                 const json = await res.json();
                 const ids = (Array.isArray(json?.data) ? json.data : []).map((m) => String(m.id || ''));
 
-                // 우선순위: Llama 4 Scout/Maverick 비전 모델 -> qwen/vl/vision 계열
                 const preferred = [
                     'meta-llama/llama-4-scout-17b-16e-instruct',
+                    'meta-llama/llama-4-maverick-17b-128e-instruct',
                     'meta-llama/llama-4-maverick-17b-16e-instruct',
                     'qwen/qwen3.8-27b',
                     'qwen/qwen3.6-27b'
@@ -2589,7 +2675,7 @@
                     <p class="mt-1.5 p-2 rounded-xl bg-white/90 border border-red-100 text-[11px] text-inkSub leading-relaxed">💡 ${escHtml(tip)}</p>`;
             }
 
-            async function runAiConnectionTest(resultBoxEl, btnEl) {
+            async function testAiConnection(resultBoxEl, btnEl) {
                 const apiKey = sanitizeApiKey(state.apiKey);
                 if (!apiKey) {
                     if (resultBoxEl) {
@@ -2654,7 +2740,7 @@
                     throw e;
                 }
                 const provider = detectProvider(apiKey);
-                const fallbackYear = getYMParts().year;
+                const fallbackYear = new Date().getFullYear();
                 const catNames = CATEGORIES.map((c) => c.name).join(', ');
                 const cardNames = CARD_COMPANIES.join(', ');
                 const corpNumsStr = (state.corpCardNumbers && state.corpCardNumbers.length > 0)
@@ -2667,23 +2753,26 @@
                 const prompt = `업로드된 이미지(카드 결제 문자 캡처, 카드사 앱 이용내역, 영수증)에서 모든 결제 거래를 빠짐없이 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요. 설명 없이 JSON만 출력하세요.
 규칙:
 1. 각 항목 형식:
-   { "date": "YYYY-MM-DD", "time": "HH:MM", "merchant": string, "amount": integer, "cardCompany": string, "cardLast4": string, "rawHeader": string, "rawSnippet": string, "isCorporate": boolean, "isCancel": boolean, "category": string, "excludeReason": string }
-2. rawHeader에는 문자/앱의 카드 헤더 또는 카드 상품명 줄을 원문 그대로 적으세요 (예: "삼성법인8726", "삼성6016승인 김*용", "15:16 · 대한항공카드 120 · 일시불").
-3. rawSnippet에는 핵심 줄(특히 하단의 "잔여한도741,210원" 또는 "누적4,076,828원" 포함)을 원문 그대로 적으세요.
-4. cardLast4에는 카드번호 끝 4자리 숫자만 적으세요 (예: "8726", "6016", 없으면 "").
-5. 연도가 생략된 경우 ${fallbackYear}년으로, 시간이 없으면 "12:00"으로 설정하세요.
+   { "date": "YYYY-MM-DD", "date_uncertain": boolean, "time": "HH:MM", "merchant": string, "amount": integer, "cardCompany": string, "cardLast4": string, "rawHeader": string, "rawSnippet": string, "isCorporate": boolean, "isCancel": boolean, "category": string, "excludeReason": string }
+2. 날짜 판독 원칙 (매우 중요):
+   - 이미지에서 거래 날짜(최소 월과 일)가 잘리거나 흐릿하거나 적혀 있지 않아 정확히 판독할 수 없는 경우, 절대로 임의의 날짜를 추측하거나 다른 항목의 날짜를 억지로 복사하지 말고 "date": "", "date_uncertain": true 로 반환하세요.
+   - 월과 일이 명확히 보이지만 연도가 생략된 경우에만 ${fallbackYear}년을 붙여 "YYYY-MM-DD"로 반환하고 "date_uncertain": false 로 설정하세요.
+   - 시간이 없으면 "12:00"으로 설정하세요.
+3. rawHeader에는 문자/앱의 카드 헤더 또는 카드 상품명 줄을 원문 그대로 적으세요 (예: "삼성법인8726", "삼성6016승인 김*용", "15:16 · 대한항공카드 120 · 일시불").
+4. rawSnippet에는 핵심 줄(특히 하단의 "잔여한도741,210원" 또는 "누적4,076,828원" 포함)을 원문 그대로 적으세요.
+5. cardLast4에는 카드번호 끝 4자리 숫자만 적으세요 (예: "8726", "6016", 없으면 "").
 6. "누적" 금액, "잔여한도" 금액, 상단 달력의 일별 합계 숫자(예: 날짜 7 아래 총액 176,770)는 절대 개별 거래(amount)로 넣지 마세요. amount는 양수 정수로 적으세요.
 7. category는 다음 9개 중 하나만 선택하세요: ${catNames}.
 8. cardCompany는 다음 중 하나로 표준화하세요: ${cardNames}.
-   - 특히 "대한항공카드 120" 또는 "대한항공카드" 시리즈가 표시된 내역은 cardCompany를 반드시 "현대카드"로 지정하세요.
+   - "대한항공카드 120" 또는 "대한항공카드" 시리즈가 표시된 내역은 cardCompany를 "현대카드"로 지정하세요.
    - 추가 카드 별칭 매핑 규칙: ${aliasRulesStr}.
 9. 카드사 앱 이용내역(예: 현대카드 앱) 화면 파싱 규칙:
-   - 날짜 구분 헤더(예: "12. 7(월) · 어제", "12. 5(토)")가 나오면 그 아래 나열된 모든 거래 항목에 해당 날짜를 적용하세요.
-   - "분할결제 신청하기 >" 같은 앱 안내 버튼 문구와 화면 맨 아래에 반쯤 잘려 금액이나 가맹점명이 온전하지 않은 항목은 제외하세요.
+   - 날짜 구분 헤더(예: "12. 7(월) · 어제", "12. 5(토)")가 명확히 보이면 그 아래 나열된 거래 항목에 해당 날짜를 적용하세요.
+   - "분할결제 신청하기 >" 같은 앱 안내 문구와 화면 맨 아래에 반쯤 잘려 금액이나 가맹점명이 온전하지 않은 항목은 제외하세요.
    - "할부(3개월)" 등은 정상 개인 지출로 포함하세요.
 10. isCorporate는 다음 중 하나라도 해당하면 true입니다:
    - 헤더/카드명에 "법인", "기업", "비즈", "BIZ", "CORP", "무기명", "공용", "사업자" 포함 (예: 삼성법인8726, [삼성법인]8726)
-   - 문자에 "잔여한도", "한도잔액", "이용가능한도" 포함 (개인카드는 "누적", 법인카드는 "잔여한도"가 표시됨)
+   - 문자에 "잔여한도", "한도잔액", "이용가능한도" 포함
    - 카드 끝 4자리가 사용자 제외 법인카드 번호(${corpNumsStr})와 일치
    - 단, 카드 헤더가 개인카드(예: 삼성6016승인 + 누적)이고 가맹점명에만 "학교법인대전", "의료법인", "재단법인", "사단법인", "사회복지법인"이 있는 경우는 개인 지출이므로 isCorporate는 false입니다.
 11. isCancel은 "취소", "승인취소" 문구나 음수(-) 금액일 때 true입니다.`;
@@ -2739,7 +2828,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 12. 사진 리사이징, OCR(Tesseract.js), 검토 목록 렌더링
+            // 14. 사진 리사이징, OCR(Tesseract.js), 검토 목록 렌더링
             // -----------------------------------------------------------------
             function resizeImage(file) {
                 return new Promise((resolve, reject) => {
@@ -2817,16 +2906,6 @@
                 renderPhotoThumbs();
             }
 
-            function isDuplicateCandidate(item) {
-                const m = String(item.merchant || '').trim().toLowerCase();
-                return state.expenses.some((e) => {
-                    if (e.date !== item.date || Number(e.amount) !== Number(item.amount)) return false;
-                    const em = String(e.merchant || '').trim().toLowerCase();
-                    if (e.time && item.time && e.time === item.time) return true;
-                    return em === m;
-                });
-            }
-
             function updatePhotoConfirmBtn() {
                 const btn = $('photo-confirm-btn');
                 const sel = photoState.activeItems.filter((x) => x.checked && parseAmount(x.amount) > 0);
@@ -2899,7 +2978,21 @@
                     dIn.type = 'date';
                     dIn.value = item.date;
                     dIn.className = 'h-7 px-2 rounded-lg bg-appBg text-[11px] font-semibold text-inkSub';
-                    on(dIn, 'change', () => { if (dIn.value) item.date = dIn.value; });
+                    on(dIn, 'change', () => {
+                        if (dIn.value) {
+                            item.date = dIn.value;
+                            item.dateFallbackApplied = false;
+                            onUpdate(true);
+                        }
+                    });
+                    bot.appendChild(dIn);
+
+                    if (item.dateFallbackApplied) {
+                        const todayBadge = document.createElement('span');
+                        todayBadge.className = 'px-1.5 py-0.5 rounded-md bg-blue-100 text-brand text-[10px] font-bold shrink-0';
+                        todayBadge.textContent = '당일 적용';
+                        bot.appendChild(todayBadge);
+                    }
 
                     const tIn = document.createElement('input');
                     tIn.type = 'time';
@@ -2931,7 +3024,7 @@
                     });
                     on(pSel, 'change', () => { item.payment = pSel.value; });
 
-                    bot.append(dIn, tIn, cSel, pSel);
+                    bot.append(tIn, cSel, pSel);
 
                     if (typeof onMarkCorporate === 'function') {
                         const corpBtn = document.createElement('button');
@@ -2957,12 +3050,10 @@
                 sec.classList.remove('hidden');
 
                 const selectedCount = photoState.activeItems.filter((x) => x.checked).length;
-                const corpExCount = photoState.excludedItems.filter((x) => x.excludeType === 'corporate').length;
-                const cancelExCount = photoState.excludedItems.filter((x) => x.excludeType !== 'corporate').length;
-                const dupCount = photoState.activeItems.filter((x) => x.isDup).length;
                 const exCount = photoState.excludedItems.length;
+                const dupCount = photoState.activeItems.filter((x) => x.isDup).length;
 
-                $('photo-review-summary').textContent = `개인 지출 ${selectedCount}건 선택됨 · 법인카드 ${corpExCount}건 자동 제외 · 취소/중복 ${cancelExCount + dupCount}건`;
+                $('photo-review-summary').textContent = `개인 지출 ${selectedCount}건 · 법인/취소 ${exCount}건 자동 제외`;
                 dupBanner.classList.toggle('hidden', dupCount === 0);
 
                 if (photoState.rawOcrText) {
@@ -3004,9 +3095,7 @@
                     exList.innerHTML = '';
                     photoState.excludedItems.forEach((ex, idx) => {
                         const isCorp = ex.excludeType === 'corporate';
-                        const badgeCls = isCorp
-                            ? 'bg-amber-100 text-amber-900'
-                            : 'bg-slate-200 text-inkSub';
+                        const badgeCls = isCorp ? 'bg-amber-100 text-amber-900' : 'bg-slate-200 text-inkSub';
                         const row = document.createElement('div');
                         row.className = 'flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 text-[11px]';
                         const left = document.createElement('div');
@@ -3098,7 +3187,7 @@
                     : '선택된 내역이 없습니다';
             }
 
-            function renderSmsPreview(excludedCount) {
+            function renderSmsReview(excludedCount) {
                 $('sms-preview-section').classList.remove('hidden');
                 const sum = smsPreviewItems.reduce((s, x) => s + parseAmount(x.amount), 0);
                 $('sms-preview-summary').textContent = `등록 예정 ${smsPreviewItems.length}건 (${formatMoney(sum)})`;
@@ -3110,7 +3199,7 @@
                     listEl.innerHTML = '<p class="text-center text-xs text-inkMuted py-4 bg-appBg rounded-2xl">인식된 개인 결제 내역이 없어요.</p>';
                 } else {
                     renderInlineEditableList(listEl, smsPreviewItems, (rerender) => {
-                        if (rerender) renderSmsPreview();
+                        if (rerender) renderSmsReview();
                         else updateSmsConfirmBtn();
                     });
                 }
@@ -3118,7 +3207,7 @@
             }
 
             // -----------------------------------------------------------------
-            // 13. 이벤트 바인딩 (data-action 위임 + 개별 바인딩)
+            // 15. 이벤트 바인딩 (data-action 위임 + 개별 바인딩)
             // -----------------------------------------------------------------
             function bindEvents() {
                 on(document, 'click', (e) => {
@@ -3204,13 +3293,14 @@
                         renderEntryPickers();
                     }
                 });
-                on($('entry-today-btn'), 'click', () => { $('entry-date').value = getTodayIso(); });
-                on($('entry-yesterday-btn'), 'click', () => { $('entry-date').value = getOffsetIso(-1); });
+                on($('entry-today-btn'), 'click', () => { $('entry-date').value = getTodayYMD(); });
+                on($('entry-yesterday-btn'), 'click', () => { $('entry-date').value = getOffsetYMD(-1); });
 
                 on($('save-entry-btn'), 'click', () => {
                     const amount = parseAmount($('entry-amount').value);
                     if (amount <= 0) { showToast('금액을 입력해주세요.'); $('entry-amount').focus(); return; }
-                    const date = $('entry-date').value || getTodayIso();
+                    const resolved = resolveDateOrToday($('entry-date').value);
+                    const date = resolved.date;
                     const time = $('entry-time').value || '12:00';
                     const merchant = $('entry-merchant').value.trim() || ui.entryCategory;
                     const memo = $('entry-memo').value.trim();
@@ -3232,7 +3322,7 @@
                             createdAt: Date.now()
                         });
                         markRecent([id]);
-                        showToast('지출을 기록했어요.');
+                        showToast(resolved.dateFallbackApplied ? '지출을 기록했어요 (날짜 미인식 당일 적용).' : '지출을 기록했어요.');
                     }
                     state.currentYearMonth = date.slice(0, 7);
                     ui.selectedDate = date;
@@ -3269,10 +3359,10 @@
                     $('photo-corp-toggle').textContent = isHidden ? '규칙 관리 ▾' : '접기 ▴';
                 });
                 on($('photo-corp-add'), 'click', () => {
-                    if (addCorpCardNumber($('photo-corp-input').value)) $('photo-corp-input').value = '';
+                    if (addCorpDigit($('photo-corp-input').value)) $('photo-corp-input').value = '';
                 });
                 on($('settings-corp-add'), 'click', () => {
-                    if (addCorpCardNumber($('settings-corp-input').value)) $('settings-corp-input').value = '';
+                    if (addCorpDigit($('settings-corp-input').value)) $('settings-corp-input').value = '';
                 });
                 on($('photo-alias-toggle'), 'click', () => {
                     const drawer = $('photo-alias-drawer');
@@ -3320,7 +3410,7 @@
                         $('apikey-input').value = state.apiKey;
                         saveState(true);
                     }
-                    runAiConnectionTest($('photo-test-result'), $('photo-apikey-test'));
+                    testAiConnection($('photo-test-result'), $('photo-apikey-test'));
                 });
 
                 document.querySelectorAll('.photo-engine-btn').forEach((btn) => {
@@ -3396,7 +3486,8 @@
                 on($('photo-add-manual-btn'), 'click', () => {
                     photoState.activeItems.unshift({
                         id: genId(),
-                        date: normalizeDate('', getYMParts().year),
+                        date: getTodayYMD(),
+                        dateFallbackApplied: true,
                         time: '12:00',
                         merchant: '',
                         amount: 0,
@@ -3423,18 +3514,18 @@
                     const nowTs = Date.now();
                     const addedIds = [];
                     const dates = [];
-                    let totalAmt = 0;
+                    let fallbackCount = 0;
 
                     selected.forEach((item, i) => {
                         const id = genId();
-                        const date = normalizeDate(item.date, getYMParts().year);
+                        const resolved = resolveDateOrToday(item.date);
+                        if (item.dateFallbackApplied || resolved.dateFallbackApplied) fallbackCount += 1;
                         const amount = parseAmount(item.amount);
                         addedIds.push(id);
-                        dates.push(date);
-                        totalAmt += amount;
+                        dates.push(resolved.date);
                         state.expenses.push({
                             id,
-                            date,
+                            date: resolved.date,
                             time: normalizeTime(item.time),
                             merchant: String(item.merchant || '').trim() || item.category || '카드 결제',
                             amount,
@@ -3463,7 +3554,10 @@
                     closeModal('photo-modal');
                     renderAll();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                    showToast(`${selected.length}건 (${formatMoney(totalAmt)}) 지출 등록 완료!`, true);
+                    const msg = fallbackCount > 0
+                        ? `${selected.length}건 등록 완료 (날짜 미인식 ${fallbackCount}건 당일 적용)`
+                        : `${selected.length}건 지출 등록 완료!`;
+                    showToast(msg, true);
                 });
 
                 // 문자 일괄 등록
@@ -3473,7 +3567,7 @@
                         const dup = isDuplicateCandidate(x);
                         return { ...x, checked: !dup, isDup: dup };
                     });
-                    renderSmsPreview(res.excluded.length);
+                    renderSmsReview(res.excluded.length);
                 });
 
                 on($('sms-confirm-btn'), 'click', () => {
@@ -3483,13 +3577,17 @@
                     const nowTs = Date.now();
                     const ids = [];
                     const dates = [];
+                    let fallbackCount = 0;
+
                     sel.forEach((item, i) => {
                         const id = genId();
+                        const resolved = resolveDateOrToday(item.date);
+                        if (item.dateFallbackApplied || resolved.dateFallbackApplied) fallbackCount += 1;
                         ids.push(id);
-                        dates.push(item.date);
+                        dates.push(resolved.date);
                         state.expenses.push({
                             id,
-                            date: normalizeDate(item.date, getYMParts().year),
+                            date: resolved.date,
                             time: normalizeTime(item.time),
                             merchant: String(item.merchant || '').trim() || item.category || '카드 결제',
                             amount: parseAmount(item.amount),
@@ -3510,7 +3608,10 @@
                     closeModal('sms-modal');
                     renderAll();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                    showToast(`문자에서 ${sel.length}건을 등록했어요.`, true);
+                    const msg = fallbackCount > 0
+                        ? `${sel.length}건 등록 완료 (날짜 미인식 ${fallbackCount}건 당일 적용)`
+                        : `문자에서 ${sel.length}건을 등록했어요.`;
+                    showToast(msg, true);
                 });
 
                 // 월 지출 목표
@@ -3572,7 +3673,7 @@
                         $('photo-apikey-input').value = state.apiKey;
                         saveState(true);
                     }
-                    runAiConnectionTest($('settings-test-result'), $('test-apikey-btn'));
+                    testAiConnection($('settings-test-result'), $('test-apikey-btn'));
                 });
 
                 function downloadFile(name, content, type) {
@@ -3668,15 +3769,15 @@
             }
 
             // -----------------------------------------------------------------
-            // 14. 안전한 앱 초기화
+            // 16. 안전한 앱 초기화
             // -----------------------------------------------------------------
-            try { loadStateSync(); } catch (e) { state.expenses = getSeedExpenses(); }
-            try { bindEvents(); } catch (e) {}
-            try { syncApiKeyUI(); } catch (e) {}
-            try { renderCorpChipsUI(); } catch (e) {}
-            try { renderCardAliasUI(); } catch (e) {}
-            try { renderAll(); } catch (e) {}
-            try { reconcileIDBAsync(); } catch (e) {}
+            try { loadStateSync(); } catch (_) { state.expenses = getSeedExpenses(); }
+            try { bindEvents(); } catch (_) {}
+            try { syncApiKeyUI(); } catch (_) {}
+            try { renderCorpChipsUI(); } catch (_) {}
+            try { renderCardAliasUI(); } catch (_) {}
+            try { renderAll(); } catch (_) {}
+            try { reconcileIDBAsync(); } catch (_) {}
         })();
     </script>
 </body>
