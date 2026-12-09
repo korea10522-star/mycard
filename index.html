@@ -22,13 +22,14 @@
             --brand: #3182F6;
             --brand-dark: #1B64DA;
             --brand-soft: #E8F3FF;
+            --green: #059669;
+            --green-soft: #ECFDF5;
             --danger: #F04452;
             --danger-soft: #FFEBEE;
             --warn: #D97706;
             --warn-soft: #FEF3C7;
             --border: #E5E8EB;
             --radius-card: 20px;
-            --radius-btn: 14px;
             --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
         }
 
@@ -91,15 +92,22 @@
             display: none !important;
         }
 
-        /* 메인 컨테이너 */
+        /* 메인 컨테이너 (자연 스크롤 보장) */
         .app {
             width: 100%;
             max-width: 480px;
             margin: 0 auto;
+            height: auto;
             min-height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             padding-left: env(safe-area-inset-left);
             padding-right: env(safe-area-inset-right);
-            padding-bottom: calc(110px + env(safe-area-inset-bottom));
+            padding-bottom: calc(120px + env(safe-area-inset-bottom));
+        }
+
+        .app.batch-active {
+            padding-bottom: calc(190px + env(safe-area-inset-bottom));
         }
 
         /* 상단 헤더 */
@@ -458,15 +466,23 @@
             font-weight: 700;
         }
 
-        /* 검색 및 카테고리 칩 */
+        /* 검색 + 일괄 수정 툴바 */
+        .list-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .search-wrap {
             position: relative;
+            flex: 1;
+            min-width: 0;
         }
 
         .search-input {
             width: 100%;
             height: 44px;
-            padding: 0 38px 0 38px;
+            padding: 0 36px 0 36px;
             border-radius: 16px;
             border: 1px solid var(--border);
             background: #FFFFFF;
@@ -504,6 +520,60 @@
             justify-content: center;
         }
 
+        .btn-batch-toggle {
+            height: 44px;
+            padding: 0 13px;
+            border-radius: 16px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            color: var(--ink-sub);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-batch-toggle.active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #FFFFFF;
+        }
+
+        /* 메인 리스트 일괄 선택 빠른 바 */
+        .batch-select-bar {
+            background: #FFFFFF;
+            border: 1.5px solid #BFDBFE;
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .batch-select-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .batch-chip {
+            min-height: 32px;
+            padding: 0 10px;
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--ink-sub);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .batch-chip-blue {
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+        }
+
+        /* 카테고리 칩 */
         .cat-scroll {
             display: flex;
             align-items: center;
@@ -565,7 +635,7 @@
             padding: 12px 16px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
             text-align: left;
             border-bottom: 1px solid #F7F8FA;
         }
@@ -576,6 +646,30 @@
 
         .tx-row:hover {
             background: #F9FAFB;
+        }
+
+        .tx-row.batch-selected {
+            background: #F0F7FF;
+        }
+
+        .tx-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid #CBD5E1;
+            background: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .tx-check.checked {
+            background: var(--brand);
+            border-color: var(--brand);
         }
 
         .tx-icon {
@@ -597,7 +691,7 @@
         .tx-title-line {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .tx-merchant {
@@ -607,6 +701,16 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        .tx-source-badge {
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: #E8F3FF;
+            color: var(--brand-dark);
+            font-size: 10px;
+            font-weight: 800;
+            flex-shrink: 0;
         }
 
         .tx-sub-line {
@@ -743,6 +847,80 @@
             align-items: center;
             gap: 6px;
             box-shadow: 0 8px 20px rgba(49, 130, 246, 0.35);
+        }
+
+        /* 하단 고정 일괄 편집 바 (메인 내역 일괄 수정 모드) */
+        .batch-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            z-index: 40;
+            background: #FFFFFF;
+            border-top: 1px solid var(--border);
+            border-radius: 22px 22px 0 0;
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.14);
+            padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .batch-bar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* 모달 내 날짜 일괄 수정 전용 카드 */
+        .bulk-date-bar {
+            background: #EFF6FF;
+            border: 1.5px solid #BFDBFE;
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .bulk-date-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .bulk-date-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--brand-dark);
+        }
+
+        .bulk-quick-chips {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bulk-quick-chip {
+            min-height: 28px;
+            padding: 0 9px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid #BFDBFE;
+            color: var(--brand-dark);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .bulk-date-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
         }
 
         /* 모달 공통 (닫힌 상태는 완전히 비활성화) */
@@ -1245,6 +1423,11 @@
             color: var(--ink-sub);
         }
 
+        .btn-sm-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
         /* 사진 드롭존 & 썸네일 */
         .dropzone {
             border: 2px dashed #CBD5E1;
@@ -1340,6 +1523,15 @@
             font-weight: 800;
         }
 
+        .badge-green {
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--green-soft);
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
         .badge-gray {
             padding: 2px 7px;
             border-radius: 6px;
@@ -1386,7 +1578,7 @@
         /* 토스트 */
         .toast {
             position: fixed;
-            bottom: calc(74px + env(safe-area-inset-bottom));
+            bottom: calc(80px + env(safe-area-inset-bottom));
             left: 50%;
             transform: translateX(-50%);
             z-index: 80;
@@ -1433,7 +1625,7 @@
     </style>
 </head>
 <body>
-    <div class="app">
+    <div id="app-root" class="app">
         <!-- 상단 헤더 -->
         <header class="header">
             <div class="header-row">
@@ -1514,19 +1706,30 @@
                 <!-- 카드사별 합계 카드 -->
                 <div id="card-summary-box" class="card">
                     <div class="section-head">
-                        <div>
-                            <h2 class="section-title">💳 카드사별 합계</h2>
-                        </div>
+                        <h2 class="section-title">💳 카드사별 합계</h2>
                         <button type="button" data-action="reset-card-filter" id="card-filter-reset" class="chip-reset hidden">전체 보기</button>
                     </div>
                     <div id="card-summary-list" class="card-filter-list"></div>
                 </div>
 
-                <!-- 검색 -->
-                <div class="search-wrap">
-                    <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-                    <input id="search-input" type="text" class="search-input" placeholder="가맹점, 카테고리, 카드사, 메모 검색" />
-                    <button type="button" data-action="clear-search" id="search-clear-btn" aria-label="검색어 지우기" class="search-clear hidden">×</button>
+                <!-- 검색 + 일괄 수정 툴바 -->
+                <div class="list-toolbar">
+                    <div class="search-wrap">
+                        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                        <input id="search-input" type="text" class="search-input" placeholder="가맹점, 카테고리, 카드사, 메모 검색" />
+                        <button type="button" data-action="clear-search" id="search-clear-btn" aria-label="검색어 지우기" class="search-clear hidden">×</button>
+                    </div>
+                    <button type="button" data-action="toggle-batch-mode" id="batch-mode-btn" class="btn-batch-toggle">일괄 수정</button>
+                </div>
+
+                <!-- 일괄 수정 빠른 선택 바 -->
+                <div id="batch-select-bar" class="batch-select-bar hidden">
+                    <span id="batch-selected-count" style="font-size:12px; font-weight:800; color:var(--brand-dark);">0건 선택됨</span>
+                    <div class="batch-select-btns">
+                        <button type="button" data-action="batch-select-all" class="batch-chip">전체 선택</button>
+                        <button type="button" data-action="batch-select-photo" class="batch-chip batch-chip-blue">📷 사진 등록만 선택</button>
+                        <button type="button" data-action="batch-select-none" class="batch-chip">선택 해제</button>
+                    </div>
                 </div>
 
                 <!-- 카테고리 필터 -->
@@ -1573,11 +1776,27 @@
     </div>
 
     <!-- 플로팅 + 지출 기록 버튼 -->
-    <div class="fab-wrap">
+    <div id="fab-wrap" class="fab-wrap">
         <button type="button" data-action="open-add" class="fab-btn">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span>지출 기록</span>
         </button>
+    </div>
+
+    <!-- 하단 고정 일괄 편집 바 (메인 내역 일괄 수정 모드) -->
+    <div id="batch-bottom-bar" class="batch-bottom-bar hidden">
+        <div class="batch-bar-row">
+            <span style="font-size:12px; font-weight:800; color:var(--ink);">📅 선택한 내역 날짜 일괄 변경</span>
+            <div class="bulk-quick-chips">
+                <button type="button" data-action="main-batch-quick-date" data-offset="0" class="bulk-quick-chip">오늘</button>
+                <button type="button" data-action="main-batch-quick-date" data-offset="-1" class="bulk-quick-chip">어제</button>
+            </div>
+        </div>
+        <div class="inline-row">
+            <input id="main-batch-date-input" type="date" class="input-box" style="flex:1; height:40px; font-size:13px;" />
+            <button type="button" data-action="main-batch-apply-date" class="btn-sm btn-sm-brand" style="height:40px;">날짜 일괄 변경</button>
+            <button type="button" data-action="main-batch-delete" class="btn-sm btn-sm-danger" style="height:40px;">선택 삭제</button>
+        </div>
     </div>
 
     <!-- ========================================================= -->
@@ -1590,7 +1809,6 @@
                 <button type="button" data-action="close-modal" data-target="modal-date-picker" aria-label="닫기" class="modal-close">×</button>
             </div>
             <div class="modal-body">
-                <!-- 연도 이동 + 오늘 -->
                 <div class="dp-year-row">
                     <div class="date-nav">
                         <button type="button" data-action="dp-prev-year" aria-label="이전 연도" class="date-arrow">
@@ -1604,10 +1822,8 @@
                     <button type="button" data-action="dp-today" class="btn-sm btn-sm-brand" style="border-radius:999px;">오늘</button>
                 </div>
 
-                <!-- 1~12월 6x2 그리드 -->
                 <div id="dp-month-grid" class="dp-month-grid"></div>
 
-                <!-- 일별 달력 -->
                 <div class="dp-cal-box">
                     <div class="dp-weekdays">
                         <span style="color:var(--danger);">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:var(--brand);">토</span>
@@ -1615,7 +1831,6 @@
                     <div id="dp-day-grid" class="dp-days"></div>
                 </div>
 
-                <!-- 직접 날짜 선택 -->
                 <div class="inline-row" style="justify-content:space-between; background:#F9FAFB; padding:10px 12px; border-radius:14px;">
                     <span style="font-size:12px; font-weight:700; color:var(--ink-sub);">📆 직접 날짜 선택</span>
                     <input id="dp-direct-input" type="date" class="mini-input" style="background:#FFFFFF;" />
@@ -1822,6 +2037,23 @@
                         </div>
                     </div>
 
+                    <!-- 신규: 사진 검토 리스트 날짜 일괄 수정 바 -->
+                    <div id="photo-bulk-date-bar" class="bulk-date-bar hidden">
+                        <div class="bulk-date-top">
+                            <span class="bulk-date-title">📅 날짜 일괄 수정</span>
+                            <div class="bulk-quick-chips">
+                                <button type="button" data-action="review-quick-date" data-mode="photo" data-offset="0" class="bulk-quick-chip">오늘</button>
+                                <button type="button" data-action="review-quick-date" data-mode="photo" data-offset="-1" class="bulk-quick-chip">어제</button>
+                                <button type="button" data-action="review-quick-date" data-mode="photo" data-offset="-2" class="bulk-quick-chip">그제</button>
+                            </div>
+                        </div>
+                        <div class="bulk-date-controls">
+                            <input id="photo-bulk-date-input" type="date" class="mini-input" style="flex:1; min-width:130px; height:36px; background:#FFFFFF;" />
+                            <button type="button" data-action="review-apply-date" data-mode="photo" data-scope="selected" class="btn-sm btn-sm-brand" style="height:36px;">선택 항목 적용</button>
+                            <button type="button" data-action="review-apply-date" data-mode="photo" data-scope="all" class="btn-sm btn-sm-dark" style="height:36px;">전체 적용</button>
+                        </div>
+                    </div>
+
                     <div id="photo-review-list" style="display:flex; flex-direction:column; gap:8px;"></div>
 
                     <!-- 제외 항목 접이식 -->
@@ -1856,11 +2088,32 @@
                 <textarea id="sms-textarea" rows="5" placeholder="[Web발신]&#10;삼성6016승인 김*용&#10;12,400원 일시불&#10;12/03 13:18 공차새롬점" style="width:100%; padding:12px; border-radius:14px; border:1px solid var(--border); background:#F9FAFB; font-size:12px; resize:none;"></textarea>
                 <button type="button" data-action="parse-sms" class="btn-dark">문자 분석하기</button>
 
-                <div id="sms-review-wrap" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px;">
+                <div id="sms-review-wrap" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; gap:8px;">
                         <span id="sms-review-summary" style="font-weight:800;"></span>
-                        <span id="sms-excluded-summary" style="color:var(--ink-muted); font-weight:600;"></span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span id="sms-excluded-summary" style="color:var(--ink-muted); font-weight:600;"></span>
+                            <button type="button" data-action="sms-toggle-all" style="font-size:11px; font-weight:700; color:var(--brand);">전체 선택/해제</button>
+                        </div>
                     </div>
+
+                    <!-- 보너스: 문자 검토 리스트 날짜 일괄 수정 바 -->
+                    <div id="sms-bulk-date-bar" class="bulk-date-bar hidden">
+                        <div class="bulk-date-top">
+                            <span class="bulk-date-title">📅 날짜 일괄 수정</span>
+                            <div class="bulk-quick-chips">
+                                <button type="button" data-action="review-quick-date" data-mode="sms" data-offset="0" class="bulk-quick-chip">오늘</button>
+                                <button type="button" data-action="review-quick-date" data-mode="sms" data-offset="-1" class="bulk-quick-chip">어제</button>
+                                <button type="button" data-action="review-quick-date" data-mode="sms" data-offset="-2" class="bulk-quick-chip">그제</button>
+                            </div>
+                        </div>
+                        <div class="bulk-date-controls">
+                            <input id="sms-bulk-date-input" type="date" class="mini-input" style="flex:1; min-width:130px; height:36px; background:#FFFFFF;" />
+                            <button type="button" data-action="review-apply-date" data-mode="sms" data-scope="selected" class="btn-sm btn-sm-brand" style="height:36px;">선택 항목 적용</button>
+                            <button type="button" data-action="review-apply-date" data-mode="sms" data-scope="all" class="btn-sm btn-sm-dark" style="height:36px;">전체 적용</button>
+                        </div>
+                    </div>
+
                     <div id="sms-review-list" style="display:flex; flex-direction:column; gap:8px;"></div>
                 </div>
             </div>
@@ -1988,11 +2241,11 @@
             // =================================================================
             // 1. 상수 및 초기 26건 시드 데이터 (합계 정확히 429,590원)
             // =================================================================
-            const LS_KEY = 'expense_app_state_v3';
-            const LEGACY_KEYS = ['expense_app_state_v2', 'expense_only_tracker_v6', 'expense_only_tracker_v5', 'expense_app_state_v1'];
+            const LS_KEY = 'expense_app_state_v4';
+            const LEGACY_KEYS = ['expense_app_state_v3', 'expense_app_state_v2', 'expense_only_tracker_v6', 'expense_only_tracker_v5', 'expense_app_state_v1'];
             const API_KEY_LS = 'expense_groq_api_key_v3';
-            const WIN_PREFIX = 'EXP_APP_V3:';
-            const IDB_NAME = 'ExpenseAppDB_v3';
+            const WIN_PREFIX = 'EXP_APP_V4:';
+            const IDB_NAME = 'ExpenseAppDB_v4';
             const IDB_STORE = 'state';
             const IDB_KEY = 'main';
 
@@ -2003,7 +2256,7 @@
                 { name: '쇼핑/마트', color: '#10AC84', bg: '#E0F7F1', icon: '🛒' },
                 { name: '교통/차량', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
                 { name: '의료/건강', color: '#EE5253', bg: '#FDE8E8', icon: '💊' },
-                { name: '생활/공과금', color: '#2E86DE', bg: '#E6F0FD', icon: '🏠' },
+                { name: '공과금/통신', color: '#2E86DE', bg: '#E6F0FD', icon: '🏠' },
                 { name: '문화/여가', color: '#5F27CD', bg: '#EFE8FA', icon: '🎬' },
                 { name: '기타', color: '#8395A7', bg: '#F1F3F5', icon: '📦' }
             ];
@@ -2070,6 +2323,8 @@
                         category: r[4],
                         payment: r[5],
                         memo: '',
+                        source: 'seed',
+                        photoBatchId: '',
                         createdAt: 1764547200000 + idx * 1000
                     };
                 });
@@ -2094,6 +2349,8 @@
                 filterCard: 'all',
                 filterCategory: 'all',
                 searchQuery: '',
+                batchMode: false,
+                batchSelectedIds: new Set(),
                 dpYear: 2026,
                 dpMonth: 12,
                 editingId: null,
@@ -2249,7 +2506,7 @@
 
             function normalizeCategory(cat) {
                 const map = {
-                    '공과금/통신': '생활/공과금',
+                    '생활/공과금': '공과금/통신',
                     '생활/구독': '문화/여가',
                     '의료/약국': '의료/건강',
                     '교통': '교통/차량'
@@ -2264,7 +2521,7 @@
                 if (/철도승차권|코레일|srt|ktx|주유|택시|버스|지하철|하이패스|주차|카카오t/.test(m)) return '교통/차량';
                 if (/공차|cafe|카페|커피|메가엠지씨|스타벅스|투썸|컴포즈|이디야|배스킨|빵|베이커리/.test(m)) return '카페/간식';
                 if (/병원|약국|의원|치과|한의원|내과|안과/.test(m)) return '의료/건강';
-                if (/한국전력|도시가스|관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|보험/.test(m)) return '생활/공과금';
+                if (/한국전력|도시가스|관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|보험/.test(m)) return '공과금/통신';
                 if (/이마트|트레이더스|홈플러스|롯데마트|마트|다이소|올리브영|삼성전자|아성|쿠팡|네이버페이|선물하기/.test(m)) return '쇼핑/마트';
                 if (/cgv|메가박스|롯데시네마|점프홀릭|파크|영화|공연|넷플릭스|유튜브|구독/.test(m)) return '문화/여가';
                 if (/피자|연가|선반미|맥도날드|토리영영|오댕댕이|순대|국밥|식당|치킨|김밥|분식|버거|고기/.test(m)) return '식비';
@@ -2276,7 +2533,6 @@
                 if (!s) return '삼성카드';
                 const compact = s.replace(/\s+/g, '').toLowerCase();
 
-                // 사용자 지정 별칭 우선 매핑
                 const aliases = (state.cardAliases || DEFAULT_ALIASES).slice().sort(function (a, b) {
                     return String(b.alias || '').length - String(a.alias || '').length;
                 });
@@ -2429,6 +2685,8 @@
                         category: normalizeCategory(e.category),
                         payment: normalizeCardCompany(e.payment),
                         memo: String(e.memo || ''),
+                        source: String(e.source || 'manual'),
+                        photoBatchId: String(e.photoBatchId || ''),
                         createdAt: Number(e.createdAt || Date.now())
                     };
                 });
@@ -2516,7 +2774,7 @@
             }
 
             // =================================================================
-            // 6. 메인 화면 렌더링
+            // 6. 메인 화면 렌더링 & 일괄 수정 모드
             // =================================================================
             function getPeriodExpenses() {
                 const monthItems = state.expenses.filter(function (e) {
@@ -2531,6 +2789,31 @@
                 }
                 ui.filterDate = null;
                 return { monthItems: monthItems, periodItems: monthItems, isDayMode: false };
+            }
+
+            function getFilteredListItems(periodItems) {
+                let items = periodItems.slice();
+                if (ui.filterCard !== 'all') {
+                    items = items.filter(function (e) { return normalizeCardCompany(e.payment) === ui.filterCard; });
+                }
+                if (ui.filterCategory !== 'all') {
+                    items = items.filter(function (e) { return e.category === ui.filterCategory; });
+                }
+                const q = ui.searchQuery.trim().toLowerCase();
+                if (q) {
+                    items = items.filter(function (e) {
+                        return String(e.merchant || '').toLowerCase().indexOf(q) !== -1 ||
+                            String(e.category || '').toLowerCase().indexOf(q) !== -1 ||
+                            normalizeCardCompany(e.payment).toLowerCase().indexOf(q) !== -1 ||
+                            String(e.memo || '').toLowerCase().indexOf(q) !== -1;
+                    });
+                }
+                items.sort(function (a, b) {
+                    return String(b.date).localeCompare(String(a.date)) ||
+                        String(b.time).localeCompare(String(a.time)) ||
+                        (b.createdAt || 0) - (a.createdAt || 0);
+                });
+                return items;
             }
 
             function computeCardBreakdown(items) {
@@ -2554,13 +2837,26 @@
                 }).sort(function (a, b) { return b.amount - a.amount; });
             }
 
+            function syncBatchUI() {
+                const active = ui.batchMode && ui.activeTab === 'list';
+                $('app-root').classList.toggle('batch-active', active);
+                $('batch-mode-btn').classList.toggle('active', active);
+                $('batch-mode-btn').textContent = active ? '수정 완료' : '일괄 수정';
+                $('batch-select-bar').classList.toggle('hidden', !active);
+                $('batch-bottom-bar').classList.toggle('hidden', !active);
+                $('fab-wrap').classList.toggle('hidden', active);
+                $('batch-selected-count').textContent = ui.batchSelectedIds.size + '건 선택됨';
+                if (active && !$('main-batch-date-input').value) {
+                    $('main-batch-date-input').value = getTodayYMD();
+                }
+            }
+
             function renderAll() {
                 const ym = getYMParts();
                 const data = getPeriodExpenses();
                 const monthTotal = data.monthItems.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
                 const displayTotal = data.periodItems.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
 
-                // 상단 날짜 필
                 if (data.isDayMode) {
                     const dp = ui.filterDate.split('-').map(Number);
                     $('date-pill-label').textContent = dp[0] + '년 ' + dp[1] + '월 ' + dp[2] + '일';
@@ -2573,7 +2869,6 @@
                     $('summary-caption').textContent = ym.year + '년 ' + ym.month + '월 총 지출';
                 }
 
-                // 지난달 대비 배지
                 const prevItems = state.expenses.filter(function (e) {
                     return String(e.date || '').indexOf(getPrevYM(state.currentYearMonth)) === 0;
                 });
@@ -2613,11 +2908,12 @@
                 $('stat-avg').textContent = formatMoney(avg);
                 $('stat-count').textContent = data.periodItems.length + '건';
 
-                // 탭 상태
                 $('tab-btn-list').classList.toggle('active', ui.activeTab === 'list');
                 $('tab-btn-analytics').classList.toggle('active', ui.activeTab === 'analytics');
                 $('view-list').classList.toggle('hidden', ui.activeTab !== 'list');
                 $('view-analytics').classList.toggle('hidden', ui.activeTab !== 'analytics');
+
+                syncBatchUI();
 
                 if (ui.activeTab === 'list') {
                     renderCardSummary(data.periodItems);
@@ -2671,36 +2967,14 @@
             }
 
             function renderList(periodItems) {
-                let items = periodItems.slice();
-                if (ui.filterCard !== 'all') {
-                    items = items.filter(function (e) { return normalizeCardCompany(e.payment) === ui.filterCard; });
-                }
-                if (ui.filterCategory !== 'all') {
-                    items = items.filter(function (e) { return e.category === ui.filterCategory; });
-                }
-                const q = ui.searchQuery.trim().toLowerCase();
-                if (q) {
-                    items = items.filter(function (e) {
-                        return String(e.merchant || '').toLowerCase().indexOf(q) !== -1 ||
-                            String(e.category || '').toLowerCase().indexOf(q) !== -1 ||
-                            normalizeCardCompany(e.payment).toLowerCase().indexOf(q) !== -1 ||
-                            String(e.memo || '').toLowerCase().indexOf(q) !== -1;
-                    });
-                }
-
-                items.sort(function (a, b) {
-                    return String(b.date).localeCompare(String(a.date)) ||
-                        String(b.time).localeCompare(String(a.time)) ||
-                        (b.createdAt || 0) - (a.createdAt || 0);
-                });
-
+                const items = getFilteredListItems(periodItems);
                 const groupsEl = $('tx-groups');
                 const emptyEl = $('list-empty');
 
                 if (items.length === 0) {
                     groupsEl.innerHTML = '';
                     emptyEl.classList.remove('hidden');
-                    $('empty-title').textContent = (q || ui.filterCard !== 'all' || ui.filterCategory !== 'all')
+                    $('empty-title').textContent = (ui.searchQuery.trim() || ui.filterCard !== 'all' || ui.filterCategory !== 'all')
                         ? '조건에 맞는 내역이 없어요'
                         : '지출 내역이 없어요';
                     return;
@@ -2728,10 +3002,18 @@
                         const cardColor = getCardColor(card);
                         const metaParts = [formatTimeAMPM(it.time), it.category];
                         if (it.memo) metaParts.push(it.memo);
-                        html += '<button type="button" data-action="edit-entry" data-id="' + escHtml(it.id) + '" class="tx-row">' +
+                        const isSel = ui.batchMode && ui.batchSelectedIds.has(it.id);
+                        const rowCls = isSel ? 'tx-row batch-selected' : 'tx-row';
+                        const actionName = ui.batchMode ? 'batch-toggle-item' : 'edit-entry';
+
+                        html += '<button type="button" data-action="' + actionName + '" data-id="' + escHtml(it.id) + '" class="' + rowCls + '">' +
+                            (ui.batchMode ? '<span class="tx-check' + (isSel ? ' checked' : '') + '">' + (isSel ? '✓' : '') + '</span>' : '') +
                             '<div class="tx-icon" style="background:' + cat.bg + ';">' + cat.icon + '</div>' +
                             '<div class="tx-info">' +
-                                '<div class="tx-title-line"><span class="tx-merchant">' + escHtml(it.merchant || it.category) + '</span></div>' +
+                                '<div class="tx-title-line">' +
+                                    '<span class="tx-merchant">' + escHtml(it.merchant || it.category) + '</span>' +
+                                    (it.source === 'photo' ? '<span class="tx-source-badge">사진</span>' : '') +
+                                '</div>' +
                                 '<div class="tx-sub-line">' +
                                     '<span class="tx-card-badge"><span class="tx-card-dot" style="background:' + cardColor + ';"></span>' + escHtml(card) + '</span>' +
                                     '<span class="tx-meta">' + escHtml(metaParts.join(' · ')) + '</span>' +
@@ -2973,6 +3255,8 @@
                         category: ui.entryCategory,
                         payment: ui.entryCard,
                         memo: memo,
+                        source: 'manual',
+                        photoBatchId: '',
                         createdAt: Date.now()
                     });
                     state.currentYearMonth = dateRes.date.slice(0, 7);
@@ -2991,8 +3275,6 @@
                 const active = [];
                 const excluded = [];
                 const corpNums = state.corpNumbers || ['8726'];
-
-                // 1단계: 각 항목 분류 (취소 / 법인 / 개인)
                 const tempPersonal = [];
                 const cancelPairs = [];
 
@@ -3012,6 +3294,7 @@
                         id: genId(),
                         date: dateRes.date,
                         isTodayFallback: dateRes.isTodayFallback,
+                        isBulkEdited: false,
                         time: time,
                         merchant: merchant,
                         amount: amount,
@@ -3022,7 +3305,6 @@
                         checked: true
                     };
 
-                    // 취소 여부 판별
                     const isCancelled = item.isCancelled === true ||
                         Number(item.amount) < 0 ||
                         /취소|승인취소|결제취소/.test(rawHeader);
@@ -3033,7 +3315,7 @@
                         return;
                     }
 
-                    // 법인카드 여부 판별 (가맹점명 제외, 카드 헤더/번호/잔여한도 기준)
+                    // 가맹점명(학교법인대전 등) 오탐 방지를 위해 카드 헤더/끝4자리/잔여한도 기준으로 판별
                     const headerHasCorp = /법인|기업|체크법인|비즈|biz|corp|무기명|공용|잔여한도/i.test(rawHeader);
                     const hasRemLimit = item.hasRemainingLimit === true;
                     const matchCorpNum = (last4 && corpNums.indexOf(last4) !== -1) ||
@@ -3048,7 +3330,6 @@
                     tempPersonal.push(base);
                 });
 
-                // 2단계: 동일 배치 내 취소 건과 일치하는 원결제 상계 제외
                 tempPersonal.forEach(function (p) {
                     const idx = cancelPairs.findIndex(function (c) {
                         return c.amount === p.amount && (c.merchant === p.merchant || p.merchant.indexOf(c.merchant) !== -1 || c.merchant.indexOf(p.merchant) !== -1);
@@ -3080,7 +3361,6 @@
                     const full = lines.join(' ');
                     const amtMatch = full.match(/(-?\d{1,3}(?:,\d{3})+|\d{3,})\s*원/);
                     if (!amtMatch) return;
-                    // 누적/잔여한도 금액만 있는 줄 방지
                     const amount = parseAmount(amtMatch[1]);
                     if (amount <= 0) return;
 
@@ -3088,7 +3368,6 @@
                     const timeMatch = full.match(/(\d{1,2}:\d{2})/);
                     const last4Match = full.match(/(?:삼성|신한|현대|국민|롯데|하나|우리|농협|법인)\s*(\d{4})/);
 
-                    // 가맹점명 추정
                     let merchant = '';
                     for (let i = 0; i < lines.length; i++) {
                         const l = lines[i];
@@ -3202,10 +3481,10 @@
                     '각 항목 형식: {"date":"YYYY-MM-DD","time":"HH:MM","merchant":"가맹점명","amount":정수,"cardCompany":"카드사","cardLast4":"끝4자리","rawHeader":"원문헤더","hasRemainingLimit":boolean,"isCorporate":boolean,"isCancelled":boolean,"category":"카테고리"}\n' +
                     '규칙:\n' +
                     '1. 날짜가 불명확하거나 잘려 있으면 추측하지 말고 date를 빈 문자열 "" 로 반환하세요. 월/일만 명확하면 ' + curYear + '년을 붙이세요.\n' +
-                    '2. 상단 달력 일별 합계(예: 176,770), "분할결제 신청하기 >", 화면 하단 잘린 항목, 누적/잔여한도 금액은 제외하세요.\n' +
+                    '2. 현대카드 앱 이용내역 등에서 상단 달력 일별 합계(예: 176,770), "분할결제 신청하기 >", 화면 하단 잘린 항목, 누적/잔여한도 금액은 제외하고 날짜 헤더와 할부 거래는 정확히 인식하세요.\n' +
                     '3. 카드 별칭 매핑: ' + aliasStr + ' (대한항공카드 120은 현대카드).\n' +
                     '4. 법인카드 제외 기준: 카드 헤더에 법인/기업/잔여한도 포함 또는 끝 4자리가 ' + corpStr + '인 경우 isCorporate=true. 가맹점명(예: 학교법인대전)은 개인 지출입니다.\n' +
-                    '5. 카테고리는 식비, 카페/간식, 편의점, 쇼핑/마트, 교통/차량, 의료/건강, 생활/공과금, 문화/여가, 기타 중 하나.';
+                    '5. 카테고리는 식비, 카페/간식, 편의점, 쇼핑/마트, 교통/차량, 의료/건강, 공과금/통신, 문화/여가, 기타 중 하나.';
 
                 const content = [{ type: 'text', text: prompt }];
                 photoState.files.forEach(function (f) {
@@ -3287,7 +3566,7 @@
             }
 
             // =================================================================
-            // 11. 사진 / 문자 검토 리스트 렌더링
+            // 11. 사진 / 문자 검토 리스트 렌더링 (날짜 일괄 수정 바 포함)
             // =================================================================
             function renderPhotoThumbs() {
                 const count = photoState.files.length;
@@ -3318,6 +3597,10 @@
 
                 box.innerHTML = items.map(function (it, idx) {
                     const cls = it.checked ? 'review-card' : 'review-card unchecked';
+                    let dateBadge = '';
+                    if (it.isBulkEdited) dateBadge = '<span class="badge-green">일괄 수정</span>';
+                    else if (it.isTodayFallback) dateBadge = '<span class="badge-blue">당일 적용</span>';
+
                     return '<div class="' + cls + '">' +
                         '<div class="review-top">' +
                             '<input type="checkbox" data-review-mode="' + mode + '" data-idx="' + idx + '" data-field="checked" ' + (it.checked ? 'checked' : '') + ' style="width:18px; height:18px; accent-color:var(--brand);" />' +
@@ -3327,7 +3610,7 @@
                         '</div>' +
                         '<div class="review-bot">' +
                             '<input type="date" data-review-mode="' + mode + '" data-idx="' + idx + '" data-field="date" value="' + escHtml(it.date) + '" class="mini-input" />' +
-                            (it.isTodayFallback ? '<span class="badge-blue">당일 적용</span>' : '') +
+                            dateBadge +
                             '<input type="time" data-review-mode="' + mode + '" data-idx="' + idx + '" data-field="time" value="' + escHtml(it.time) + '" class="mini-input" />' +
                             '<span class="badge-gray">' + escHtml(formatTimeAMPM(it.time)) + '</span>' +
                             '<select data-review-mode="' + mode + '" data-idx="' + idx + '" data-field="category" class="mini-input">' +
@@ -3344,6 +3627,12 @@
 
             function renderPhotoReview() {
                 $('photo-review-wrap').classList.remove('hidden');
+                const hasItems = photoState.activeItems.length > 0;
+                $('photo-bulk-date-bar').classList.toggle('hidden', !hasItems);
+                if (hasItems && !$('photo-bulk-date-input').value) {
+                    $('photo-bulk-date-input').value = getTodayYMD();
+                }
+
                 const sel = photoState.activeItems.filter(function (x) { return x.checked && x.amount > 0; });
                 const sum = sel.reduce(function (s, x) { return s + x.amount; }, 0);
                 $('photo-review-summary').textContent = '개인 지출 ' + sel.length + '건 · 법인/취소 ' + photoState.excludedItems.length + '건 자동 제외';
@@ -3375,6 +3664,12 @@
 
             function renderSmsReview(excludedCount) {
                 $('sms-review-wrap').classList.remove('hidden');
+                const hasItems = smsItems.length > 0;
+                $('sms-bulk-date-bar').classList.toggle('hidden', !hasItems);
+                if (hasItems && !$('sms-bulk-date-input').value) {
+                    $('sms-bulk-date-input').value = getTodayYMD();
+                }
+
                 const sel = smsItems.filter(function (x) { return x.checked && x.amount > 0; });
                 const sum = sel.reduce(function (s, x) { return s + x.amount; }, 0);
                 $('sms-review-summary').textContent = '등록 예정 ' + sel.length + '건 (' + formatMoney(sum) + ')';
@@ -3406,7 +3701,6 @@
                     $('photo-key-model').textContent = state.cachedModel ? ('모델: ' + state.cachedModel) : '';
                 }
 
-                // 법인카드 칩
                 const nums = state.corpNumbers || [];
                 if ($('photo-corp-summary')) {
                     $('photo-corp-summary').textContent = nums.length ? nums.join(', ') : '없음';
@@ -3419,7 +3713,6 @@
                 if ($('photo-corp-chips')) $('photo-corp-chips').innerHTML = corpHtml;
                 if ($('settings-corp-chips')) $('settings-corp-chips').innerHTML = corpHtml;
 
-                // 카드 별칭 셀렉트 채우기
                 ['photo-alias-select', 'settings-alias-select'].forEach(function (sid) {
                     const sel = $(sid);
                     if (!sel || sel.options.length > 0) return;
@@ -3480,11 +3773,13 @@
             function handleAction(action, btn) {
                 if (action === 'open-photo') {
                     $('photo-key-input').value = state.groqApiKey || '';
+                    if (!$('photo-bulk-date-input').value) $('photo-bulk-date-input').value = getTodayYMD();
                     syncKeyAndRuleUI();
                     renderPhotoThumbs();
                     openModal('modal-photo');
                 } else if (action === 'open-sms') {
                     $('sms-textarea').value = '';
+                    $('sms-bulk-date-input').value = getTodayYMD();
                     smsItems = [];
                     $('sms-review-wrap').classList.add('hidden');
                     $('sms-confirm-btn').disabled = true;
@@ -3506,6 +3801,10 @@
                     closeModal(btn.dataset.target);
                 } else if (action === 'switch-tab') {
                     ui.activeTab = btn.dataset.tab;
+                    if (ui.activeTab !== 'list') {
+                        ui.batchMode = false;
+                        ui.batchSelectedIds.clear();
+                    }
                     renderAll();
                 } else if (action === 'prev-period') {
                     if (ui.filterDate) {
@@ -3516,6 +3815,7 @@
                         state.currentYearMonth = getPrevYM(state.currentYearMonth);
                     }
                     ui.filterCard = 'all';
+                    ui.batchSelectedIds.clear();
                     saveState(true);
                     renderAll();
                 } else if (action === 'next-period') {
@@ -3530,6 +3830,7 @@
                         state.currentYearMonth = y + '-' + pad2(m);
                     }
                     ui.filterCard = 'all';
+                    ui.batchSelectedIds.clear();
                     saveState(true);
                     renderAll();
                 } else if (action === 'clear-day-filter') {
@@ -3550,6 +3851,109 @@
                     $('search-input').value = '';
                     $('search-clear-btn').classList.add('hidden');
                     renderAll();
+                } else if (action === 'toggle-batch-mode') {
+                    ui.batchMode = !ui.batchMode;
+                    ui.batchSelectedIds.clear();
+                    if (ui.batchMode) $('main-batch-date-input').value = getTodayYMD();
+                    renderAll();
+                } else if (action === 'batch-toggle-item') {
+                    const id = btn.dataset.id;
+                    if (ui.batchSelectedIds.has(id)) ui.batchSelectedIds.delete(id);
+                    else ui.batchSelectedIds.add(id);
+                    renderAll();
+                } else if (action === 'batch-select-all') {
+                    const items = getFilteredListItems(getPeriodExpenses().periodItems);
+                    items.forEach(function (it) { ui.batchSelectedIds.add(it.id); });
+                    renderAll();
+                } else if (action === 'batch-select-photo') {
+                    const items = getFilteredListItems(getPeriodExpenses().periodItems);
+                    ui.batchSelectedIds.clear();
+                    let cnt = 0;
+                    items.forEach(function (it) {
+                        if (it.source === 'photo') {
+                            ui.batchSelectedIds.add(it.id);
+                            cnt += 1;
+                        }
+                    });
+                    renderAll();
+                    if (cnt === 0) showToast('현재 목록에 사진으로 등록된 내역이 없어요.');
+                } else if (action === 'batch-select-none') {
+                    ui.batchSelectedIds.clear();
+                    renderAll();
+                } else if (action === 'main-batch-quick-date') {
+                    const offset = parseInt(btn.dataset.offset || '0', 10);
+                    $('main-batch-date-input').value = shiftIsoDate(getTodayYMD(), offset);
+                } else if (action === 'main-batch-apply-date') {
+                    if (ui.batchSelectedIds.size === 0) {
+                        showToast('날짜를 변경할 내역을 먼저 선택해 주세요.');
+                        return;
+                    }
+                    const rawDate = $('main-batch-date-input').value;
+                    if (!rawDate) {
+                        showToast('변경할 날짜를 선택해 주세요.');
+                        return;
+                    }
+                    const targetDate = resolveDateOrToday(rawDate).date;
+                    let changed = 0;
+                    state.expenses.forEach(function (e) {
+                        if (ui.batchSelectedIds.has(e.id)) {
+                            e.date = targetDate;
+                            changed += 1;
+                        }
+                    });
+                    state.currentYearMonth = targetDate.slice(0, 7);
+                    ui.filterDate = null;
+                    ui.batchMode = false;
+                    ui.batchSelectedIds.clear();
+                    saveState(true);
+                    renderAll();
+                    showToast(changed + '건의 날짜를 ' + targetDate + '로 일괄 수정했습니다.');
+                } else if (action === 'main-batch-delete') {
+                    const count = ui.batchSelectedIds.size;
+                    if (count === 0) {
+                        showToast('삭제할 내역을 먼저 선택해 주세요.');
+                        return;
+                    }
+                    openConfirm('선택 내역 삭제', '선택한 ' + count + '건의 지출 내역을 삭제할까요?', '삭제하기', function () {
+                        state.expenses = state.expenses.filter(function (e) { return !ui.batchSelectedIds.has(e.id); });
+                        ui.batchSelectedIds.clear();
+                        ui.batchMode = false;
+                        saveState(true);
+                        renderAll();
+                        showToast(count + '건의 내역을 삭제했어요.');
+                    });
+                } else if (action === 'review-quick-date') {
+                    const mode = btn.dataset.mode;
+                    const offset = parseInt(btn.dataset.offset || '0', 10);
+                    const inputId = mode === 'photo' ? 'photo-bulk-date-input' : 'sms-bulk-date-input';
+                    $(inputId).value = shiftIsoDate(getTodayYMD(), offset);
+                } else if (action === 'review-apply-date') {
+                    const mode = btn.dataset.mode;
+                    const scope = btn.dataset.scope;
+                    const inputId = mode === 'photo' ? 'photo-bulk-date-input' : 'sms-bulk-date-input';
+                    const rawDate = $(inputId).value;
+                    if (!rawDate) {
+                        showToast('적용할 날짜를 먼저 선택해 주세요.');
+                        return;
+                    }
+                    const targetDate = resolveDateOrToday(rawDate).date;
+                    const list = mode === 'photo' ? photoState.activeItems : smsItems;
+                    let updated = 0;
+                    list.forEach(function (it) {
+                        if (scope === 'all' || it.checked) {
+                            it.date = targetDate;
+                            it.isTodayFallback = false;
+                            it.isBulkEdited = true;
+                            updated += 1;
+                        }
+                    });
+                    if (updated === 0) {
+                        showToast('선택된 항목이 없어요. 항목을 체크하거나 전체 적용을 눌러 주세요.');
+                        return;
+                    }
+                    if (mode === 'photo') renderPhotoReview();
+                    else renderSmsReview();
+                    showToast(updated + '건의 날짜를 ' + targetDate + '로 일괄 수정했습니다.');
                 } else if (action === 'dp-prev-year') {
                     ui.dpYear -= 1;
                     renderDatePicker();
@@ -3690,6 +4094,7 @@
                         photoState.activeItems = res.active || [];
                         photoState.excludedItems = res.excluded || [];
                         st.classList.add('hidden');
+                        $('photo-bulk-date-input').value = getTodayYMD();
                         renderPhotoReview();
                     }).catch(function (err) {
                         st.className = 'status-box status-err';
@@ -3702,6 +4107,7 @@
                         id: genId(),
                         date: getTodayYMD(),
                         isTodayFallback: true,
+                        isBulkEdited: false,
                         time: '12:00',
                         merchant: '',
                         amount: 0,
@@ -3715,6 +4121,10 @@
                     const allChecked = photoState.activeItems.every(function (x) { return x.checked; });
                     photoState.activeItems.forEach(function (x) { x.checked = !allChecked; });
                     renderPhotoReview();
+                } else if (action === 'sms-toggle-all') {
+                    const allChecked = smsItems.every(function (x) { return x.checked; });
+                    smsItems.forEach(function (x) { x.checked = !allChecked; });
+                    renderSmsReview();
                 } else if (action === 'remove-review-item') {
                     const idx = parseInt(btn.dataset.idx, 10);
                     if (btn.dataset.mode === 'photo') {
@@ -3746,11 +4156,12 @@
                 } else if (action === 'confirm-photos') {
                     const sel = photoState.activeItems.filter(function (x) { return x.checked && x.amount > 0; });
                     if (sel.length === 0) return;
+                    const batchId = 'photo_' + Date.now();
                     let fallbackCount = 0;
                     const dates = [];
                     sel.forEach(function (it, i) {
                         const dr = resolveDateOrToday(it.date);
-                        if (it.isTodayFallback || dr.isTodayFallback) fallbackCount += 1;
+                        if ((it.isTodayFallback || dr.isTodayFallback) && !it.isBulkEdited) fallbackCount += 1;
                         dates.push(dr.date);
                         state.expenses.push({
                             id: genId(),
@@ -3761,6 +4172,8 @@
                             category: normalizeCategory(it.category),
                             payment: normalizeCardCompany(it.payment),
                             memo: '',
+                            source: 'photo',
+                            photoBatchId: batchId,
                             createdAt: Date.now() + i
                         });
                     });
@@ -3777,6 +4190,7 @@
                 } else if (action === 'parse-sms') {
                     const res = parseSmsBlocks($('sms-textarea').value);
                     smsItems = res.active || [];
+                    $('sms-bulk-date-input').value = getTodayYMD();
                     renderSmsReview((res.excluded || []).length);
                 } else if (action === 'confirm-sms') {
                     const sel = smsItems.filter(function (x) { return x.checked && x.amount > 0; });
@@ -3785,7 +4199,7 @@
                     const dates = [];
                     sel.forEach(function (it, i) {
                         const dr = resolveDateOrToday(it.date);
-                        if (it.isTodayFallback || dr.isTodayFallback) fallbackCount += 1;
+                        if ((it.isTodayFallback || dr.isTodayFallback) && !it.isBulkEdited) fallbackCount += 1;
                         dates.push(dr.date);
                         state.expenses.push({
                             id: genId(),
@@ -3796,6 +4210,8 @@
                             category: normalizeCategory(it.category),
                             payment: normalizeCardCompany(it.payment),
                             memo: '',
+                            source: 'sms',
+                            photoBatchId: '',
                             createdAt: Date.now() + i
                         });
                     });
@@ -3827,6 +4243,8 @@
                                 state.currentYearMonth = '2026-12';
                                 ui.filterDate = null;
                                 ui.filterCard = 'all';
+                                ui.batchMode = false;
+                                ui.batchSelectedIds.clear();
                                 saveState(true);
                                 closeModal('modal-settings');
                                 renderAll();
@@ -3841,6 +4259,8 @@
                                 state.expenses = [];
                                 ui.filterDate = null;
                                 ui.filterCard = 'all';
+                                ui.batchMode = false;
+                                ui.batchSelectedIds.clear();
                                 saveState(true);
                                 closeModal('modal-settings');
                                 renderAll();
@@ -3858,10 +4278,8 @@
             }
 
             function bindListeners() {
-                // 단일 click 위임
                 document.addEventListener('click', function (e) {
                     try {
-                        // 모달 배경 클릭 시 닫기
                         if (e.target && e.target.classList && e.target.classList.contains('modal-overlay')) {
                             closeModal(e.target.id);
                             return;
@@ -3871,7 +4289,7 @@
                         handleAction(btn.dataset.action, btn);
                     } catch (err) {
                         console.error(err);
-                        showToast('처리 중 오류가 발생했습니다');
+                        showToast('처리 중 오류가 발생했습니다.');
                     }
                 });
 
@@ -3879,20 +4297,17 @@
                     if (e.key === 'Escape') closeTopModal();
                 });
 
-                // 검색 입력
                 $('search-input').addEventListener('input', function (e) {
                     ui.searchQuery = e.target.value;
                     $('search-clear-btn').classList.toggle('hidden', !ui.searchQuery);
                     renderAll();
                 });
 
-                // 금액 입력 포맷
                 $('entry-amount').addEventListener('input', function (e) {
                     const n = parseAmount(e.target.value);
                     e.target.value = n > 0 ? n.toLocaleString('ko-KR') : '';
                 });
 
-                // 시간 셀렉트 변경
                 $('entry-hour').addEventListener('change', function () {
                     $('entry-time-preview').textContent = formatTimeAMPM(getEntryTime24());
                 });
@@ -3900,7 +4315,6 @@
                     $('entry-time-preview').textContent = formatTimeAMPM(getEntryTime24());
                 });
 
-                // 날짜 피커 직접 선택
                 $('dp-direct-input').addEventListener('change', function (e) {
                     if (!e.target.value) return;
                     const res = resolveDateOrToday(e.target.value);
@@ -3912,7 +4326,6 @@
                     renderAll();
                 });
 
-                // 사진 파일 선택
                 $('photo-file-input').addEventListener('change', async function (e) {
                     const files = Array.from(e.target.files || []).filter(function (f) { return f.type.indexOf('image/') === 0; });
                     e.target.value = '';
@@ -3926,7 +4339,6 @@
                     renderPhotoThumbs();
                 });
 
-                // JSON 복원 파일 선택
                 $('restore-file-input').addEventListener('change', function (e) {
                     const f = e.target.files && e.target.files[0];
                     e.target.value = '';
@@ -3949,7 +4361,6 @@
                     reader.readAsText(f);
                 });
 
-                // 검토 카드 인라인 수정 위임
                 document.addEventListener('change', function (e) {
                     const el = e.target;
                     const mode = el.dataset && el.dataset.reviewMode;
@@ -3959,8 +4370,11 @@
                     if (!item) return;
                     const field = el.dataset.field;
                     if (field === 'checked') item.checked = el.checked;
-                    else if (field === 'date') { item.date = el.value || getTodayYMD(); item.isTodayFallback = false; }
-                    else if (field === 'time') item.time = normalizeTime24(el.value);
+                    else if (field === 'date') {
+                        item.date = el.value || getTodayYMD();
+                        item.isTodayFallback = false;
+                        item.isBulkEdited = false;
+                    } else if (field === 'time') item.time = normalizeTime24(el.value);
                     else if (field === 'category') item.category = el.value;
                     else if (field === 'payment') item.payment = el.value;
                     if (mode === 'photo') renderPhotoReview();
