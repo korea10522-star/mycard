@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>지출 기록</title>
+    <title>지출 기록 v2.6</title>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -47,7 +47,7 @@
             -webkit-overflow-scrolling: touch;
             background-color: var(--bg);
             color: var(--ink);
-            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+            font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
             line-height: 1.45;
         }
 
@@ -92,22 +92,20 @@
             display: none !important;
         }
 
-        /* 메인 컨테이너 (자연 스크롤 보장) */
+        /* 메인 컨테이너 (모바일 자연 스크롤 보장) */
         .app {
             width: 100%;
             max-width: 480px;
             margin: 0 auto;
             height: auto;
             min-height: 100%;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
             padding-left: env(safe-area-inset-left);
             padding-right: env(safe-area-inset-right);
             padding-bottom: calc(120px + env(safe-area-inset-bottom));
         }
 
         .app.batch-active {
-            padding-bottom: calc(190px + env(safe-area-inset-bottom));
+            padding-bottom: calc(195px + env(safe-area-inset-bottom));
         }
 
         /* 상단 헤더 */
@@ -128,24 +126,47 @@
             gap: 8px;
         }
 
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
         .app-title {
             margin: 0;
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--ink);
             white-space: nowrap;
         }
 
+        .ver-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            border: 1px solid #CCE3FF;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
         .header-actions {
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-shrink: 0;
         }
 
         .btn-pill {
             min-height: 40px;
-            padding: 0 12px;
+            padding: 0 11px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
@@ -214,8 +235,8 @@
         }
 
         .date-arrow {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
@@ -229,7 +250,7 @@
         }
 
         .date-pill-btn {
-            min-height: 38px;
+            min-height: 40px;
             padding: 0 10px;
             border-radius: 999px;
             font-size: 14px;
@@ -849,7 +870,7 @@
             box-shadow: 0 8px 20px rgba(49, 130, 246, 0.35);
         }
 
-        /* 하단 고정 일괄 편집 바 (메인 내역 일괄 수정 모드) */
+        /* 하단 고정 일괄 편집 바 */
         .batch-bottom-bar {
             position: fixed;
             bottom: 0;
@@ -923,7 +944,7 @@
             gap: 6px;
         }
 
-        /* 모달 공통 (닫힌 상태는 완전히 비활성화) */
+        /* 모달 공통 */
         .modal-overlay {
             display: none;
             pointer-events: none;
@@ -1555,6 +1576,7 @@
             border-radius: 12px;
             font-size: 12px;
             line-height: 1.5;
+            word-break: break-word;
         }
 
         .status-ok {
@@ -1629,7 +1651,10 @@
         <!-- 상단 헤더 -->
         <header class="header">
             <div class="header-row">
-                <h1 class="app-title">지출 기록</h1>
+                <div class="title-group">
+                    <h1 class="app-title">지출 기록</h1>
+                    <span class="ver-pill">v2.6 · Qwen3.8</span>
+                </div>
                 <div class="header-actions">
                     <button type="button" data-action="open-photo" class="btn-pill btn-pill-primary">
                         <span>📷</span>
@@ -2045,7 +2070,7 @@
                         </div>
                     </div>
 
-                    <!-- 신규: 사진 검토 리스트 날짜 일괄 수정 바 -->
+                    <!-- 사진 검토 리스트 날짜 일괄 수정 바 -->
                     <div id="photo-bulk-date-bar" class="bulk-date-bar hidden">
                         <div class="bulk-date-top">
                             <span class="bulk-date-title">📅 날짜 일괄 수정</span>
@@ -2105,7 +2130,7 @@
                         </div>
                     </div>
 
-                    <!-- 보너스: 문자 검토 리스트 날짜 일괄 수정 바 -->
+                    <!-- 문자 검토 리스트 날짜 일괄 수정 바 -->
                     <div id="sms-bulk-date-bar" class="bulk-date-bar hidden">
                         <div class="bulk-date-top">
                             <span class="bulk-date-title">📅 날짜 일괄 수정</span>
@@ -2137,7 +2162,10 @@
     <div id="modal-settings" class="modal-overlay" role="dialog" aria-modal="true">
         <div class="modal-sheet">
             <div class="modal-head">
-                <h2 class="modal-title">설정 및 데이터 관리</h2>
+                <div class="title-group">
+                    <h2 class="modal-title">설정 및 데이터 관리</h2>
+                    <span class="ver-pill">v2.6 · Qwen3.8</span>
+                </div>
                 <button type="button" data-action="close-modal" data-target="modal-settings" aria-label="닫기" class="modal-close">×</button>
             </div>
             <div class="modal-body">
@@ -2258,19 +2286,21 @@
             // 1. 상수 및 초기 26건 시드 데이터 (합계 정확히 429,590원)
             // =================================================================
             const LS_KEY = 'expense_app_state_v4';
-            const LEGACY_KEYS = ['expense_app_state_v3', 'expense_app_state_v2', 'expense_only_tracker_v6', 'expense_only_tracker_v5', 'expense_app_state_v1'];
+            const LEGACY_KEYS = ['expense_records_v3', 'expense_app_state_v3', 'expense_app_state_v2', 'expense_only_tracker_v6', 'expense_only_tracker_v5', 'expense_app_state_v1'];
             const API_KEY_LS = 'expense_groq_api_key_v3';
+            const LEGACY_API_KEYS = ['expense_groq_api_key_v1', 'expense_groq_api_key_v2'];
             const WIN_PREFIX = 'EXP_APP_V4:';
             const IDB_NAME = 'ExpenseAppDB_v4';
             const IDB_STORE = 'state';
             const IDB_KEY = 'main';
+            const DEFAULT_VISION_MODEL = 'qwen/qwen3.8-27b';
 
             const CATEGORIES = [
                 { name: '식비', color: '#FF6B6B', bg: '#FFECEC', icon: '🍽️' },
                 { name: '카페/간식', color: '#FF9F43', bg: '#FFF3E6', icon: '☕' },
                 { name: '편의점', color: '#00A8FF', bg: '#E5F6FF', icon: '🏪' },
                 { name: '쇼핑/마트', color: '#10AC84', bg: '#E0F7F1', icon: '🛒' },
-                { name: '교통/차량', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
+                { name: '교통', color: '#0ABDE3', bg: '#E2F7FC', icon: '🚗' },
                 { name: '의료/건강', color: '#EE5253', bg: '#FDE8E8', icon: '💊' },
                 { name: '공과금/통신', color: '#2E86DE', bg: '#E6F0FD', icon: '🏠' },
                 { name: '문화/여가', color: '#5F27CD', bg: '#EFE8FA', icon: '🎬' },
@@ -2340,7 +2370,6 @@
                         payment: r[5],
                         memo: '',
                         source: 'seed',
-                        photoBatchId: '',
                         createdAt: 1764547200000 + idx * 1000
                     };
                 });
@@ -2353,10 +2382,10 @@
                 expenses: [],
                 currentYearMonth: '2026-12',
                 groqApiKey: '',
-                cachedModel: '',
+                cachedModel: DEFAULT_VISION_MODEL,
                 selectedModel: 'auto',
                 customModel: '',
-                liveModels: [],
+                liveModels: [DEFAULT_VISION_MODEL],
                 corpNumbers: ['8726'],
                 cardAliases: DEFAULT_ALIASES.map(function (x) { return { alias: x.alias, card: x.card }; }),
                 updatedAt: 0
@@ -2394,8 +2423,22 @@
             const pad2 = function (n) { return String(n).padStart(2, '0'); };
 
             // =================================================================
-            // 3. 날짜 / 오전·오후 시간 / 포맷 유틸리티
+            // 3. 유틸리티 (날짜, 오전/오후, 금액, 모델 정리)
             // =================================================================
+            function isDeprecatedModelId(id) {
+                const s = String(id || '').toLowerCase();
+                if (!s) return true;
+                return s.indexOf('scout') !== -1 ||
+                    s.indexOf('maverick') !== -1 ||
+                    s.indexOf('3.6') !== -1 ||
+                    s.indexOf('32b') !== -1 ||
+                    s.indexOf('vision-preview') !== -1;
+            }
+
+            function cleanApiKey(raw) {
+                return String(raw || '').replace(/[\s"'`]/g, '');
+            }
+
             function getTodayYMD() {
                 const now = new Date();
                 return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
@@ -2418,7 +2461,7 @@
             function resolveDateOrToday(rawDate) {
                 const today = getTodayYMD();
                 const s = String(rawDate == null ? '' : rawDate).trim();
-                if (!s) return { date: today, isTodayFallback: true };
+                if (!s) return { date: today, isDefaultedToday: true };
 
                 const curYear = new Date().getFullYear();
                 let y = null, m = null, d = null;
@@ -2441,9 +2484,9 @@
                 }
 
                 if (!isValidCalendarDate(y, m, d)) {
-                    return { date: today, isTodayFallback: true };
+                    return { date: today, isDefaultedToday: true };
                 }
-                return { date: y + '-' + pad2(m) + '-' + pad2(d), isTodayFallback: false };
+                return { date: y + '-' + pad2(m) + '-' + pad2(d), isDefaultedToday: false };
             }
 
             function formatTimeAMPM(hhmm) {
@@ -2528,7 +2571,7 @@
                     '생활/공과금': '공과금/통신',
                     '생활/구독': '문화/여가',
                     '의료/약국': '의료/건강',
-                    '교통': '교통/차량'
+                    '교통/차량': '교통'
                 };
                 const mapped = map[cat] || cat;
                 return CATEGORIES.some(function (c) { return c.name === mapped; }) ? mapped : '기타';
@@ -2537,7 +2580,7 @@
             function autoCategorize(merchant) {
                 const m = String(merchant || '').toLowerCase();
                 if (/이마트24|씨유|\bcu\b|gs25|세븐일레븐|미니스톱|편의점/.test(m)) return '편의점';
-                if (/철도승차권|코레일|srt|ktx|주유|택시|버스|지하철|하이패스|주차|카카오t/.test(m)) return '교통/차량';
+                if (/철도승차권|코레일|srt|ktx|주유|택시|버스|지하철|하이패스|주차|카카오t/.test(m)) return '교통';
                 if (/공차|cafe|카페|커피|메가엠지씨|스타벅스|투썸|컴포즈|이디야|배스킨|빵|베이커리/.test(m)) return '카페/간식';
                 if (/병원|약국|의원|치과|한의원|내과|안과/.test(m)) return '의료/건강';
                 if (/한국전력|도시가스|관리비|전기|가스|수도|통신|skt|kt|lg유플러스|월세|보험/.test(m)) return '공과금/통신';
@@ -2692,9 +2735,27 @@
                 el.textContent = parts.length ? '정상 (' + parts.join(' + ') + ')' : '임시 저장';
             }
 
+            function sanitizeModelState() {
+                if (isDeprecatedModelId(state.cachedModel)) {
+                    state.cachedModel = DEFAULT_VISION_MODEL;
+                }
+                if (state.selectedModel !== 'auto' && state.selectedModel !== 'custom' && isDeprecatedModelId(state.selectedModel)) {
+                    state.selectedModel = 'auto';
+                }
+                if (isDeprecatedModelId(state.customModel)) {
+                    state.customModel = '';
+                }
+                state.liveModels = Array.from(new Set(
+                    [DEFAULT_VISION_MODEL].concat((state.liveModels || []).filter(function (m) { return !isDeprecatedModelId(m); }))
+                ));
+            }
+
             function applyLoadedState(raw) {
-                if (!raw || !Array.isArray(raw.expenses)) return false;
-                state.expenses = raw.expenses.map(function (e) {
+                if (!raw) return false;
+                const rawList = Array.isArray(raw) ? raw : (Array.isArray(raw.expenses) ? raw.expenses : null);
+                if (!rawList) return false;
+
+                state.expenses = rawList.map(function (e) {
                     return {
                         id: e.id || genId(),
                         date: resolveDateOrToday(e.date).date,
@@ -2702,47 +2763,47 @@
                         merchant: String(e.merchant || '지출'),
                         amount: Number(e.amount || 0),
                         category: normalizeCategory(e.category),
-                        payment: normalizeCardCompany(e.payment),
+                        payment: normalizeCardCompany(e.payment || e.card),
                         memo: String(e.memo || ''),
                         source: String(e.source || 'manual'),
-                        photoBatchId: String(e.photoBatchId || ''),
                         createdAt: Number(e.createdAt || Date.now())
                     };
                 });
-                if (/^\d{4}-\d{2}$/.test(raw.currentYearMonth || '')) {
-                    state.currentYearMonth = raw.currentYearMonth;
+
+                if (!Array.isArray(raw)) {
+                    if (/^\d{4}-\d{2}$/.test(raw.currentYearMonth || '')) {
+                        state.currentYearMonth = raw.currentYearMonth;
+                    }
+                    const savedKey = cleanApiKey(raw.groqApiKey || raw.apiKey || '');
+                    if (savedKey) state.groqApiKey = savedKey;
+                    if (raw.cachedModel) state.cachedModel = String(raw.cachedModel);
+                    if (raw.selectedModel) state.selectedModel = String(raw.selectedModel);
+                    if (raw.customModel) state.customModel = String(raw.customModel).trim();
+                    if (Array.isArray(raw.liveModels)) state.liveModels = raw.liveModels.filter(Boolean);
+                    if (Array.isArray(raw.corpNumbers || raw.corpCardNumbers)) {
+                        const arr = (raw.corpNumbers || raw.corpCardNumbers).map(function (x) {
+                            return String(x || '').replace(/\D/g, '');
+                        }).filter(function (x) { return x.length === 4; });
+                        state.corpNumbers = Array.from(new Set(arr));
+                    }
+                    if (Array.isArray(raw.cardAliases) && raw.cardAliases.length > 0) {
+                        state.cardAliases = raw.cardAliases.map(function (x) {
+                            return { alias: String(x.alias || '').trim(), card: normalizeCardCompany(x.card || x.company || '현대카드') };
+                        }).filter(function (x) { return x.alias; });
+                    }
+                    state.updatedAt = Number(raw.updatedAt || 1);
                 }
-                const savedKey = String(raw.groqApiKey || raw.apiKey || '').replace(/\s+/g, '');
-                if (savedKey) state.groqApiKey = savedKey;
-                if (raw.cachedModel) {
-                    const cm = String(raw.cachedModel);
-                    state.cachedModel = /llama-4-scout|llama-3\.2.*vision/i.test(cm) ? '' : cm;
-                }
-                if (raw.selectedModel) {
-                    const sm = String(raw.selectedModel);
-                    state.selectedModel = /llama-4-scout|llama-3\.2.*vision/i.test(sm) ? 'auto' : sm;
-                }
-                if (raw.customModel) state.customModel = String(raw.customModel).trim();
-                if (Array.isArray(raw.liveModels)) state.liveModels = raw.liveModels.filter(Boolean);
-                if (Array.isArray(raw.corpNumbers || raw.corpCardNumbers)) {
-                    const arr = (raw.corpNumbers || raw.corpCardNumbers).map(function (x) {
-                        return String(x || '').replace(/\D/g, '');
-                    }).filter(function (x) { return x.length === 4; });
-                    state.corpNumbers = Array.from(new Set(arr));
-                }
-                if (Array.isArray(raw.cardAliases) && raw.cardAliases.length > 0) {
-                    state.cardAliases = raw.cardAliases.map(function (x) {
-                        return { alias: String(x.alias || '').trim(), card: normalizeCardCompany(x.card || x.company || '현대카드') };
-                    }).filter(function (x) { return x.alias; });
-                }
-                state.updatedAt = Number(raw.updatedAt || 1);
+                sanitizeModelState();
                 return true;
             }
 
             function loadStateSync() {
                 try {
-                    const k = localStorage.getItem(API_KEY_LS);
-                    if (k) state.groqApiKey = k.replace(/\s+/g, '');
+                    const keyCandidates = [API_KEY_LS].concat(LEGACY_API_KEYS);
+                    for (let i = 0; i < keyCandidates.length; i++) {
+                        const k = cleanApiKey(localStorage.getItem(keyCandidates[i]));
+                        if (k) { state.groqApiKey = k; break; }
+                    }
                 } catch (_) {}
 
                 try {
@@ -2773,11 +2834,13 @@
                 state.expenses = getSeedExpenses();
                 state.currentYearMonth = '2026-12';
                 state.updatedAt = 0;
+                sanitizeModelState();
             }
 
             function saveState(isMutation) {
                 if (isMutation !== false) state.updatedAt = Date.now();
-                state.groqApiKey = String(state.groqApiKey || '').replace(/\s+/g, '');
+                state.groqApiKey = cleanApiKey(state.groqApiKey);
+                sanitizeModelState();
                 const payload = {
                     expenses: state.expenses,
                     currentYearMonth: state.currentYearMonth,
@@ -2805,199 +2868,16 @@
             }
 
             // =================================================================
-            // 10. Groq Vision AI 연동 & 무료 브라우저 OCR (qwen/qwen3.8-27b)
+            // 6. 메인 화면 렌더링 (요약, 카드사별 합계, 목록, 분석)
             // =================================================================
-            const DEFAULT_VISION_MODEL = 'qwen/qwen3.8-27b';
-
-            function sleep(ms) {
-                return new Promise(function (resolve) { setTimeout(resolve, ms); });
-            }
-
-            function filterVisionCandidates(modelIds) {
-                return (modelIds || []).filter(function (id) {
-                    if (/guard|whisper|tts|orpheus|audio|safeguard/i.test(id)) return false;
-                    return id === DEFAULT_VISION_MODEL || /qwen.*3\.\d+|qwen.*vl|vision|multimodal|muse-spark/i.test(id);
+            function getPeriodExpenses() {
+                const monthItems = state.expenses.filter(function (e) {
+                    return String(e.date || '').indexOf(state.currentYearMonth) === 0;
                 });
-            }
-
-            async function fetchGroqLiveModels(apiKey) {
-                const res = await fetch('https://api.groq.com/openai/v1/models', {
-                    headers: { 'Authorization': 'Bearer ' + apiKey }
-                });
-                if (!res.ok) {
-                    const errText = await res.text();
-                    throw new Error('HTTP ' + res.status + ': ' + errText.slice(0, 140));
+                if (ui.filterDate && ui.filterDate.indexOf(state.currentYearMonth) === 0) {
+                    const dayItems = monthItems.filter(function (e) { return e.date === ui.filterDate; });
+                    return { monthItems: monthItems, periodItems: dayItems, isDayMode: true };
                 }
-                const data = await res.json();
-                const allIds = (data.data || []).map(function (m) { return m.id; }).filter(Boolean);
-                const visionIds = filterVisionCandidates(allIds);
-                state.liveModels = visionIds;
-                return { allIds: allIds, visionIds: visionIds };
-            }
-
-            async function resolveGroqVisionModel(apiKey) {
-                let allIds = [];
-                let visionIds = [];
-                try {
-                    const live = await fetchGroqLiveModels(apiKey);
-                    allIds = live.allIds;
-                    visionIds = live.visionIds;
-                } catch (err) {
-                    throw err;
-                }
-
-                // 사용자가 직접 모델을 선택한 경우 우선 적용
-                if (state.selectedModel === 'custom' && state.customModel) {
-                    return { model: state.customModel, totalCount: allIds.length, visionIds: visionIds };
-                }
-                if (state.selectedModel && state.selectedModel !== 'auto' && state.selectedModel !== 'custom') {
-                    return { model: state.selectedModel, totalCount: allIds.length, visionIds: visionIds };
-                }
-
-                // 자동 탐색 우선순위: qwen/qwen3.8-27b -> 활성 비전 후보 -> 기본값
-                if (allIds.indexOf(DEFAULT_VISION_MODEL) !== -1) {
-                    return { model: DEFAULT_VISION_MODEL, totalCount: allIds.length, visionIds: visionIds };
-                }
-                if (visionIds.length > 0) {
-                    return { model: visionIds[0], totalCount: allIds.length, visionIds: visionIds };
-                }
-                return { model: state.customModel || DEFAULT_VISION_MODEL, totalCount: allIds.length, visionIds: visionIds };
-            }
-
-            async function callGroqChat(apiKey, model, messages, maxTokens, statusEl) {
-                const makeReq = async function (useReasoningEffort) {
-                    const body = {
-                        model: model,
-                        temperature: 0.1,
-                        messages: messages
-                    };
-                    if (typeof maxTokens === 'number') body.max_tokens = maxTokens;
-                    if (useReasoningEffort) body.reasoning_effort = 'none';
-
-                    return fetch('https://api.groq.com/openai/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Bearer ' + apiKey
-                        },
-                        body: JSON.stringify(body)
-                    });
-                };
-
-                let res = await makeReq(true);
-
-                // 일부 모델에서 reasoning_effort 미지원 HTTP 400 발생 시 자동 제외 후 재시도
-                if (res.status === 400) {
-                    const errTxt = await res.text();
-                    if (/reasoning_effort/i.test(errTxt)) {
-                        res = await makeReq(false);
-                    } else {
-                        throw new Error('HTTP 400: ' + errTxt.slice(0, 160));
-                    }
-                }
-
-                // 무료 티어 속도 제한(HTTP 429) 시 2.5초 대기 후 1회 자동 재시도
-                if (res.status === 429) {
-                    if (statusEl) {
-                        statusEl.textContent = 'Groq 무료 요청 한도(429)로 잠시 대기 중... 2.5초 후 자동 재시도합니다.';
-                    }
-                    await sleep(2500);
-                    res = await makeReq(true);
-                    if (res.status === 400) {
-                        const errTxt2 = await res.text();
-                        if (/reasoning_effort/i.test(errTxt2)) res = await makeReq(false);
-                        else throw new Error('HTTP 400: ' + errTxt2.slice(0, 160));
-                    }
-                }
-
-                if (!res.ok) {
-                    const txt = await res.text();
-                    throw new Error('HTTP ' + res.status + ': ' + txt.slice(0, 160));
-                }
-
-                const data = await res.json();
-                const rawContent = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-                return rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-            }
-
-            async function testGroqConnection(outId) {
-                const out = $(outId);
-                const key = state.groqApiKey;
-                if (!key) {
-                    out.className = 'status-box status-err';
-                    out.textContent = '먼저 Groq API 키(gsk_...)를 입력하고 저장해 주세요.';
-                    out.classList.remove('hidden');
-                    return;
-                }
-                out.className = 'status-box status-info';
-                out.textContent = 'Groq 활성 모델 목록 조회 및 비전 모델 연결 확인 중...';
-                out.classList.remove('hidden');
-
-                const t0 = Date.now();
-                try {
-                    const resolved = await resolveGroqVisionModel(key);
-                    await callGroqChat(key, resolved.model, [{ role: 'user', content: 'OK' }], 16, out);
-                    const ms = Date.now() - t0;
-                    state.cachedModel = resolved.model;
-                    saveState(false);
-                    out.className = 'status-box status-ok';
-                    out.textContent = '✅ 연결 성공! 활성 모델: ' + resolved.model + ' · 응답 ' + ms + 'ms · 감지된 활성 모델 ' + resolved.totalCount + '개';
-                } catch (err) {
-                    out.className = 'status-box status-err';
-                    out.textContent = '❌ 연결 실패: ' + (err.message || err);
-                }
-            }
-
-            async function runGroqVisionAnalysis() {
-                const key = state.groqApiKey;
-                if (!key) throw new Error('Groq API 키가 설정되지 않았습니다. 위 키 설정에서 gsk_... 키를 입력해 주세요.');
-
-                const statusEl = $('photo-status-box');
-                statusEl.textContent = 'Groq 활성 비전 모델 확인 중...';
-                const resolved = await resolveGroqVisionModel(key);
-                const model = resolved.model;
-                state.cachedModel = model;
-                saveState(false);
-
-                const curYear = new Date().getFullYear();
-                const corpStr = (state.corpNumbers || ['8726']).join(', ');
-                const aliasStr = (state.cardAliases || DEFAULT_ALIASES).map(function (a) {
-                    return a.alias + ' -> ' + a.card;
-                }).join(', ');
-
-                const prompt = '업로드된 이미지(카드 결제 문자 캡처, 카드사 앱 이용내역, 영수증)에서 모든 결제 거래를 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요.\n' +
-                    '각 항목 형식: {"date":"YYYY-MM-DD","time":"HH:MM","merchant":"가맹점명","amount":정수,"cardCompany":"카드사","cardLast4":"끝4자리","rawHeader":"원문헤더","hasRemainingLimit":boolean,"isCorporate":boolean,"isCancelled":boolean,"category":"카테고리"}\n' +
-                    '규칙:\n' +
-                    '1. 날짜가 불명확하거나 잘려 있으면 추측하지 말고 date를 빈 문자열 "" 로 반환하세요. 월/일만 명확하면 ' + curYear + '년을 붙이세요.\n' +
-                    '2. 현대카드 앱 이용내역 등에서 상단 달력 일별 합계(예: 176,770), "분할결제 신청하기 >", 화면 하단 잘린 항목, 누적/잔여한도 금액은 제외하고 날짜 헤더와 할부 거래는 정확히 인식하세요.\n' +
-                    '3. 카드 별칭 매핑: ' + aliasStr + ' (대한항공카드 120은 현대카드).\n' +
-                    '4. 법인카드 제외 기준: 카드 헤더에 법인/기업/잔여한도 포함 또는 끝 4자리가 ' + corpStr + '인 경우 isCorporate=true. 가맹점명(예: 학교법인대전)은 개인 지출입니다.\n' +
-                    '5. 카테고리는 식비, 카페/간식, 편의점, 쇼핑/마트, 교통/차량, 의료/건강, 공과금/통신, 문화/여가, 기타 중 하나.';
-
-                const totalFiles = photoState.files.length;
-                const combinedList = [];
-
-                for (let i = 0; i < totalFiles; i++) {
-                    statusEl.textContent = (i + 1) + ' / ' + totalFiles + '장 분석 중... (' + model + ')';
-                    const content = [
-                        { type: 'text', text: prompt },
-                        { type: 'image_url', image_url: { url: photoState.files[i].dataUrl } }
-                    ];
-                    const text = await callGroqChat(key, model, [{ role: 'user', content: content }], undefined, statusEl);
-                    const cleaned = text.replace(/```json|```/gi, '').trim();
-                    const jsonMatch = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
-                    if (jsonMatch) {
-                        const parsed = JSON.parse(jsonMatch[0]);
-                        const list = Array.isArray(parsed) ? parsed : (parsed.items || []);
-                        list.forEach(function (it) { combinedList.push(it); });
-                    }
-                    if (i < totalFiles - 1) {
-                        await sleep(600);
-                    }
-                }
-
-                return classifyExtractedItems(combinedList);
-            }
                 ui.filterDate = null;
                 return { monthItems: monthItems, periodItems: monthItems, isDayMode: false };
             }
@@ -3467,7 +3347,6 @@
                         payment: ui.entryCard,
                         memo: memo,
                         source: 'manual',
-                        photoBatchId: '',
                         createdAt: Date.now()
                     });
                     state.currentYearMonth = dateRes.date.slice(0, 7);
@@ -3494,17 +3373,17 @@
                     if (amount <= 0) return;
 
                     const merchant = String(item.merchant || '').trim() || '카드 결제';
-                    const rawHeader = String(item.rawHeader || item.cardText || '').trim();
+                    const rawHeader = String(item.rawHeader || item.card || item.cardText || '').trim();
                     const last4 = String(item.cardLast4 || '').replace(/\D/g, '').slice(-4);
                     const dateRes = resolveDateOrToday(item.date);
                     const time = normalizeTime24(item.time || '12:00');
-                    const cardCompany = normalizeCardCompany(item.cardCompany || item.payment || rawHeader);
+                    const cardCompany = normalizeCardCompany(item.card || item.cardCompany || item.payment || rawHeader);
                     const category = item.category ? normalizeCategory(item.category) : autoCategorize(merchant);
 
                     const base = {
                         id: genId(),
                         date: dateRes.date,
-                        isTodayFallback: dateRes.isTodayFallback,
+                        isDefaultedToday: dateRes.isDefaultedToday,
                         isBulkEdited: false,
                         time: time,
                         merchant: merchant,
@@ -3518,7 +3397,7 @@
 
                     const isCancelled = item.isCancelled === true ||
                         Number(item.amount) < 0 ||
-                        /취소|승인취소|결제취소/.test(rawHeader);
+                        /취소|승인취소|결제취소|환불/.test(rawHeader);
 
                     if (isCancelled) {
                         excluded.push(Object.assign({}, base, { reason: '취소 건' }));
@@ -3526,7 +3405,7 @@
                         return;
                     }
 
-                    // 가맹점명(학교법인대전 등) 오탐 방지를 위해 카드 헤더/끝4자리/잔여한도 기준으로 판별
+                    // 가맹점명(학교법인대전, 의료법인, 재단법인, 사단법인 등) 오탐 방지
                     const headerHasCorp = /법인|기업|체크법인|비즈|biz|corp|무기명|공용|잔여한도/i.test(rawHeader);
                     const hasRemLimit = item.hasRemainingLimit === true;
                     const matchCorpNum = (last4 && corpNums.indexOf(last4) !== -1) ||
@@ -3600,10 +3479,11 @@
                         time: timeMatch ? timeMatch[1] : '12:00',
                         merchant: merchant,
                         amount: amount,
+                        card: lines.slice(0, 2).join(' '),
                         rawHeader: lines.slice(0, 2).join(' ') + (full.indexOf('잔여한도') !== -1 ? ' 잔여한도' : ''),
                         cardLast4: last4Match ? last4Match[1] : '',
                         hasRemainingLimit: full.indexOf('잔여한도') !== -1,
-                        isCancelled: /취소/.test(full) || amtMatch[1].indexOf('-') === 0
+                        isCancelled: /취소|환불/.test(full) || amtMatch[1].indexOf('-') === 0
                     });
                 });
 
@@ -3611,120 +3491,211 @@
             }
 
             // =================================================================
-            // 10. Groq Vision AI 연동 & 무료 브라우저 OCR
+            // 10. Groq Vision AI 엔진 (qwen/qwen3.8-27b 기본 · 자동 탐색)
             // =================================================================
-            async function discoverGroqVisionModel(apiKey) {
+            function sleep(ms) {
+                return new Promise(function (resolve) { setTimeout(resolve, ms); });
+            }
+
+            function prioritizeLiveModels(allIds) {
+                const chatModels = (allIds || []).filter(function (id) {
+                    return id && !/audio|whisper|tts|guard|orpheus|safeguard|embed/i.test(id) && !isDeprecatedModelId(id);
+                });
+                const visionFirst = [];
+                const others = [];
+                chatModels.forEach(function (id) {
+                    if (id === DEFAULT_VISION_MODEL) visionFirst.unshift(id);
+                    else if (/qwen|vision|muse|vl/i.test(id)) visionFirst.push(id);
+                    else others.push(id);
+                });
+                return Array.from(new Set(visionFirst.concat(others)));
+            }
+
+            async function fetchGroqLiveModels(apiKey) {
                 const res = await fetch('https://api.groq.com/openai/v1/models', {
                     headers: { 'Authorization': 'Bearer ' + apiKey }
                 });
                 if (!res.ok) {
-                    const errText = await res.text();
-                    throw new Error('HTTP ' + res.status + ': ' + errText.slice(0, 140));
+                    let detail = '';
+                    try {
+                        const j = await res.json();
+                        detail = (j.error && j.error.message) || JSON.stringify(j);
+                    } catch (_) {
+                        detail = await res.text();
+                    }
+                    throw new Error('HTTP ' + res.status + ' — ' + String(detail).slice(0, 180));
                 }
                 const data = await res.json();
-                const ids = (data.data || []).map(function (m) { return m.id; });
-                const preferred = [
-                    'meta-llama/llama-4-scout-17b-16e-instruct',
-                    'meta-llama/llama-4-maverick-17b-128e-instruct'
-                ];
-                for (let i = 0; i < preferred.length; i++) {
-                    if (ids.indexOf(preferred[i]) !== -1) return preferred[i];
+                const allIds = (data.data || []).map(function (m) { return m.id; }).filter(Boolean);
+                const ordered = prioritizeLiveModels(allIds);
+                state.liveModels = ordered.length ? ordered : [DEFAULT_VISION_MODEL];
+                return { allIds: allIds, ordered: ordered };
+            }
+
+            async function resolveActiveGroqModel(apiKey) {
+                const live = await fetchGroqLiveModels(apiKey);
+                if (state.selectedModel === 'custom' && state.customModel) {
+                    return { model: state.customModel, totalCount: live.allIds.length };
                 }
-                const anyVision = ids.find(function (id) { return /llama-4|vision|scout|maverick/i.test(id); });
-                return anyVision || preferred[0];
+                if (state.selectedModel && state.selectedModel !== 'auto' && state.selectedModel !== 'custom') {
+                    return { model: state.selectedModel, totalCount: live.allIds.length };
+                }
+                if (live.allIds.indexOf(DEFAULT_VISION_MODEL) !== -1) {
+                    return { model: DEFAULT_VISION_MODEL, totalCount: live.allIds.length };
+                }
+                return { model: (live.ordered[0] || DEFAULT_VISION_MODEL), totalCount: live.allIds.length };
+            }
+
+            async function callGroqChat(apiKey, model, messages, maxTokens, statusEl) {
+                const makeReq = async function (useReasoning) {
+                    const body = {
+                        model: model,
+                        temperature: 0.1,
+                        messages: messages
+                    };
+                    if (typeof maxTokens === 'number') body.max_tokens = maxTokens;
+                    if (useReasoning && /qwen3\.8/i.test(model)) {
+                        body.reasoning_effort = 'none';
+                    }
+                    return fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + apiKey
+                        },
+                        body: JSON.stringify(body)
+                    });
+                };
+
+                let res = await makeReq(true);
+
+                if (res.status === 400) {
+                    const errTxt = await res.text();
+                    if (/reasoning_effort/i.test(errTxt)) {
+                        res = await makeReq(false);
+                    } else {
+                        throw new Error('HTTP 400 — ' + errTxt.slice(0, 180));
+                    }
+                }
+
+                if (res.status === 429) {
+                    if (statusEl) {
+                        statusEl.textContent = '요청 속도 제한(429) 감지 · 2.5초 후 자동 재시도합니다...';
+                    }
+                    await sleep(2500);
+                    res = await makeReq(true);
+                    if (res.status === 400) {
+                        const errTxt2 = await res.text();
+                        if (/reasoning_effort/i.test(errTxt2)) res = await makeReq(false);
+                        else throw new Error('HTTP 400 — ' + errTxt2.slice(0, 180));
+                    }
+                }
+
+                if (!res.ok) {
+                    let detail = '';
+                    try {
+                        const j = await res.json();
+                        detail = (j.error && j.error.message) || JSON.stringify(j);
+                    } catch (_) {
+                        detail = await res.text();
+                    }
+                    throw new Error('HTTP ' + res.status + ' — ' + String(detail).slice(0, 180));
+                }
+
+                const data = await res.json();
+                const rawContent = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+                return rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
             }
 
             async function testGroqConnection(outId) {
                 const out = $(outId);
-                const key = state.groqApiKey;
+                const key = cleanApiKey(state.groqApiKey);
                 if (!key) {
                     out.className = 'status-box status-err';
                     out.textContent = '먼저 Groq API 키(gsk_...)를 입력하고 저장해 주세요.';
                     out.classList.remove('hidden');
                     return;
                 }
+                if (key.indexOf('gsk_') !== 0) {
+                    out.className = 'status-box status-err';
+                    out.textContent = 'Groq API 키는 gsk_ 로 시작합니다. 키 전체를 정확히 복사했는지 확인해 주세요.';
+                    out.classList.remove('hidden');
+                    return;
+                }
+
                 out.className = 'status-box status-info';
-                out.textContent = 'Groq 서버 연결 및 비전 모델 확인 중...';
+                out.textContent = 'Groq 활성 모델 목록 조회 및 비전 모델 연결 확인 중...';
                 out.classList.remove('hidden');
 
                 const t0 = Date.now();
                 try {
-                    const model = await discoverGroqVisionModel(key);
-                    const ping = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Bearer ' + key
-                        },
-                        body: JSON.stringify({
-                            model: model,
-                            max_tokens: 10,
-                            messages: [{ role: 'user', content: 'OK' }]
-                        })
-                    });
-                    if (!ping.ok) {
-                        const txt = await ping.text();
-                        throw new Error('HTTP ' + ping.status + ': ' + txt.slice(0, 140));
-                    }
+                    const resolved = await resolveActiveGroqModel(key);
+                    await callGroqChat(key, resolved.model, [{ role: 'user', content: 'OK' }], 16, out);
                     const ms = Date.now() - t0;
-                    state.cachedModel = model;
+                    state.cachedModel = resolved.model;
                     saveState(false);
                     out.className = 'status-box status-ok';
-                    out.textContent = '✅ 연결 성공! 모델: ' + model + ' (' + ms + 'ms)';
+                    out.textContent = '✅ 연결 성공 · 활성 모델: ' + resolved.model + ' · 응답 ' + ms + 'ms · 감지된 활성 모델 ' + resolved.totalCount + '개';
                 } catch (err) {
+                    const msg = String(err.message || err);
+                    let tip = '네트워크 상태나 키 권한을 확인해 주세요.';
+                    if (msg.indexOf('401') !== -1) tip = 'API 키가 올바르지 않거나 만료되었습니다. console.groq.com/keys에서 새 키를 발급해 주세요.';
+                    else if (msg.indexOf('404') !== -1) tip = '선택한 모델이 계정에서 지원되지 않습니다. 위 "사용 모델"을 "자동 선택"으로 변경해 다시 테스트해 주세요.';
+                    else if (msg.indexOf('429') !== -1) tip = '무료 요청 한도를 잠시 초과했습니다. 10초 뒤 다시 시도해 주세요.';
                     out.className = 'status-box status-err';
-                    out.textContent = '❌ 연결 실패: ' + (err.message || err);
+                    out.textContent = '❌ 연결 실패: ' + msg + ' / 해결 방법: ' + tip;
                 }
             }
 
             async function runGroqVisionAnalysis() {
-                const key = state.groqApiKey;
+                const key = cleanApiKey(state.groqApiKey);
                 if (!key) throw new Error('Groq API 키가 설정되지 않았습니다. 위 키 설정에서 gsk_... 키를 입력해 주세요.');
 
-                const model = state.cachedModel || await discoverGroqVisionModel(key);
+                const statusEl = $('photo-status-box');
+                statusEl.textContent = 'Groq 활성 비전 모델 확인 중...';
+                const resolved = await resolveActiveGroqModel(key);
+                const model = resolved.model;
+                state.cachedModel = model;
+                saveState(false);
+
                 const curYear = new Date().getFullYear();
                 const corpStr = (state.corpNumbers || ['8726']).join(', ');
                 const aliasStr = (state.cardAliases || DEFAULT_ALIASES).map(function (a) {
                     return a.alias + ' -> ' + a.card;
                 }).join(', ');
 
-                const prompt = '업로드된 이미지(카드 결제 문자 캡처, 카드사 앱 이용내역, 영수증)에서 모든 결제 거래를 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요.\n' +
-                    '각 항목 형식: {"date":"YYYY-MM-DD","time":"HH:MM","merchant":"가맹점명","amount":정수,"cardCompany":"카드사","cardLast4":"끝4자리","rawHeader":"원문헤더","hasRemainingLimit":boolean,"isCorporate":boolean,"isCancelled":boolean,"category":"카테고리"}\n' +
+                const prompt = '업로드된 이미지(한국 카드 결제 문자 캡처, 카드사/은행 앱 이용내역, 종이 영수증)에서 개별 결제 거래를 모두 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요.\n' +
+                    '각 항목 형식: {"date":"YYYY-MM-DD","time":"HH:MM","merchant":"가맹점명","amount":양의정수,"category":"카테고리","card":"원본카드표기","cardLast4":"끝4자리","rawHeader":"원본헤더","hasRemainingLimit":boolean,"isCancelled":boolean,"isCorporate":boolean}\n' +
                     '규칙:\n' +
                     '1. 날짜가 불명확하거나 잘려 있으면 추측하지 말고 date를 빈 문자열 "" 로 반환하세요. 월/일만 명확하면 ' + curYear + '년을 붙이세요.\n' +
-                    '2. 현대카드 앱 이용내역 등에서 상단 달력 일별 합계(예: 176,770), "분할결제 신청하기 >", 화면 하단 잘린 항목, 누적/잔여한도 금액은 제외하고 날짜 헤더와 할부 거래는 정확히 인식하세요.\n' +
-                    '3. 카드 별칭 매핑: ' + aliasStr + ' (대한항공카드 120은 현대카드).\n' +
-                    '4. 법인카드 제외 기준: 카드 헤더에 법인/기업/잔여한도 포함 또는 끝 4자리가 ' + corpStr + '인 경우 isCorporate=true. 가맹점명(예: 학교법인대전)은 개인 지출입니다.\n' +
-                    '5. 카테고리는 식비, 카페/간식, 편의점, 쇼핑/마트, 교통/차량, 의료/건강, 공과금/통신, 문화/여가, 기타 중 하나.';
+                    '2. 현대카드 앱 이용내역(예: 12. 7(월) · 어제, 대한항공카드 120 · 일시불 / 할부(3개월))에서 상단 달력 일별 합계, "분할결제 신청하기 >", 화면 하단 잘린 항목, 누적/잔여한도 금액은 제외하고 날짜 헤더와 할부 거래는 정확히 인식하세요.\n' +
+                    '3. 카드 별칭 매핑 참고: ' + aliasStr + '.\n' +
+                    '4. 법인카드 기준: 카드 헤더에 법인/기업/체크법인/잔여한도 포함 또는 끝 4자리가 ' + corpStr + '인 경우 isCorporate=true. 가맹점명(학교법인대전, 의료법인, 재단법인, 사단법인)은 개인 지출입니다.\n' +
+                    '5. 카테고리는 식비, 카페/간식, 편의점, 쇼핑/마트, 교통, 의료/건강, 공과금/통신, 문화/여가, 기타 중 하나.';
 
-                const content = [{ type: 'text', text: prompt }];
-                photoState.files.forEach(function (f) {
-                    content.push({ type: 'image_url', image_url: { url: f.dataUrl } });
-                });
+                const totalFiles = photoState.files.length;
+                const combinedList = [];
 
-                const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + key
-                    },
-                    body: JSON.stringify({
-                        model: model,
-                        temperature: 0.1,
-                        messages: [{ role: 'user', content: content }]
-                    })
-                });
-                if (!res.ok) {
-                    const txt = await res.text();
-                    throw new Error('Groq 오류 (HTTP ' + res.status + '): ' + txt.slice(0, 160));
+                for (let i = 0; i < totalFiles; i++) {
+                    statusEl.textContent = (i + 1) + ' / ' + totalFiles + '장 분석 중... (' + model + ')';
+                    const content = [
+                        { type: 'text', text: prompt },
+                        { type: 'image_url', image_url: { url: photoState.files[i].dataUrl } }
+                    ];
+                    const text = await callGroqChat(key, model, [{ role: 'user', content: content }], undefined, statusEl);
+                    const cleaned = text.replace(/```json|```/gi, '').trim();
+                    const jsonMatch = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+                    if (jsonMatch) {
+                        const parsed = JSON.parse(jsonMatch[0]);
+                        const list = Array.isArray(parsed) ? parsed : (parsed.items || []);
+                        list.forEach(function (it) { combinedList.push(it); });
+                    }
+                    if (i < totalFiles - 1) {
+                        await sleep(600);
+                    }
                 }
-                const data = await res.json();
-                const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-                const cleaned = text.replace(/```json|```/gi, '').trim();
-                const jsonMatch = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
-                const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : { items: [] };
-                const list = Array.isArray(parsed) ? parsed : (parsed.items || []);
-                return classifyExtractedItems(list);
+
+                return classifyExtractedItems(combinedList);
             }
 
             function loadTesseractOnDemand() {
@@ -3757,7 +3728,7 @@
                         const img = new Image();
                         img.onerror = function () { reject(new Error('이미지 로드 실패')); };
                         img.onload = function () {
-                            let w = img.width, h = img.height, max = 1400;
+                            let w = img.width, h = img.height, max = 1600;
                             if (w > max || h > max) {
                                 if (w >= h) { h = Math.round((h * max) / w); w = max; }
                                 else { w = Math.round((w * max) / h); h = max; }
@@ -3777,7 +3748,7 @@
             }
 
             // =================================================================
-            // 11. 사진 / 문자 검토 리스트 렌더링 (날짜 일괄 수정 바 포함)
+            // 11. 사진 / 문자 검토 리스트 렌더링
             // =================================================================
             function renderPhotoThumbs() {
                 const count = photoState.files.length;
@@ -3810,7 +3781,7 @@
                     const cls = it.checked ? 'review-card' : 'review-card unchecked';
                     let dateBadge = '';
                     if (it.isBulkEdited) dateBadge = '<span class="badge-green">일괄 수정</span>';
-                    else if (it.isTodayFallback) dateBadge = '<span class="badge-blue">당일 적용</span>';
+                    else if (it.isDefaultedToday) dateBadge = '<span class="badge-blue">당일 적용</span>';
 
                     return '<div class="' + cls + '">' +
                         '<div class="review-top">' +
@@ -3897,7 +3868,7 @@
             }
 
             // =================================================================
-            // 12. 키 / 법인번호 / 카드별칭 UI 동기화
+            // 12. 키 / 모델 / 법인번호 / 카드별칭 UI 동기화
             // =================================================================
             function syncKeyAndRuleUI() {
                 const hasKey = Boolean(state.groqApiKey);
@@ -3909,14 +3880,15 @@
                     if (el) { el.textContent = badgeText; el.className = badgeCls; }
                 });
                 if ($('photo-key-model')) {
-                    $('photo-key-model').textContent = state.cachedModel ? ('모델: ' + state.cachedModel) : '기본: qwen/qwen3.8-27b';
+                    $('photo-key-model').textContent = '활성 모델: ' + (state.cachedModel || DEFAULT_VISION_MODEL);
                 }
 
+                // 사용 모델 드롭다운 동기화 (설정 + 사진 모달)
                 ['photo-model-select', 'settings-model-select'].forEach(function (sid) {
                     const sel = $(sid);
                     if (!sel) return;
                     const candidates = Array.from(new Set([DEFAULT_VISION_MODEL].concat(state.liveModels || [])));
-                    let html = '<option value="auto">자동 탐색 (qwen/qwen3.8-27b 권장)</option>';
+                    let html = '<option value="auto">자동 선택 (추천 · qwen/qwen3.8-27b)</option>';
                     candidates.forEach(function (m) {
                         html += '<option value="' + escHtml(m) + '">' + escHtml(m) + '</option>';
                     });
@@ -3934,6 +3906,27 @@
                     const el = $(iid);
                     if (el && document.activeElement !== el) el.value = state.customModel || '';
                 });
+
+                // 법인카드 칩
+                const corps = state.corpNumbers || [];
+                if ($('photo-corp-summary')) {
+                    $('photo-corp-summary').textContent = corps.length ? corps.join(', ') : '없음';
+                }
+                const corpHtml = corps.length
+                    ? corps.map(function (n) {
+                        return '<span class="tag-chip">카드 ' + escHtml(n) + '<button type="button" data-action="del-corp" data-num="' + escHtml(n) + '" class="tag-chip-del">×</button></span>';
+                    }).join('')
+                    : '<span style="font-size:11px; color:var(--ink-muted);">등록된 번호 없음</span>';
+                if ($('photo-corp-chips')) $('photo-corp-chips').innerHTML = corpHtml;
+                if ($('settings-corp-chips')) $('settings-corp-chips').innerHTML = corpHtml;
+
+                // 카드 별칭 셀렉트 및 칩
+                const cardOptsHtml = CARD_COMPANIES.map(function (c) {
+                    return '<option value="' + escHtml(c.name) + '"' + (c.name === '현대카드' ? ' selected' : '') + '>' + escHtml(c.name) + '</option>';
+                }).join('');
+                ['photo-alias-select', 'settings-alias-select'].forEach(function (sid) {
+                    const s = $(sid);
+                    if (s && s.options.length === 0) s.innerHTML = cardOptsHtml;
                 });
 
                 const aliases = state.cardAliases || [];
@@ -3979,7 +3972,7 @@
             }
 
             // =================================================================
-            // 14. 단일 이벤트 위임 (document click + change/input)
+            // 14. 단일 이벤트 위임 (document click + input/change)
             // =================================================================
             function handleAction(action, btn) {
                 if (action === 'open-photo') {
@@ -4153,7 +4146,7 @@
                     list.forEach(function (it) {
                         if (scope === 'all' || it.checked) {
                             it.date = targetDate;
-                            it.isTodayFallback = false;
+                            it.isDefaultedToday = false;
                             it.isBulkEdited = true;
                             updated += 1;
                         }
@@ -4238,15 +4231,15 @@
                     if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
                 } else if (action === 'save-key-photo' || action === 'save-key-settings') {
                     const inp = $(action === 'save-key-photo' ? 'photo-key-input' : 'settings-key-input');
-                    state.groqApiKey = String(inp.value || '').replace(/\s+/g, '');
-                    state.cachedModel = '';
+                    state.groqApiKey = cleanApiKey(inp.value);
+                    state.cachedModel = DEFAULT_VISION_MODEL;
                     $('photo-key-input').value = state.groqApiKey;
                     $('settings-key-input').value = state.groqApiKey;
                     saveState(true);
                     showToast(state.groqApiKey ? 'Groq API 키를 저장했어요.' : 'API 키를 비웠어요.');
                 } else if (action === 'clear-key') {
                     state.groqApiKey = '';
-                    state.cachedModel = '';
+                    state.cachedModel = DEFAULT_VISION_MODEL;
                     $('photo-key-input').value = '';
                     $('settings-key-input').value = '';
                     saveState(true);
@@ -4257,7 +4250,7 @@
                     if (!val) { showToast('사용할 모델 ID를 입력해 주세요.'); return; }
                     state.selectedModel = 'custom';
                     state.customModel = val;
-                    state.cachedModel = '';
+                    state.cachedModel = val;
                     saveState(true);
                     showToast('사용자 지정 모델(' + val + ')을 적용했어요.');
                 } else if (action === 'test-groq') {
@@ -4326,7 +4319,7 @@
                     photoState.activeItems.unshift({
                         id: genId(),
                         date: getTodayYMD(),
-                        isTodayFallback: true,
+                        isDefaultedToday: true,
                         isBulkEdited: false,
                         time: '12:00',
                         merchant: '',
@@ -4376,12 +4369,11 @@
                 } else if (action === 'confirm-photos') {
                     const sel = photoState.activeItems.filter(function (x) { return x.checked && x.amount > 0; });
                     if (sel.length === 0) return;
-                    const batchId = 'photo_' + Date.now();
                     let fallbackCount = 0;
                     const dates = [];
                     sel.forEach(function (it, i) {
                         const dr = resolveDateOrToday(it.date);
-                        if ((it.isTodayFallback || dr.isTodayFallback) && !it.isBulkEdited) fallbackCount += 1;
+                        if ((it.isDefaultedToday || dr.isDefaultedToday) && !it.isBulkEdited) fallbackCount += 1;
                         dates.push(dr.date);
                         state.expenses.push({
                             id: genId(),
@@ -4393,7 +4385,6 @@
                             payment: normalizeCardCompany(it.payment),
                             memo: '',
                             source: 'photo',
-                            photoBatchId: batchId,
                             createdAt: Date.now() + i
                         });
                     });
@@ -4419,7 +4410,7 @@
                     const dates = [];
                     sel.forEach(function (it, i) {
                         const dr = resolveDateOrToday(it.date);
-                        if ((it.isTodayFallback || dr.isTodayFallback) && !it.isBulkEdited) fallbackCount += 1;
+                        if ((it.isDefaultedToday || dr.isDefaultedToday) && !it.isBulkEdited) fallbackCount += 1;
                         dates.push(dr.date);
                         state.expenses.push({
                             id: genId(),
@@ -4431,7 +4422,6 @@
                             payment: normalizeCardCompany(it.payment),
                             memo: '',
                             source: 'sms',
-                            photoBatchId: '',
                             createdAt: Date.now() + i
                         });
                     });
@@ -4535,12 +4525,24 @@
                     $('entry-time-preview').textContent = formatTimeAMPM(getEntryTime24());
                 });
 
+                $('dp-direct-input').addEventListener('change', function (e) {
+                    const val = e.target.value;
+                    if (!val) return;
+                    const dr = resolveDateOrToday(val);
+                    state.currentYearMonth = dr.date.slice(0, 7);
+                    ui.filterDate = dr.date;
+                    ui.filterCard = 'all';
+                    saveState(true);
+                    closeModal('modal-date-picker');
+                    renderAll();
+                });
+
                 ['photo-model-select', 'settings-model-select'].forEach(function (sid) {
                     const sel = $(sid);
                     if (!sel) return;
                     sel.addEventListener('change', function (e) {
                         state.selectedModel = e.target.value || 'auto';
-                        state.cachedModel = '';
+                        state.cachedModel = state.selectedModel === 'auto' ? DEFAULT_VISION_MODEL : state.selectedModel;
                         saveState(true);
                     });
                 });
@@ -4591,7 +4593,7 @@
                     if (field === 'checked') item.checked = el.checked;
                     else if (field === 'date') {
                         item.date = el.value || getTodayYMD();
-                        item.isTodayFallback = false;
+                        item.isDefaultedToday = false;
                         item.isBulkEdited = false;
                     } else if (field === 'time') item.time = normalizeTime24(el.value);
                     else if (field === 'category') item.category = el.value;
