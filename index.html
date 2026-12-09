@@ -1961,6 +1961,14 @@
                             <button type="button" data-action="toggle-eye" data-input="photo-key-input" class="btn-sm btn-sm-white">👁</button>
                             <button type="button" data-action="save-key-photo" class="btn-sm btn-sm-brand">저장</button>
                         </div>
+                        <div class="inline-row">
+                            <span style="font-size:11px; font-weight:700; color:var(--ink-sub); white-space:nowrap;">사용 모델</span>
+                            <select id="photo-model-select" class="mini-input" style="flex:1; height:36px; background:#FFFFFF;"></select>
+                        </div>
+                        <div id="photo-custom-model-wrap" class="inline-row hidden">
+                            <input id="photo-custom-model-input" type="text" autocomplete="off" spellcheck="false" placeholder="모델 ID 직접 입력 (예: qwen/qwen3.8-27b)" class="input-box" style="flex:1;" />
+                            <button type="button" data-action="save-custom-model" data-input="photo-custom-model-input" class="btn-sm btn-sm-white">적용</button>
+                        </div>
                         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                             <span id="photo-key-model" style="font-size:11px; color:var(--ink-muted);"></span>
                             <button type="button" data-action="test-groq" data-out="photo-test-out" class="btn-sm btn-sm-dark">⚡ AI 연결 테스트</button>
@@ -2147,6 +2155,14 @@
                         <input id="settings-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_... 키 붙여넣기" class="input-box" style="flex:1;" />
                         <button type="button" data-action="toggle-eye" data-input="settings-key-input" class="btn-sm btn-sm-white">👁</button>
                         <button type="button" data-action="save-key-settings" class="btn-sm btn-sm-brand">저장</button>
+                    </div>
+                    <div class="inline-row">
+                        <span style="font-size:11px; font-weight:700; color:var(--ink-sub); white-space:nowrap;">사용 모델</span>
+                        <select id="settings-model-select" class="mini-input" style="flex:1; height:36px; background:#FFFFFF;"></select>
+                    </div>
+                    <div id="settings-custom-model-wrap" class="inline-row hidden">
+                        <input id="settings-custom-model-input" type="text" autocomplete="off" spellcheck="false" placeholder="모델 ID 직접 입력 (예: qwen/qwen3.8-27b)" class="input-box" style="flex:1;" />
+                        <button type="button" data-action="save-custom-model" data-input="settings-custom-model-input" class="btn-sm btn-sm-white">적용</button>
                     </div>
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                         <button type="button" data-action="clear-key" style="font-size:11px; font-weight:700; color:var(--danger);">키 삭제</button>
@@ -2338,6 +2354,9 @@
                 currentYearMonth: '2026-12',
                 groqApiKey: '',
                 cachedModel: '',
+                selectedModel: 'auto',
+                customModel: '',
+                liveModels: [],
                 corpNumbers: ['8726'],
                 cardAliases: DEFAULT_ALIASES.map(function (x) { return { alias: x.alias, card: x.card }; }),
                 updatedAt: 0
@@ -2695,7 +2714,16 @@
                 }
                 const savedKey = String(raw.groqApiKey || raw.apiKey || '').replace(/\s+/g, '');
                 if (savedKey) state.groqApiKey = savedKey;
-                if (raw.cachedModel) state.cachedModel = String(raw.cachedModel);
+                if (raw.cachedModel) {
+                    const cm = String(raw.cachedModel);
+                    state.cachedModel = /llama-4-scout|llama-3\.2.*vision/i.test(cm) ? '' : cm;
+                }
+                if (raw.selectedModel) {
+                    const sm = String(raw.selectedModel);
+                    state.selectedModel = /llama-4-scout|llama-3\.2.*vision/i.test(sm) ? 'auto' : sm;
+                }
+                if (raw.customModel) state.customModel = String(raw.customModel).trim();
+                if (Array.isArray(raw.liveModels)) state.liveModels = raw.liveModels.filter(Boolean);
                 if (Array.isArray(raw.corpNumbers || raw.corpCardNumbers)) {
                     const arr = (raw.corpNumbers || raw.corpCardNumbers).map(function (x) {
                         return String(x || '').replace(/\D/g, '');
@@ -2755,6 +2783,9 @@
                     currentYearMonth: state.currentYearMonth,
                     groqApiKey: state.groqApiKey,
                     cachedModel: state.cachedModel,
+                    selectedModel: state.selectedModel,
+                    customModel: state.customModel,
+                    liveModels: state.liveModels,
                     corpNumbers: state.corpNumbers,
                     cardAliases: state.cardAliases,
                     updatedAt: state.updatedAt
@@ -2774,19 +2805,199 @@
             }
 
             // =================================================================
-            // 6. 메인 화면 렌더링 & 일괄 수정 모드
+            // 10. Groq Vision AI 연동 & 무료 브라우저 OCR (qwen/qwen3.8-27b)
             // =================================================================
-            function getPeriodExpenses() {
-                const monthItems = state.expenses.filter(function (e) {
-                    return String(e.date || '').indexOf(state.currentYearMonth) === 0;
+            const DEFAULT_VISION_MODEL = 'qwen/qwen3.8-27b';
+
+            function sleep(ms) {
+                return new Promise(function (resolve) { setTimeout(resolve, ms); });
+            }
+
+            function filterVisionCandidates(modelIds) {
+                return (modelIds || []).filter(function (id) {
+                    if (/guard|whisper|tts|orpheus|audio|safeguard/i.test(id)) return false;
+                    return id === DEFAULT_VISION_MODEL || /qwen.*3\.\d+|qwen.*vl|vision|multimodal|muse-spark/i.test(id);
                 });
-                if (ui.filterDate && ui.filterDate.indexOf(state.currentYearMonth) === 0) {
-                    return {
-                        monthItems: monthItems,
-                        periodItems: monthItems.filter(function (e) { return e.date === ui.filterDate; }),
-                        isDayMode: true
-                    };
+            }
+
+            async function fetchGroqLiveModels(apiKey) {
+                const res = await fetch('https://api.groq.com/openai/v1/models', {
+                    headers: { 'Authorization': 'Bearer ' + apiKey }
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error('HTTP ' + res.status + ': ' + errText.slice(0, 140));
                 }
+                const data = await res.json();
+                const allIds = (data.data || []).map(function (m) { return m.id; }).filter(Boolean);
+                const visionIds = filterVisionCandidates(allIds);
+                state.liveModels = visionIds;
+                return { allIds: allIds, visionIds: visionIds };
+            }
+
+            async function resolveGroqVisionModel(apiKey) {
+                let allIds = [];
+                let visionIds = [];
+                try {
+                    const live = await fetchGroqLiveModels(apiKey);
+                    allIds = live.allIds;
+                    visionIds = live.visionIds;
+                } catch (err) {
+                    throw err;
+                }
+
+                // 사용자가 직접 모델을 선택한 경우 우선 적용
+                if (state.selectedModel === 'custom' && state.customModel) {
+                    return { model: state.customModel, totalCount: allIds.length, visionIds: visionIds };
+                }
+                if (state.selectedModel && state.selectedModel !== 'auto' && state.selectedModel !== 'custom') {
+                    return { model: state.selectedModel, totalCount: allIds.length, visionIds: visionIds };
+                }
+
+                // 자동 탐색 우선순위: qwen/qwen3.8-27b -> 활성 비전 후보 -> 기본값
+                if (allIds.indexOf(DEFAULT_VISION_MODEL) !== -1) {
+                    return { model: DEFAULT_VISION_MODEL, totalCount: allIds.length, visionIds: visionIds };
+                }
+                if (visionIds.length > 0) {
+                    return { model: visionIds[0], totalCount: allIds.length, visionIds: visionIds };
+                }
+                return { model: state.customModel || DEFAULT_VISION_MODEL, totalCount: allIds.length, visionIds: visionIds };
+            }
+
+            async function callGroqChat(apiKey, model, messages, maxTokens, statusEl) {
+                const makeReq = async function (useReasoningEffort) {
+                    const body = {
+                        model: model,
+                        temperature: 0.1,
+                        messages: messages
+                    };
+                    if (typeof maxTokens === 'number') body.max_tokens = maxTokens;
+                    if (useReasoningEffort) body.reasoning_effort = 'none';
+
+                    return fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + apiKey
+                        },
+                        body: JSON.stringify(body)
+                    });
+                };
+
+                let res = await makeReq(true);
+
+                // 일부 모델에서 reasoning_effort 미지원 HTTP 400 발생 시 자동 제외 후 재시도
+                if (res.status === 400) {
+                    const errTxt = await res.text();
+                    if (/reasoning_effort/i.test(errTxt)) {
+                        res = await makeReq(false);
+                    } else {
+                        throw new Error('HTTP 400: ' + errTxt.slice(0, 160));
+                    }
+                }
+
+                // 무료 티어 속도 제한(HTTP 429) 시 2.5초 대기 후 1회 자동 재시도
+                if (res.status === 429) {
+                    if (statusEl) {
+                        statusEl.textContent = 'Groq 무료 요청 한도(429)로 잠시 대기 중... 2.5초 후 자동 재시도합니다.';
+                    }
+                    await sleep(2500);
+                    res = await makeReq(true);
+                    if (res.status === 400) {
+                        const errTxt2 = await res.text();
+                        if (/reasoning_effort/i.test(errTxt2)) res = await makeReq(false);
+                        else throw new Error('HTTP 400: ' + errTxt2.slice(0, 160));
+                    }
+                }
+
+                if (!res.ok) {
+                    const txt = await res.text();
+                    throw new Error('HTTP ' + res.status + ': ' + txt.slice(0, 160));
+                }
+
+                const data = await res.json();
+                const rawContent = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+                return rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+            }
+
+            async function testGroqConnection(outId) {
+                const out = $(outId);
+                const key = state.groqApiKey;
+                if (!key) {
+                    out.className = 'status-box status-err';
+                    out.textContent = '먼저 Groq API 키(gsk_...)를 입력하고 저장해 주세요.';
+                    out.classList.remove('hidden');
+                    return;
+                }
+                out.className = 'status-box status-info';
+                out.textContent = 'Groq 활성 모델 목록 조회 및 비전 모델 연결 확인 중...';
+                out.classList.remove('hidden');
+
+                const t0 = Date.now();
+                try {
+                    const resolved = await resolveGroqVisionModel(key);
+                    await callGroqChat(key, resolved.model, [{ role: 'user', content: 'OK' }], 16, out);
+                    const ms = Date.now() - t0;
+                    state.cachedModel = resolved.model;
+                    saveState(false);
+                    out.className = 'status-box status-ok';
+                    out.textContent = '✅ 연결 성공! 활성 모델: ' + resolved.model + ' · 응답 ' + ms + 'ms · 감지된 활성 모델 ' + resolved.totalCount + '개';
+                } catch (err) {
+                    out.className = 'status-box status-err';
+                    out.textContent = '❌ 연결 실패: ' + (err.message || err);
+                }
+            }
+
+            async function runGroqVisionAnalysis() {
+                const key = state.groqApiKey;
+                if (!key) throw new Error('Groq API 키가 설정되지 않았습니다. 위 키 설정에서 gsk_... 키를 입력해 주세요.');
+
+                const statusEl = $('photo-status-box');
+                statusEl.textContent = 'Groq 활성 비전 모델 확인 중...';
+                const resolved = await resolveGroqVisionModel(key);
+                const model = resolved.model;
+                state.cachedModel = model;
+                saveState(false);
+
+                const curYear = new Date().getFullYear();
+                const corpStr = (state.corpNumbers || ['8726']).join(', ');
+                const aliasStr = (state.cardAliases || DEFAULT_ALIASES).map(function (a) {
+                    return a.alias + ' -> ' + a.card;
+                }).join(', ');
+
+                const prompt = '업로드된 이미지(카드 결제 문자 캡처, 카드사 앱 이용내역, 영수증)에서 모든 결제 거래를 추출해 순수 JSON 객체 {"items": [...]} 로만 출력하세요.\n' +
+                    '각 항목 형식: {"date":"YYYY-MM-DD","time":"HH:MM","merchant":"가맹점명","amount":정수,"cardCompany":"카드사","cardLast4":"끝4자리","rawHeader":"원문헤더","hasRemainingLimit":boolean,"isCorporate":boolean,"isCancelled":boolean,"category":"카테고리"}\n' +
+                    '규칙:\n' +
+                    '1. 날짜가 불명확하거나 잘려 있으면 추측하지 말고 date를 빈 문자열 "" 로 반환하세요. 월/일만 명확하면 ' + curYear + '년을 붙이세요.\n' +
+                    '2. 현대카드 앱 이용내역 등에서 상단 달력 일별 합계(예: 176,770), "분할결제 신청하기 >", 화면 하단 잘린 항목, 누적/잔여한도 금액은 제외하고 날짜 헤더와 할부 거래는 정확히 인식하세요.\n' +
+                    '3. 카드 별칭 매핑: ' + aliasStr + ' (대한항공카드 120은 현대카드).\n' +
+                    '4. 법인카드 제외 기준: 카드 헤더에 법인/기업/잔여한도 포함 또는 끝 4자리가 ' + corpStr + '인 경우 isCorporate=true. 가맹점명(예: 학교법인대전)은 개인 지출입니다.\n' +
+                    '5. 카테고리는 식비, 카페/간식, 편의점, 쇼핑/마트, 교통/차량, 의료/건강, 공과금/통신, 문화/여가, 기타 중 하나.';
+
+                const totalFiles = photoState.files.length;
+                const combinedList = [];
+
+                for (let i = 0; i < totalFiles; i++) {
+                    statusEl.textContent = (i + 1) + ' / ' + totalFiles + '장 분석 중... (' + model + ')';
+                    const content = [
+                        { type: 'text', text: prompt },
+                        { type: 'image_url', image_url: { url: photoState.files[i].dataUrl } }
+                    ];
+                    const text = await callGroqChat(key, model, [{ role: 'user', content: content }], undefined, statusEl);
+                    const cleaned = text.replace(/```json|```/gi, '').trim();
+                    const jsonMatch = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+                    if (jsonMatch) {
+                        const parsed = JSON.parse(jsonMatch[0]);
+                        const list = Array.isArray(parsed) ? parsed : (parsed.items || []);
+                        list.forEach(function (it) { combinedList.push(it); });
+                    }
+                    if (i < totalFiles - 1) {
+                        await sleep(600);
+                    }
+                }
+
+                return classifyExtractedItems(combinedList);
+            }
                 ui.filterDate = null;
                 return { monthItems: monthItems, periodItems: monthItems, isDayMode: false };
             }
@@ -3698,31 +3909,31 @@
                     if (el) { el.textContent = badgeText; el.className = badgeCls; }
                 });
                 if ($('photo-key-model')) {
-                    $('photo-key-model').textContent = state.cachedModel ? ('모델: ' + state.cachedModel) : '';
+                    $('photo-key-model').textContent = state.cachedModel ? ('모델: ' + state.cachedModel) : '기본: qwen/qwen3.8-27b';
                 }
 
-                const nums = state.corpNumbers || [];
-                if ($('photo-corp-summary')) {
-                    $('photo-corp-summary').textContent = nums.length ? nums.join(', ') : '없음';
-                }
-                const corpHtml = nums.length
-                    ? nums.map(function (n) {
-                        return '<span class="tag-chip">카드 ' + escHtml(n) + '<button type="button" data-action="del-corp" data-num="' + escHtml(n) + '" class="tag-chip-del">×</button></span>';
-                    }).join('')
-                    : '<span style="font-size:11px; color:var(--ink-muted);">등록된 번호 없음</span>';
-                if ($('photo-corp-chips')) $('photo-corp-chips').innerHTML = corpHtml;
-                if ($('settings-corp-chips')) $('settings-corp-chips').innerHTML = corpHtml;
-
-                ['photo-alias-select', 'settings-alias-select'].forEach(function (sid) {
+                ['photo-model-select', 'settings-model-select'].forEach(function (sid) {
                     const sel = $(sid);
-                    if (!sel || sel.options.length > 0) return;
-                    CARD_COMPANIES.forEach(function (c) {
-                        const opt = document.createElement('option');
-                        opt.value = c.name;
-                        opt.textContent = c.name;
-                        if (c.name === '현대카드') opt.selected = true;
-                        sel.appendChild(opt);
+                    if (!sel) return;
+                    const candidates = Array.from(new Set([DEFAULT_VISION_MODEL].concat(state.liveModels || [])));
+                    let html = '<option value="auto">자동 탐색 (qwen/qwen3.8-27b 권장)</option>';
+                    candidates.forEach(function (m) {
+                        html += '<option value="' + escHtml(m) + '">' + escHtml(m) + '</option>';
                     });
+                    html += '<option value="custom">직접 입력...</option>';
+                    sel.innerHTML = html;
+                    sel.value = state.selectedModel || 'auto';
+                });
+
+                const isCustom = state.selectedModel === 'custom';
+                ['photo-custom-model-wrap', 'settings-custom-model-wrap'].forEach(function (wid) {
+                    const el = $(wid);
+                    if (el) el.classList.toggle('hidden', !isCustom);
+                });
+                ['photo-custom-model-input', 'settings-custom-model-input'].forEach(function (iid) {
+                    const el = $(iid);
+                    if (el && document.activeElement !== el) el.value = state.customModel || '';
+                });
                 });
 
                 const aliases = state.cardAliases || [];
@@ -4040,6 +4251,15 @@
                     $('settings-key-input').value = '';
                     saveState(true);
                     showToast('API 키를 삭제했어요.');
+                } else if (action === 'save-custom-model') {
+                    const inp = $(btn.dataset.input);
+                    const val = String(inp.value || '').trim();
+                    if (!val) { showToast('사용할 모델 ID를 입력해 주세요.'); return; }
+                    state.selectedModel = 'custom';
+                    state.customModel = val;
+                    state.cachedModel = '';
+                    saveState(true);
+                    showToast('사용자 지정 모델(' + val + ')을 적용했어요.');
                 } else if (action === 'test-groq') {
                     testGroqConnection(btn.dataset.out);
                 } else if (action === 'add-corp') {
@@ -4315,15 +4535,14 @@
                     $('entry-time-preview').textContent = formatTimeAMPM(getEntryTime24());
                 });
 
-                $('dp-direct-input').addEventListener('change', function (e) {
-                    if (!e.target.value) return;
-                    const res = resolveDateOrToday(e.target.value);
-                    state.currentYearMonth = res.date.slice(0, 7);
-                    ui.filterDate = res.date;
-                    ui.filterCard = 'all';
-                    saveState(true);
-                    closeModal('modal-date-picker');
-                    renderAll();
+                ['photo-model-select', 'settings-model-select'].forEach(function (sid) {
+                    const sel = $(sid);
+                    if (!sel) return;
+                    sel.addEventListener('change', function (e) {
+                        state.selectedModel = e.target.value || 'auto';
+                        state.cachedModel = '';
+                        saveState(true);
+                    });
                 });
 
                 $('photo-file-input').addEventListener('change', async function (e) {
